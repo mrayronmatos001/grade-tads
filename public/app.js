@@ -619,9 +619,18 @@ function opcoesDoCampo(campo, estrutura) {
       { valor: 'sem', rotulo: 'Só as sem pré-requisito', detalhe: 'Podem ser cursadas a qualquer momento', naFrase: 'só as sem pré-requisito' },
     ];
   }
-  return componentesDaGrade(estrutura).map((c) => ({
+  const lista = componentesDaGrade(estrutura).map((c) => ({
     valor: c.codigo, rotulo: bonito(c.nome), detalhe: c.codigo, naFrase: bonito(c.nome),
   }));
+  // optativas entram no fim da lista, identificadas (o servidor responde por elas também)
+  const ja = new Set(lista.map((o) => o.valor));
+  const grades = estrutura ? [estrutura] : Object.keys(opcoes.optativas || {});
+  grades.flatMap((g) => (opcoes.optativas || {})[g] || []).forEach((o) => {
+    if (ja.has(o.codigo)) return;
+    ja.add(o.codigo);
+    lista.push({ valor: o.codigo, rotulo: bonito(o.nome), detalhe: `${o.codigo} · optativa`, naFrase: bonito(o.nome) });
+  });
+  return lista;
 }
 
 function definirOpcoes(nome, lista, padrao) {
@@ -1174,10 +1183,16 @@ function montarCadeia(alvo, estrutura, gruposDiretos) {
   return { nos: lista, arestas: listaArestas, niveis, total: codigos.size, inverso: true };
 }
 
+// a disciplina é optativa nesta grade? (a mesma pode ser obrigatória em outra)
+function ehOptativa(estrutura, codigo) {
+  return !!estrutura && ((opcoes.optativas || {})[estrutura] || []).some((o) => o.codigo === codigo);
+}
+const SELO_OPTATIVA = '<span class="selo selo-opt">optativa</span>';
+
 function htmlNo(codigo, estrutura, id, classe = '') {
   return `<button type="button" class="no ${classe}" data-no="${id}" data-ver-prereq="${esc(codigo)}" data-estrutura="${esc(estrutura)}"
       title="Ver os pré-requisitos de ${esc(bonito(nomeDe(codigo)))}">
-      <code class="chip-cod">${esc(codigo)}</code><span class="no-nome">${esc(bonito(nomeDe(codigo)))}</span></button>`;
+      <code class="chip-cod">${esc(codigo)}</code><span class="no-nome">${esc(bonito(nomeDe(codigo)))}</span>${ehOptativa(estrutura, codigo) ? SELO_OPTATIVA : ''}</button>`;
 }
 
 function desenharCadeia(ctx, dados) {
@@ -1189,7 +1204,7 @@ function desenharCadeia(ctx, dados) {
 
   const obrig = diretos.filter((g) => g.length === 1).length;
   const partes = [];
-  if (obrig) partes.push(`<strong>${plural(obrig, 'disciplina obrigatória', 'disciplinas obrigatórias')}</strong>`);
+  if (obrig) partes.push(`<strong>${plural(obrig, 'disciplina exigida', 'disciplinas exigidas')}</strong>`);
   diretos.filter((g) => g.length > 1).forEach((g) => partes.push(`<strong>uma entre ${g.length} alternativas</strong>`));
 
   let resumo;
@@ -1215,7 +1230,7 @@ function desenharCadeia(ctx, dados) {
       ).join('')}</div></div>`);
   }
   colunas.push(`<div class="coluna coluna-alvo"><span class="coluna-rotulo">Sua escolha</span><div class="coluna-nos">
-    <div class="no no-alvo" data-no="alvo"><code class="chip-cod">${esc(alvo)}</code><span class="no-nome">${esc(nomeAlvo)}</span></div>
+    <div class="no no-alvo" data-no="alvo"><code class="chip-cod">${esc(alvo)}</code><span class="no-nome">${esc(nomeAlvo)}</span>${ehOptativa(ctx.estrutura, alvo) ? SELO_OPTATIVA : ''}</div>
   </div></div>`);
 
   return `<p class="resumo">${resumo}</p>
@@ -1582,15 +1597,15 @@ function soltarMapa(mapa) {
 // ---------------------------------------------------------------------
 let mapaDoDetalhe = null;
 
-function chipsDetalhe(lista, vazio) {
+function chipsDetalhe(lista, vazio, estrutura) {
   if (!lista.length) return `<p class="detalhe-vazio">${vazio}</p>`;
   return `<div class="detalhe-chips">${lista.map((g) => (g.length > 1
-    ? `<div class="detalhe-ou"><span>Basta uma destas</span>${g.map((c) => chipDisc(c)).join('')}</div>`
-    : chipDisc(g[0]))).join('')}</div>`;
+    ? `<div class="detalhe-ou"><span>Basta uma destas</span>${g.map((c) => chipDisc(c, estrutura)).join('')}</div>`
+    : chipDisc(g[0], estrutura))).join('')}</div>`;
 }
-function chipDisc(codigo) {
+function chipDisc(codigo, estrutura) {
   return `<button type="button" class="detalhe-chip" data-ir="${esc(codigo)}">
-    <code>${esc(codigo)}</code><span>${esc(bonito(nomeDe(codigo)))}</span></button>`;
+    <code>${esc(codigo)}</code><span>${esc(bonito(nomeDe(codigo)))}</span>${ehOptativa(estrutura, codigo) ? SELO_OPTATIVA : ''}</button>`;
 }
 
 function abrirDetalhe(mapa, codigo, sentido) {
@@ -1625,11 +1640,11 @@ function abrirDetalhe(mapa, codigo, sentido) {
       com aulas de 50 minutos. Atividades de orientação, como o TCC, podem seguir regras próprias.</p>
     <section class="${sentido === 'requer' ? 'ativo-requer' : ''}">
       <h3>Pré-requisitos</h3>
-      ${chipsDetalhe(requisitos, 'Nenhum. Pode ser cursada a qualquer momento.')}
+      ${chipsDetalhe(requisitos, 'Nenhum. Pode ser cursada a qualquer momento.', estrutura)}
     </section>
     <section class="${sentido === 'libera' ? 'ativo-libera' : ''}">
       <h3>Libera</h3>
-      ${chipsDetalhe(libera, 'Nenhuma disciplina depende desta.')}
+      ${chipsDetalhe(libera, 'Nenhuma disciplina depende desta.', estrutura)}
     </section>
     <section>
       <h3>Ementa</h3>
@@ -1691,6 +1706,14 @@ function prepararDetalhe() {
       card.scrollIntoView({ block: ehCelular() ? 'start' : 'center', behavior: semAnimacao() ? 'auto' : 'smooth' });
       if (mapaDoDetalhe._fixo === ir.dataset.ir) return;
       card.click();
+    } else if (ir && mapaDoDetalhe && ehOptativa(mapaDoDetalhe.dataset.estrutura, ir.dataset.ir)) {
+      // optativa não está no mapa: abre a lista de optativas embaixo dele
+      const secao = document.getElementById('secao-optativas');
+      if (secao) {
+        soltarMapa(mapaDoDetalhe);
+        secao.open = true;
+        secao.scrollIntoView({ block: 'start', behavior: semAnimacao() ? 'auto' : 'smooth' });
+      }
     }
   });
   document.addEventListener('keydown', (e) => {
@@ -1704,7 +1727,7 @@ function prepararDetalhe() {
 // "O que libera": fluxo para a frente, a partir da disciplina escolhida
 // ---------------------------------------------------------------------
 function dependentesNaGrade(estrutura, codigo) {
-  return (opcoes.componentes[estrutura] || []).flatMap((c) => {
+  return [...(opcoes.componentes[estrutura] || []), ...((opcoes.optativas || {})[estrutura] || [])].flatMap((c) => {
     const grupo = lerGrupos(c.prerequisitos).find((g) => g.includes(codigo));
     return grupo ? [{ codigo: c.codigo, alt: grupo.length > 1 }] : [];
   });
@@ -1749,7 +1772,7 @@ function desenharLiberacao(ctx, dados) {
     totalGeral = Math.max(totalGeral, cadeia.nos.length);
     const idCadeia = registrarCadeia(cadeia);
     const colunas = [`<div class="coluna"><span class="coluna-rotulo">Ao concluir</span><div class="coluna-nos">
-      <div class="no no-fonte" data-no="fonte"><code class="chip-cod">${esc(fonte)}</code><span class="no-nome">${esc(nomeFonte)}</span></div>
+      <div class="no no-fonte" data-no="fonte"><code class="chip-cod">${esc(fonte)}</code><span class="no-nome">${esc(nomeFonte)}</span>${ehOptativa(g, fonte) ? SELO_OPTATIVA : ''}</div>
     </div></div>`];
     for (let n = 1; n <= cadeia.niveis; n++) {
       const rotulo = n === 1 ? 'Libera diretamente' : n === cadeia.niveis ? 'Fim da cadeia' : 'Depois disso';
@@ -1772,7 +1795,9 @@ function desenharLiberacao(ctx, dados) {
   }).join('');
 
   const diretasTotal = new Set(dados.map((l) => l.codigo)).size;
-  return `<p class="resumo">Ao concluir <strong>${esc(nomeFonte)}</strong>, você libera <strong>${plural(diretasTotal, 'disciplina', 'disciplinas')}</strong> diretamente ${gradeNaFrase(ctx.estrutura)}.
+  const diretasOpt = new Set(dados.filter((l) => ehOptativa(l.estrutura, l.codigo)).map((l) => l.codigo)).size;
+  const notaOpt = diretasOpt ? ` (${diretasOpt === diretasTotal ? (diretasOpt === 1 ? 'optativa' : 'todas optativas') : plural(diretasOpt, 'optativa', 'optativas')})` : '';
+  return `<p class="resumo">Ao concluir <strong>${esc(nomeFonte)}</strong>, você libera <strong>${plural(diretasTotal, 'disciplina', 'disciplinas')}</strong>${notaOpt} diretamente ${gradeNaFrase(ctx.estrutura)}.
       ${totalGeral > diretasTotal ? ' Seguindo a cadeia, ela abre caminho para ainda mais disciplinas depois delas.' : ''}</p>
     ${blocos}
     <p class="dica-clique">Linhas tracejadas indicam que a disciplina é uma das alternativas aceitas. Toque numa disciplina para ver a cadeia dela.</p>`;

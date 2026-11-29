@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## 2.15.0
+- Optativas identificadas nas cadeias: em "O que libera", "Pré-requisitos" e
+  no painel de detalhes da grade completa, as optativas têm o selo
+  "optativa" (âmbar, tracejado), inclusive quando são a disciplina escolhida.
+- O resumo de "O que libera" diz quantas das liberadas são optativas
+  (ex.: "libera 4 disciplinas (1 optativa)").
+- O painel de detalhes da grade completa passou a listar também as optativas
+  que a disciplina libera; clicar numa delas abre a lista de optativas.
+- O seletor de disciplina das perguntas inclui as optativas no fim da lista
+  (marcadas como optativa), então dá para ver os pré-requisitos delas.
+- Texto: "disciplinas obrigatórias" no resumo de pré-requisitos virou
+  "disciplinas exigidas", para não confundir com obrigatória × optativa.
+
 ## 2.14.0 — otimização
 Lighthouse no celular: Desempenho 81 → 99, Acessibilidade 96 → 100,
 SEO 91 → 100. CLS (página pulando ao carregar) 0,279 → 0; peso da primeira
