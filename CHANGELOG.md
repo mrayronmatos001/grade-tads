@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.15.1
+- Selo "optativa": trocado o âmbar pelo verde do site, só no contorno.
+
 ## 2.15.0
 - Optativas identificadas nas cadeias: em "O que libera", "Pré-requisitos" e
   no painel de detalhes da grade completa, as optativas têm o selo

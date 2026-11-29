@@ -3,7 +3,6 @@
    (baobá verde, arcos menta, TADS ciano, UFRN azul e índigo)
    ===================================================================== */
 :root {
-  --optativa: #8a5300;
   --baoba-texto: #36673f;
   /* paleta do logotipo */
   --baoba: #457e51;
@@ -76,7 +75,6 @@
     --verde-6: #6ee7b7;
     --sublinhado: #6fd49a;
     --baoba-texto: #6fd49a;
-    --optativa: #f2b84b;
     --postgres: #35b0f0;
     --mongo: #5fcf8d;
     --neo4j: #9d87ff;
@@ -109,7 +107,6 @@
     --verde-6: #6ee7b7;
     --sublinhado: #6fd49a;
     --baoba-texto: #6fd49a;
-    --optativa: #f2b84b;
     --postgres: #35b0f0;
     --mongo: #5fcf8d;
     --neo4j: #9d87ff;
@@ -459,7 +456,8 @@ button.disc:hover { border-color: var(--menta); transform: translateY(-1px); }
 .selo-grade { color: var(--tinta-suave); background: var(--folha); border: 1px solid var(--linha); }
 .selo-obrig { color: var(--postgres); background: color-mix(in srgb, var(--postgres) 12%, transparent); }
 .selo-alt { color: var(--neo4j); background: color-mix(in srgb, var(--neo4j) 12%, transparent); }
-.selo-opt { color: var(--optativa); background: color-mix(in srgb, var(--optativa) 14%, transparent); border: 1px dashed color-mix(in srgb, var(--optativa) 45%, transparent); }
+/* optativa: verde do site só no contorno (o código da disciplina é verde preenchido) */
+.selo-opt { color: var(--baoba-texto, var(--baoba)); background: transparent; border: 1px solid color-mix(in srgb, var(--menta) 75%, transparent); }
 
 .grade-cartoes {
   display: grid;
@@ -1723,5 +1721,5 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 
 /* selo "optativa" nos cartões das cadeias e nos chips do painel */
 .no .selo-opt { font-size: 0.7rem; padding: 0 8px; }
-.no-alvo .selo-opt, .no-fonte .selo-opt { color: #fff; background: rgba(0, 0, 0, 0.24); border-color: rgba(255, 255, 255, 0.45); }
+.no-alvo .selo-opt, .no-fonte .selo-opt { color: #fff; background: transparent; border-color: rgba(255, 255, 255, 0.7); }
 .detalhe-chip .selo-opt { margin-left: auto; font-size: 0.68rem; padding: 0 7px; }
