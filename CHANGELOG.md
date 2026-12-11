@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 2.16.1 — mural e desempenho mais limpos
+- Mural sem caixa própria; o período usa o mesmo seletor das lacunas da frase,
+  e a turma (quando há mais de uma) também.
+- TCC I e II entram no plano como "sem horário fixo", fora da grade do mural.
+- Optativas com turma no período ficam num grupo à parte, no topo.
+- Desempenho: radar só com os nomes das áreas; ao lado, as áreas com barra e
+  média, e as notas de cada disciplina dentro da própria área (editáveis).
+- "Contar as matriculadas" virou uma chave liga/desliga.
+- Saiu a seção final de "O que posso cursar" (a linha do tempo já mostra as
+  liberadas).
+
 ## 2.16.0 — mural da matrícula e desempenho
 - "O que posso cursar" ganhou um ciclo de toques: 1 toque marca como
   concluída, 2 toques põe a disciplina no mural do próximo semestre (azul),

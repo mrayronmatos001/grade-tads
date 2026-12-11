@@ -38,6 +38,9 @@ window.PLANEJAMENTO = {
     },
   },
 
+  // cursadas sem horário fixo (orientação): entram no plano, fora da grade do mural
+  SEM_HORARIO: ['TAD0205', 'TAD0140', 'TAD0040'],
+
   // horários padrão da UFRN (início e fim de cada aula de 50 minutos)
   HORARIOS: {
     M: ['07:00', '07:50', '08:55', '09:45', '10:50', '11:40'],

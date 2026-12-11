@@ -336,6 +336,7 @@ async function iniciar() {
     fecharEscolha(false);
     fecharDetalhe();
     tipoAtual = botao.dataset.tipo;
+    $('#resultado').hidden = tipoAtual === 'disponiveis';
     document.querySelectorAll('.tipo').forEach((b) => b.setAttribute('aria-selected', b === botao));
     // no celular, a barra fica embaixo: ao trocar de aba, volta para o topo da pergunta
     if (ehCelular()) window.scrollTo({ top: 0, behavior: semAnimacao() ? 'auto' : 'smooth' });
@@ -537,6 +538,7 @@ async function enviarSugestao(e) {
 const consultaAtual = () => consultas.find((c) => c.id === tipoAtual);
 
 function montarFrase() {
+  $('#resultado').hidden = tipoAtual === 'disponiveis';
   const c = consultaAtual();
   const campos = Object.fromEntries(c.campos.map((f) => [f.nome, f]));
   $('#frase').innerHTML = FRASES[c.id].map((parte) => {
@@ -667,8 +669,9 @@ const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLo
 function abrirEscolha(botao) {
   fecharEscolha(false);
   const nome = botao.dataset.nome;
-  const lista = escolhas[nome] || [];
-  const atual = $(`#frase input[name="${nome}"]`).value;
+  const externo = typeof botao.aoEscolher === 'function';   // botão fora da frase (ex.: mural)
+  const lista = (externo ? botao.opcoes : escolhas[nome]) || [];
+  const atual = externo ? botao.dataset.valor : $(`#frase input[name="${nome}"]`).value;
   const comBusca = lista.length > 8;
 
   painel = document.createElement('div');
@@ -699,7 +702,8 @@ function abrirEscolha(botao) {
     const o = visiveis[i];
     if (!o) return;
     fecharEscolha();
-    aplicarEscolha(nome, o.valor);
+    if (externo) botao.aoEscolher(o.valor);
+    else aplicarEscolha(nome, o.valor);
   };
 
   busca?.addEventListener('input', () => {
@@ -747,7 +751,7 @@ function abrirEscolha(botao) {
 
 function fecharEscolha(devolverFoco = true) {
   if (!painel) return;
-  const botao = $(`#frase .escolha[data-nome="${painel.dataset.nome}"]`);
+  const botao = document.querySelector(`.escolha[data-nome="${painel.dataset.nome}"]`);
   painel.remove();
   painel = null;
   if (botao) {
@@ -948,6 +952,7 @@ function mostrarDisponiveis(estrutura, feitas) {
   const dados = (opcoes.componentes[estrutura] || [])
     .filter((c) => !feitas.has(c.codigo) && prerequisitosNaGrade(estrutura, c.codigo).every((g) => g.some((a) => feitas.has(a))))
     .map((c) => ({ codigo: c.codigo, nome: c.nome, creditos: Number(c.creditos) || 0 }));
+  $('#resultado').hidden = true;
   const html = feitas.size === 0
     ? '<p class="resumo">Marque as disciplinas que você já concluiu, ou importe o seu histórico, e a resposta aparece aqui.</p>'
     : desenharResposta('disponiveis', dados, { estrutura, concluidas: [...feitas] });
@@ -981,7 +986,10 @@ function htmlOptativasTrilha(estrutura) {
       <div class="etapa-marco" aria-hidden="true"><span>+</span></div>
       <div class="etapa-corpo">
         <h4>Optativas <small id="horasOptativas"></small></h4>
-        <div class="etapa-itens">
+        <p class="opt-sub" hidden>Com turma em <span class="opt-sub-periodo"></span></p>
+        <div class="etapa-itens opt-oferta"></div>
+        <p class="opt-sub" hidden>Demais optativas</p>
+        <div class="etapa-itens opt-demais">
           ${lista.map((c) => `
             <label class="etiqueta etiqueta-opt" data-codigo="${c.codigo}" data-horas="${horasDe(c.creditos)}">
               <input type="checkbox" name="concluidas" value="${c.codigo}">
@@ -1183,6 +1191,7 @@ async function executar() {
 }
 
 function mostrar(dados) {
+  $('#resultado').hidden = false;
   fecharDetalhe();
   cadeiasNaTela = [];
   mapasNaTela = [];
