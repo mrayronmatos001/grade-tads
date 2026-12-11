@@ -1775,54 +1775,60 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .mural, .desempenho { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--linha); }
 .mural:empty, .desempenho:empty { display: none; }
 .mural h3, .desempenho h3 {
-  margin: 0 0 12px; font-family: var(--display); font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em;
+  margin: 0 0 14px; font-family: var(--display); font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em;
 }
-.mural h3 small, .desempenho h3 small { font-family: var(--texto); font-weight: 500; font-size: 0.85rem; color: var(--tinta-suave); margin-left: 8px; }
+.desempenho h3 small { font-family: var(--texto); font-weight: 500; font-size: 0.85rem; color: var(--tinta-suave); margin-left: 8px; }
+.mural-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mural-topo h3 { margin-bottom: 14px; }
 .mural h3 .escolha { font-size: inherit; }
+.mural-total { font-size: 0.85rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
 .mural-aviso { margin: 0 0 10px; font-size: 0.88rem; color: var(--erro); font-weight: 600; }
 .mural-vazio { margin: 0; font-size: 0.9rem; color: var(--tinta-suave); }
 
+/* grade do mural: só linhas horizontais finas; aulas em blocos cheios na cor da área */
 .mural-grade {
   display: grid;
-  grid-template-columns: 44px repeat(var(--dias), minmax(0, 1fr));
-  grid-template-rows: 24px;
-  grid-auto-rows: 30px;
+  grid-template-columns: 40px repeat(var(--dias), minmax(0, 1fr));
+  grid-template-rows: 22px;
+  grid-auto-rows: 32px;
+  column-gap: 4px;
 }
-.mural-dia { grid-row: 1; text-align: center; font-weight: 700; font-size: 0.78rem; color: var(--tinta-suave); }
+.mural-dia { grid-row: 1; text-align: center; font-weight: 600; font-size: 0.74rem; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: 0.04em; }
 .mural-hora {
-  grid-column: 1; font-family: var(--mono); font-size: 0.66rem; color: var(--tinta-suave);
-  padding: 3px 6px 0 0; text-align: right; border-top: 1px solid var(--linha);
+  grid-column: 1; font-family: var(--mono); font-size: 0.64rem; color: var(--tinta-suave);
+  transform: translateY(-0.6em); text-align: right; padding-right: 4px;
 }
-.mural-celula { border-top: 1px solid var(--linha); }
-.mural-celula.divisa { border-left: 1px solid color-mix(in srgb, var(--linha) 60%, transparent); }
-.mural-hora.novo-turno, .mural-celula.novo-turno { border-top-color: color-mix(in srgb, var(--tinta-suave) 50%, transparent); }
+.mural-linha { grid-column: 2 / -1; border-top: 1px dashed color-mix(in srgb, var(--linha) 80%, transparent); }
+.mural-linha.novo-turno { border-top: 1px solid var(--tinta-suave); opacity: 0.5; margin-top: 0; }
+.mural-hora.novo-turno { margin-top: 0; }
 .mural-bloco {
-  position: relative; z-index: 1; margin: 2px; min-width: 0; overflow: hidden;
-  padding: 4px 6px 4px 8px; border-radius: 6px;
-  background: color-mix(in srgb, var(--cor) 16%, var(--folha));
-  box-shadow: inset 3px 0 0 var(--cor);
-  font-size: 0.74rem; line-height: 1.25;
+  position: relative; z-index: 1; margin: 2px 0; min-width: 0; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 2px;
+  padding: 6px 8px; border-radius: 6px;
+  background: var(--cor); color: #fff;
+  font-size: 0.76rem; line-height: 1.2;
 }
-.mural-bloco b { font-weight: 600; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mural-bloco b { font-weight: 650; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mural-bloco small { font-family: var(--mono); font-size: 0.64rem; opacity: 0.85; }
 
-.mural-lista { list-style: none; margin: 14px 0 0; padding: 0; }
-.mural-lista li {
-  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px;
-  padding: 7px 0 7px 12px; border-top: 1px solid var(--linha);
-  box-shadow: inset 3px 0 0 var(--cor);
+/* disciplinas do mural: etiquetas numa linha só, com o ponto da cor da área */
+.mural-chips { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mural-chips li {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 4px 3px 10px; border-radius: 999px;
+  border: 1px solid var(--linha); font-size: 0.84rem;
 }
-.mural-lista li:last-child { border-bottom: 1px solid var(--linha); }
-.mural-nome { font-weight: 600; font-size: 0.9rem; }
-.mural-quando { grid-column: 1; font-size: 0.8rem; color: var(--tinta-suave); }
-.mural-quando .escolha { font-size: inherit; }
+.mural-chips li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cor); flex: none; }
+.mural-chips small { color: var(--tinta-suave); font-size: 0.78rem; }
+.mural-chips .escolha { font-size: inherit; }
 .mural-tirar {
-  grid-row: 1 / span 2; grid-column: 2;
-  width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer;
-  background: none; color: var(--tinta-suave); font-size: 1.15rem; line-height: 1;
+  width: 24px; height: 24px; border-radius: 50%; border: 0; cursor: pointer;
+  background: none; color: var(--tinta-suave); font-size: 1rem; line-height: 1;
 }
 .mural-tirar:hover { color: var(--erro); background: color-mix(in srgb, var(--erro) 10%, transparent); }
-.mural-acoes { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 14px; }
+.mural-acoes { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 16px; }
 .mural-acoes .historico-botao { border: 0; font-family: inherit; }
+.opt-mais { display: block; margin-top: 10px; font-size: 0.88rem; }
 
 /* desempenho: radar à esquerda, áreas (com as notas dentro) à direita */
 .des-corpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 28px; align-items: start; }
@@ -1832,21 +1838,27 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .radar-eixo { stroke: var(--linha); stroke-width: 1; }
 .radar-rotulo { font-size: 11.5px; fill: var(--tinta-suave); font-weight: 600; font-family: var(--texto); }
 .radar-rotulo.sem { opacity: 0.55; }
-.radar-aluno { fill: color-mix(in srgb, var(--azul-ufrn) 18%, transparent); stroke: var(--azul-ufrn); stroke-width: 2; stroke-linejoin: round; }
-.radar-geral { fill: none; stroke: var(--tinta-suave); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.7; }
+.radar-aluno { fill: color-mix(in srgb, var(--tinta-suave) 12%, transparent); stroke: var(--tinta-suave); stroke-width: 1.5; stroke-linejoin: round; }
+.radar-ponto { stroke: var(--folha); stroke-width: 2; }
+.radar-geral { fill: none; stroke: var(--tinta-suave); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
 .des-areas details { border-top: 1px solid var(--linha); }
 .des-areas details:last-child { border-bottom: 1px solid var(--linha); }
 .des-areas summary {
-  display: grid; grid-template-columns: 1fr 72px 30px; align-items: center; gap: 12px;
-  padding: 9px 2px; cursor: pointer; list-style: none; font-size: 0.9rem;
+  display: grid; grid-template-columns: 30px 1fr 64px 30px; align-items: center; gap: 12px;
+  padding: 8px 2px; cursor: pointer; list-style: none; font-size: 0.9rem;
 }
 .des-areas summary::-webkit-details-marker { display: none; }
-.des-nome::before { content: "›"; display: inline-block; width: 14px; color: var(--tinta-suave); transition: transform 150ms ease; }
-.des-areas details[open] .des-nome::before { transform: rotate(90deg); }
-.des-barra { height: 4px; border-radius: 2px; background: var(--linha); overflow: hidden; }
-.des-barra i { display: block; height: 100%; background: var(--azul-ufrn); border-radius: 2px; }
+.des-icone {
+  width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--cor) 14%, transparent); color: var(--cor);
+}
+.icone-area { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.des-nome { font-weight: 600; }
+.des-barra { height: 5px; border-radius: 3px; background: var(--linha); overflow: hidden; }
+.des-barra i { display: block; height: 100%; background: var(--cor); border-radius: 3px; }
 .des-areas summary strong { text-align: right; font-variant-numeric: tabular-nums; }
-.des-areas ul { list-style: none; margin: 0 0 8px; padding: 0 0 0 14px; }
+.des-areas details[open] summary .des-nome { color: var(--cor); }
+.des-areas ul { list-style: none; margin: 0 0 10px; padding: 0 0 0 42px; }
 .des-areas li { display: grid; grid-template-columns: 1fr 48px; align-items: center; gap: 10px; padding: 3px 0; font-size: 0.84rem; color: var(--tinta-suave); }
 .des-areas li input {
   width: 100%; font: inherit; font-weight: 600; text-align: right; color: var(--tinta);
@@ -1855,12 +1867,13 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 }
 .des-areas li input:hover { border-bottom-color: var(--tinta-suave); }
 .des-areas li input:focus { outline: none; border-bottom: 1.5px solid var(--foco); }
-.des-sem { margin: 0 0 10px 14px; font-size: 0.82rem; color: var(--tinta-suave); }
+.des-sem { margin: 0 0 10px 42px; font-size: 0.82rem; color: var(--tinta-suave); }
 .des-nota { margin: 10px 0 0; font-size: 0.78rem; color: var(--tinta-suave); }
 
 @media (max-width: 720px) {
-  .mural-grade { grid-template-columns: 36px repeat(var(--dias), minmax(0, 1fr)); }
-  .mural-bloco { padding: 3px 3px 3px 6px; font-size: 0.62rem; hyphens: auto; overflow-wrap: anywhere; }
+  .mural-grade { grid-template-columns: 34px repeat(var(--dias), minmax(0, 1fr)); column-gap: 2px; grid-auto-rows: 34px; }
+  .mural-bloco { padding: 4px 4px; font-size: 0.62rem; hyphens: auto; overflow-wrap: anywhere; }
   .mural-bloco b { -webkit-line-clamp: 4; }
+  .mural-bloco small { display: none; }
   .des-corpo { grid-template-columns: 1fr; }
 }

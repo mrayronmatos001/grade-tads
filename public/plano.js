@@ -6,7 +6,22 @@
 (() => {
   const P = window.PLANEJAMENTO;
   const DIAS = { 2: 'Seg', 3: 'Ter', 4: 'Qua', 5: 'Qui', 6: 'Sex', 7: 'Sáb' };
-  const CORES = ['#2563eb', '#0e9fb5', '#7c3aed', '#d97706', '#db2777', '#059669', '#4f46e5', '#0284c7', '#b45309', '#9333ea'];
+  // cada área tem uma cor e um ícone, usados no mural e no desempenho
+  const VISUAL = {
+    'Programação': { cor: '#2563eb', icone: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>' },
+    'Engenharia de Software': { cor: '#7c3aed', icone: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>' },
+    'Dados e IA': { cor: '#0d9488', icone: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>' },
+    'Infraestrutura e Sistemas': { cor: '#d97706', icone: '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/>' },
+    'Matemática e Estatística': { cor: '#db2777', icone: '<path d="M18 5H6l6 7-6 7h12"/>' },
+    'Formação geral': { cor: '#5b6b82', icone: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>' },
+  };
+  const icone = (area) => `<svg class="icone-area" viewBox="0 0 24 24" aria-hidden="true">${VISUAL[area].icone}</svg>`;
+  function areaDe(codigo) {
+    for (const [area, codigos] of Object.entries(P.AREAS)) if (codigos.includes(codigo)) return area;
+    return 'Formação geral';
+  }
+  const corArea = (codigo) => VISUAL[areaDe(codigo)].cor;
+  const POR_VEZ = 8;   // demais optativas mostradas por toque em "Ver mais"
   const SEM_HORARIO = new Set(P.SEM_HORARIO || []);
 
   const guardado = {
@@ -94,12 +109,7 @@
       }
       return { choques: [...choques] };
     };
-    const corDe = () => {
-      const cores = {};
-      let i = 0;
-      planejadas.forEach((idx, c) => { if (idx >= 0) cores[c] = CORES[i++ % CORES.length]; });
-      return cores;
-    };
+    let mostrarDemais = POR_VEZ;
 
     const ctl = {
       tem: (codigo) => planejadas.has(codigo),
@@ -158,11 +168,35 @@
       subOferta.hidden = subDemais.hidden = !comTurma.length;
       grupoOferta.hidden = !comTurma.length;
       caixa.querySelector('.opt-sub-periodo').textContent = periodo;
+      // as demais aparecem aos poucos: as marcadas sempre ficam à vista
+      const resto = [...demais.children];
+      let vistos = 0;
+      resto.forEach((el) => {
+        const marcada = el.querySelector('input').checked;
+        const mostra = marcada || vistos < mostrarDemais;
+        if (!marcada && mostra) vistos++;
+        el.hidden = !mostra;
+      });
+      const escondidas = resto.filter((el) => el.hidden).length;
+      let botao = caixa.querySelector('.opt-mais');
+      if (!botao) {
+        botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'link opt-mais';
+        demais.after(botao);
+        botao.addEventListener('click', (e) => {
+          e.stopPropagation();
+          mostrarDemais = escondidasAgora() ? mostrarDemais + POR_VEZ : POR_VEZ;
+          aoMudar();
+        });
+      }
+      const escondidasAgora = () => [...demais.children].filter((el) => el.hidden).length;
+      botao.textContent = escondidas ? `Ver mais ${Math.min(POR_VEZ, escondidas)} de ${escondidas}` : 'Mostrar menos';
+      botao.hidden = resto.length <= POR_VEZ;
     }
 
     function blocos() {
       const lista = [];
-      const cores = corDe();
       planejadas.forEach((idx, cod) => {
         const t = turmasDe(cod)[idx];
         if (!t) return;
@@ -173,7 +207,7 @@
           let ini = slots[0];
           for (let j = 1; j <= slots.length; j++) {
             if (j === slots.length || slots[j] !== slots[j - 1] + 1) {
-              lista.push({ cod, cor: cores[cod], dia: Number(k[0]), turno: k[1], de: ini, ate: slots[j - 1] });
+              lista.push({ cod, cor: corArea(cod), dia: Number(k[0]), turno: k[1], de: ini, ate: slots[j - 1] });
               ini = slots[j];
             }
           }
@@ -187,7 +221,12 @@
       const turnos = ['M', 'T', 'N'].filter((t) => bl.some((b) => b.turno === t));
       const dias = [2, 3, 4, 5, 6, ...(bl.some((b) => b.dia === 7) ? [7] : [])];
       const linhas = [];
-      turnos.forEach((t) => P.HORARIOS[t].forEach((_, s) => linhas.push({ turno: t, slot: s + 1 })));
+      turnos.forEach((t) => {
+        const doTurno = bl.filter((b) => b.turno === t);
+        const de = Math.min(...doTurno.map((b) => b.de));
+        const ate = Math.max(...doTurno.map((b) => b.ate));
+        for (let slot = de; slot <= ate; slot++) linhas.push({ turno: t, slot, primeira: slot === de });
+      });
       const linhaDe = (t, s) => linhas.findIndex((l) => l.turno === t && l.slot === s);
       return { dias, linhas, linhaDe };
     }
@@ -202,43 +241,39 @@
       if (!caixa) return;
       const bl = blocos();
       const { dias, linhas, linhaDe } = geometria(bl);
-      const cores = corDe();
       const horasTotal = [...planejadas.keys()].reduce((s, c) => s + horasDisc(c), 0);
+      const fim = (b) => P.FIM[b.turno][b.ate - 1];
 
       const grade = bl.length ? `
         <div class="mural-grade" style="--dias:${dias.length}">
           ${dias.map((d, j) => `<span class="mural-dia" style="grid-column:${j + 2}">${DIAS[d]}</span>`).join('')}
-          ${linhas.map((l, r) => `<span class="mural-hora${l.slot === 1 && r ? ' novo-turno' : ''}" style="grid-row:${r + 2}">${P.HORARIOS[l.turno][l.slot - 1]}</span>
-            ${dias.map((d, j) => `<span class="mural-celula${l.slot === 1 && r ? ' novo-turno' : ''}${j ? ' divisa' : ''}" style="grid-row:${r + 2};grid-column:${j + 2}"></span>`).join('')}`).join('')}
+          ${linhas.map((l, r) => `<span class="mural-hora${l.primeira && r ? ' novo-turno' : ''}" style="grid-row:${r + 2}">${P.HORARIOS[l.turno][l.slot - 1]}</span>
+            <span class="mural-linha${l.primeira && r ? ' novo-turno' : ''}" style="grid-row:${r + 2}"></span>`).join('')}
           ${bl.map((b) => `<span class="mural-bloco" style="--cor:${b.cor};grid-column:${dias.indexOf(b.dia) + 2};grid-row:${linhaDe(b.turno, b.de) + 2} / span ${b.ate - b.de + 1}" title="${esc(nomeCurto(b.cod))}">
-              <b>${esc(nomeCurto(b.cod))}</b></span>`).join('')}
+              <b>${esc(nomeCurto(b.cod))}</b><small>${P.HORARIOS[b.turno][b.de - 1]}–${fim(b)}</small></span>`).join('')}
         </div>` : '';
 
-      const lista = [...planejadas.entries()].map(([c, idx]) => {
+      const chips = [...planejadas.entries()].map(([c, idx]) => {
         const turmas = turmasDe(c);
-        const t = turmas[idx];
-        let quando = t ? textoHorario(t.h) : 'sem horário fixo';
-        if (t && turmas.length > 1) {
-          quando = `turma ${botaoEscolha(`turma-${c}`, String(idx), String(idx + 1), `Turma de ${nomeCurto(c)}`)} · ${quando}`;
-        }
-        return `<li style="--cor:${cores[c] || 'var(--linha)'}">
-            <span class="mural-nome">${esc(nomeCurto(c))}${ehOptativa(estrutura, c) ? ' <small class="selo-opt">optativa</small>' : ''}</span>
-            <span class="mural-quando">${quando} · ${horasDisc(c)} h</span>
-            <button type="button" class="mural-tirar" data-codigo="${c}" aria-label="Tirar ${esc(nomeCurto(c))} do mural" title="Tirar">×</button>
-          </li>`;
+        const extra = idx < 0 ? '<small>sem horário</small>'
+          : turmas.length > 1 ? `<small>turma ${botaoEscolha(`turma-${c}`, String(idx), String(idx + 1), `Turma de ${nomeCurto(c)}`)}</small>` : '';
+        return `<li style="--cor:${corArea(c)}"><span>${esc(nomeCurto(c))}</span>${extra}
+            <button type="button" class="mural-tirar" data-codigo="${c}" aria-label="Tirar ${esc(nomeCurto(c))} do mural" title="Tirar">×</button></li>`;
       }).join('');
 
       caixa.innerHTML = `
-        <h3>Matrícula de ${botaoEscolha('periodoPlano', periodo, periodo, 'Período')}
-          ${planejadas.size ? `<small>${planejadas.size === 1 ? '1 disciplina' : `${planejadas.size} disciplinas`} · ${horasTotal} h</small>` : ''}</h3>
+        <div class="mural-topo">
+          <h3>Matrícula de ${botaoEscolha('periodoPlano', periodo, periodo, 'Período')}</h3>
+          ${planejadas.size ? `<span class="mural-total">${planejadas.size === 1 ? '1 disciplina' : `${planejadas.size} disciplinas`} · ${horasTotal} h</span>` : ''}
+        </div>
         ${P.OFERTAS[periodo] ? '' : `<p class="mural-aviso">As turmas de ${periodo} ainda não foram cadastradas.</p>`}
         ${aviso ? `<p class="mural-aviso" role="status">${esc(aviso)}</p>` : ''}
         ${planejadas.size ? '' : '<p class="mural-vazio">Toque duas vezes numa disciplina liberada para colocá-la aqui. As que não couberem no horário ficam em vermelho.</p>'}
         ${grade}
-        ${lista ? `<ul class="mural-lista">${lista}</ul>
+        ${chips ? `<ul class="mural-chips">${chips}</ul>
           <div class="mural-acoes">
             <button type="button" class="historico-botao" id="baixarMural">Baixar imagem</button>
-            <button type="button" class="link" id="limparMural">Limpar mural</button>
+            <button type="button" class="link" id="limparMural">Limpar</button>
           </div>` : ''}`;
 
       // seletores no padrão do site
@@ -268,7 +303,6 @@
       const bl = blocos();
       const { dias, linhas, linhaDe } = geometria(bl);
       const itens = [...planejadas.keys()];
-      const cores = corDe();
       const W = 1080, margem = 40, colHora = 64, alt = 38, topoGrade = 112;
       const colDia = (W - margem * 2 - colHora) / dias.length;
       const altGrade = linhas.length ? 30 + linhas.length * alt : 0;
@@ -299,7 +333,7 @@
         g.textAlign = 'right'; g.font = fonte(500, 12.5);
         linhas.forEach((l, r) => {
           const y = y0 + 30 + r * alt;
-          const novo = l.slot === 1 && r;
+          const novo = l.primeira && r;
           g.strokeStyle = novo ? '#9aa8a0' : '#e4ebe7'; g.lineWidth = novo ? 1.5 : 1;
           g.beginPath(); g.moveTo(margem, y); g.lineTo(W - margem, y); g.stroke();
           g.fillStyle = '#5a5f80'; g.fillText(P.HORARIOS[l.turno][l.slot - 1], x0 - 10, y + 23);
@@ -309,10 +343,8 @@
           const x = x0 + colDia * dias.indexOf(b.dia) + 3;
           const y = y0 + 30 + linhaDe(b.turno, b.de) * alt + 3;
           const w = colDia - 6, h = (b.ate - b.de + 1) * alt - 6;
-          g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(x, y, w, h, 6); g.fill();
-          g.fillStyle = `${b.cor}26`; g.beginPath(); g.roundRect(x, y, w, h, 6); g.fill();
-          g.fillStyle = b.cor; g.fillRect(x, y, 3, h);
-          g.fillStyle = '#1e1457'; g.font = fonte(600, 13);
+          g.fillStyle = b.cor; g.beginPath(); g.roundRect(x, y, w, h, 5); g.fill();
+          g.fillStyle = '#ffffff'; g.font = fonte(600, 13);
           const palavras = nomeCurto(b.cod).split(' ');
           let linha = '', yy = y + 20;
           for (const p of palavras) {
@@ -330,7 +362,7 @@
       g.textAlign = 'left';
       itens.forEach((c) => {
         const t = turmasDe(c)[planejadas.get(c)];
-        g.fillStyle = cores[c] || '#9aa8a0'; g.fillRect(margem, y - 13, 4, 18);
+        g.fillStyle = corArea(c); g.beginPath(); g.arc(margem + 5, y - 5, 5, 0, Math.PI * 2); g.fill();
         g.fillStyle = '#1e1457'; g.font = fonte(600, 15); g.fillText(caber(nomeCurto(c), 520), margem + 16, y);
         g.fillStyle = '#5a5f80'; g.font = fonte(500, 14);
         g.fillText(`${t ? textoHorario(t.h) : 'sem horário fixo'} · ${horasDisc(c)} h`, margem + 560, y);
@@ -369,11 +401,6 @@
   const CHAVE_NOTAS = 'grade_notas';
   const lerNotas = () => guardado.ler(CHAVE_NOTAS, { notas: {}, mc: null });
 
-  function areaDe(codigo) {
-    for (const [area, codigos] of Object.entries(P.AREAS)) if (codigos.includes(codigo)) return area;
-    return 'Formação geral';
-  }
-
   function importarNotas(notas, mc) {
     const atual = lerNotas();
     // o histórico manda: a tentativa mais recente de cada disciplina sobrescreve
@@ -405,6 +432,7 @@
       ${aneis}${eixos}
       ${geral != null ? `<polygon class="radar-geral" points="${poli(areas.map(() => geral))}"/>` : ''}
       <polygon class="radar-aluno" points="${poli(vals)}"/>
+      ${areas.map((a, i) => { if (medias[a] == null) return ''; const [x, y] = ponto(i, medias[a]); return `<circle class="radar-ponto" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" style="fill:${VISUAL[a].cor}"/>`; }).join('')}
       ${rotulos}
     </svg>`;
   }
@@ -445,8 +473,9 @@
         ${pesoG ? radar(medias, geral) : ''}
         <div class="des-areas">
           ${Object.entries(porArea).map(([a, v]) => `
-            <details data-area="${esc(a)}" ${abertas.has(a) ? 'open' : ''}>
+            <details data-area="${esc(a)}" style="--cor:${VISUAL[a].cor}" ${abertas.has(a) ? 'open' : ''}>
               <summary>
+                <span class="des-icone">${icone(a)}</span>
                 <span class="des-nome">${esc(a)}</span>
                 <span class="des-barra" aria-hidden="true"><i style="width:${medias[a] == null ? 0 : medias[a] * 10}%"></i></span>
                 <strong>${medias[a] == null ? '—' : fmt(medias[a])}</strong>

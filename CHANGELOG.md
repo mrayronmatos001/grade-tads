@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 2.16.2 — cor e ícone por área
+- Cada área tem uma cor e um ícone (Programação, Engenharia de Software,
+  Dados e IA, Infraestrutura e Sistemas, Matemática e Estatística, Formação
+  geral), usados no desempenho e nos blocos do mural.
+- Mural redesenhado: blocos cheios na cor da área, com o horário; só os
+  horários em uso aparecem; as disciplinas viram etiquetas compactas.
+- Saiu o selo "optativa" do mural.
+- "Demais optativas" mostra 8 por vez, com "Ver mais".
+
 ## 2.16.1 — mural e desempenho mais limpos
 - Mural sem caixa própria; o período usa o mesmo seletor das lacunas da frase,
   e a turma (quando há mais de uma) também.
