@@ -1,5 +1,22 @@
 # Histórico de versões
 
+## 2.16.0 — mural da matrícula e desempenho
+- "O que posso cursar" ganhou um ciclo de toques: 1 toque marca como
+  concluída, 2 toques põe a disciplina no mural do próximo semestre (azul),
+  3 toques desmarca.
+- Mural da matrícula: grade de dias × horários preenchida com as turmas
+  escolhidas. O período sai da data (dez a fev → .1 do ano seguinte/atual;
+  mar a jul → .2; ago a nov → .1 do ano seguinte) e pode ser trocado.
+  Quando há mais de uma turma, dá para escolher; as liberadas que chocam com
+  o mural ficam em vermelho, com o nome de quem atrapalha.
+- "Baixar imagem do mural": PNG com a grade e a lista de turmas.
+- Oferta de turmas em `public/planejamento.js` (2027.1 transcrita do SIGAA).
+- Desempenho por área: gráfico radar de 0 a 10 (média pesada pela carga
+  horária) em seis áreas, com a média geral tracejada e a MC do SIGAA.
+  O histórico importado passa a ler a média de cada disciplina; se ela foi
+  refeita, vale a tentativa mais recente. As notas podem ser editadas.
+- Marcações, mural e notas ficam salvos só no navegador.
+
 ## 2.15.1
 - Selo "optativa": trocado o âmbar pelo verde do site, só no contorno.
 

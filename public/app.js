@@ -560,8 +560,15 @@ function montarFrase() {
         <span><strong id="qtdConcluidas">Nenhuma marcada</strong>. Toque nas que você já concluiu; o que elas exigem é marcado junto.</span>
         <button type="button" class="link" id="limparConcluidas">Limpar</button>
       </div>
+      <ol class="ciclo-toques" aria-label="Como marcar">
+        <li><i class="t-conc"></i><span><b>1 toque</b> concluída</span></li>
+        <li><i class="t-plan"></i><span><b>2 toques</b> cursar no próximo semestre</span></li>
+        <li><i class="t-nada"></i><span><b>3 toques</b> desmarca</span></li>
+      </ol>
       <div class="etiquetas" id="etiquetas"></div>
-    </div>` : '';
+    </div>
+    <section class="mural" id="plano" aria-label="Mural da matrícula"></section>
+    <section class="desempenho" id="desempenho" aria-label="Desempenho por área"></section>` : '';
   $('#erroForm').textContent = '';
 
   $('#frase [name="estrutura"]')?.addEventListener('change', atualizarDependentes);
@@ -841,12 +848,31 @@ function analisarHistorico(linhas) {
   const registros = {};
   // uma linha de disciplina tem o código e termina com a situação (APR, MATR, REP...)
   const reLinha = new RegExp(`\\b([A-Z]{3}\\d{4})\\b.*\\b(${SITUACOES})\\s*$`);
+  // colunas do fim da linha: hora-aula, CH, turma, freq. %, nota mínima, MÉDIA e situação
+  const reNotas = new RegExp(`(\\d+)\\s+(\\d+)\\s+(\\d{1,3}|--)\\s+([\\d.,]+|--)\\s+([\\d.,]+|--)\\s+([\\d.,]+|--)\\s+(?:${SITUACOES})\\s*$`);
   for (const l of linhas) {
     const m = l.match(reLinha);
     if (!m) continue;
-    const periodo = (l.match(/^(\d{4}\.\d)\b/) || [])[1] || null;
-    (registros[m[1]] ||= []).push({ situacao: m[2], periodo });
+    const periodo = (l.match(/^\s*(\d{4}\.\d)\b/) || [])[1] || null;
+    const n = l.match(reNotas);
+    const media = n && n[6] !== '--' ? Number(n[6].replace(',', '.')) : null;
+    (registros[m[1]] ||= []).push({
+      situacao: m[2], periodo,
+      ch: n ? Number(n[2]) : null,
+      media: media !== null && media >= 0 && media <= 10 ? media : null,
+    });
   }
+  // nota de cada disciplina: a da tentativa mais recente com média
+  // (o histórico vem em ordem cronológica; quem refez, sobrescreve)
+  const notas = {};
+  for (const [codigo, regs] of Object.entries(registros)) {
+    const comNota = regs.filter((r) => r.media !== null);
+    if (comNota.length) {
+      const ultima = comNota[comNota.length - 1];
+      notas[codigo] = { media: ultima.media, ch: ultima.ch, periodo: ultima.periodo, situacao: ultima.situacao };
+    }
+  }
+  const mc = texto.match(/\bMC:\s*([\d.]+)/);
   const aprovados = [], matriculados = [];
   for (const [codigo, regs] of Object.entries(registros)) {
     if (regs.some((r) => APROVADO.includes(r.situacao))) aprovados.push(codigo);
@@ -858,7 +884,8 @@ function analisarHistorico(linhas) {
     ehTads: /AN[ÁA]LISE E DESENVOLVIMENTO DE SISTEMAS/i.test(texto),
     anoCurriculo: curriculo ? curriculo[1] : null,
     primeiroNome: nome ? bonito(nome[1].trim().split(' ')[0]) : null,
-    aprovados, matriculados, periodoMatr,
+    aprovados, matriculados, periodoMatr, notas,
+    mc: mc ? Number(mc[1]) : null,
   };
 }
 
@@ -896,6 +923,7 @@ function aplicarHistorico() {
   const estrutura = $('#frase input[name="estrutura"]')?.value;
   const naGrade = new Set([...(opcoes.componentes[estrutura] || []), ...((opcoes.optativas || {})[estrutura] || [])].map((c) => c.codigo));
   const concluidas = [...historico.aprovados, ...(historico.contarMatriculadas ? historico.matriculados : [])];
+  if (!historico.notasImportadas) { Desempenho.importar(historico.notas, historico.mc); historico.notasImportadas = true; }
   trilhaAtual.marcar(concluidas.filter((c) => naGrade.has(c)));
 
   const aprovadasNaGrade = historico.aprovados.filter((c) => naGrade.has(c)).length;
@@ -1017,6 +1045,11 @@ function desenharTrilha(caixa, estrutura) {
     }
   };
 
+  const CHAVE_PLANO = 'grade_plano';
+  const salvo = Plano.guardado.ler(CHAVE_PLANO, null);
+  const doMesmo = salvo && salvo.estrutura === estrutura ? salvo : null;
+  const plano = Plano.criar({ estrutura, salvo: doMesmo?.plano, aoMudar: () => atualizar() });
+
   const atualizar = () => {
     const feitas = marcadas();
     caixa.querySelectorAll('.etiqueta:not(.etiqueta-opt)').forEach((el) => {
@@ -1051,15 +1084,37 @@ function desenharTrilha(caixa, estrutura) {
     }
     const n = feitas.size;
     $('#qtdConcluidas').textContent = n === 0 ? 'Nenhuma marcada' : n === 1 ? '1 disciplina marcada' : `${n} disciplinas marcadas`;
+    plano.aplicar(caixa, feitas, (c) => satisfeita(c, feitas));
+    Desempenho.desenhar(estrutura, feitas);
+    Plano.guardado.gravar(CHAVE_PLANO, { estrutura, feitas: [...feitas], plano: plano.estado() });
     mostrarDisponiveis(estrutura, feitas);
   };
 
-  caixa.onchange = (e) => {
-    if (e.target.checked) marcarExigidas(e.target.value);
-    else desmarcarDependentes();
+  // ciclo de toques: nada -> concluída -> cursar no próximo semestre (azul) -> nada
+  const tocar = (codigo) => {
+    const entrada = caixaDe(codigo);
+    if (!entrada) return;
+    if (plano.tem(codigo)) {
+      plano.remover(codigo);
+    } else if (entrada.checked) {
+      entrada.checked = false;
+      desmarcarDependentes();
+      if (satisfeita(codigo, marcadas())) plano.adicionar(codigo);
+    } else {
+      entrada.checked = true;
+      marcarExigidas(codigo);
+    }
     atualizar();
   };
+  caixa.onchange = null;
+  caixa.onclick = (e) => {
+    const etiqueta = e.target.closest('.etiqueta');
+    if (!etiqueta || !caixa.contains(etiqueta)) return;
+    e.preventDefault();
+    tocar(etiqueta.dataset.codigo);
+  };
   $('#limparConcluidas').onclick = () => {
+    plano.limpar();
     caixa.querySelectorAll('input').forEach((i) => (i.checked = false));
     historico = null;
     $('#avisoHistorico').className = 'historico-aviso';
@@ -1073,6 +1128,10 @@ function desenharTrilha(caixa, estrutura) {
       atualizar();
     },
   };
+  if (doMesmo?.feitas?.length) {
+    const lista = new Set(doMesmo.feitas);
+    caixa.querySelectorAll('input').forEach((i) => (i.checked = lista.has(i.value)));
+  }
   atualizar();
   aplicarHistorico();
 }

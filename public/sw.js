@@ -7,13 +7,15 @@
 // - Área /admin e envios (sugestões, pedidos): nunca passam pelo cache.
 // A VERSAO é trocada a cada versão do site; ao mudar, o cache antigo é apagado.
 // =====================================================================
-const VERSAO = '2.15.1';
+const VERSAO = '2.16.0';
 const CACHE = `grade-tads-${VERSAO}`;
 const ESSENCIAIS = [
   '/',
   `/style.css?v=${VERSAO}`,
   `/app.js?v=${VERSAO}`,
   `/complementares.js?v=${VERSAO}`,
+  `/planejamento.js?v=${VERSAO}`,
+  `/plano.js?v=${VERSAO}`,
   '/manifest.webmanifest',
   '/img/logo-tads-128.png',
   '/img/ufrn-selo.png',
