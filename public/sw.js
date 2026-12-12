@@ -7,7 +7,7 @@
 // - Área /admin e envios (sugestões, pedidos): nunca passam pelo cache.
 // A VERSAO é trocada a cada versão do site; ao mudar, o cache antigo é apagado.
 // =====================================================================
-const VERSAO = '2.24.2';
+const VERSAO = '2.25.0';
 const CACHE = `grade-tads-${VERSAO}`;
 const ESSENCIAIS = [
   '/',

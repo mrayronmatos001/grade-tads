@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.25.0
+- Favicon com a logo do Grades (a mesma do ícone do app), no lugar do logotipo do TADS, já que o site serve para outros cursos.
+
 ## 2.24.2
 - Optativas: as horas das que você vai cursar aparecem somadas em azul (ex.: 60 + 120 de 240 h), com o total no balão de dica.
 
