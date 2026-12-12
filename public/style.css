@@ -2062,3 +2062,6 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .adm-ranking-barra i { display: block; height: 100%; background: var(--baoba); border-radius: 3px; }
 .adm-ranking b { font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
 .adm-titulo { margin-top: 8px; }
+.adm-subtitulo { margin: 30px 0 0; font-family: var(--display); font-size: 1.1rem; padding-top: 18px; border-top: 1px solid var(--linha); }
+.adm-subtitulo small { font-family: var(--texto); font-weight: 500; font-size: 0.8rem; color: var(--tinta-suave); margin-left: 6px; }
+.adm-ranking li small { display: block; font-size: 0.74rem; color: var(--tinta-suave); }

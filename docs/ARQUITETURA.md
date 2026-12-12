@@ -85,6 +85,7 @@ banco diretamente com o usuário do PostgreSQL.
 | `banner.js` | Desenha o banner do desempenho (1200×627) para a capa do link no LinkedIn (`/d` e `/api/banner.png`), com as fontes de `fonts/` |
 | `uso.js` | Contagem de uso anônima (`POST /api/uso`): soma por dia, hora, evento e tipo de aparelho na tabela `uso_contagem` (criada sozinha se faltar); resumo para o painel do admin |
 | `public/balao.js` | Balão de dica no visual do site para `title`/`data-dica` (página principal e admin) |
+| `public/navegacao.js` | Conta, de forma anônima, onde clicam (`clique:aba|zona|alvo`), o caminho entre abas e onde saem; envia em lote para `/api/uso` |
 | `db.js` | Pool de conexões com o PostgreSQL |
 | `admin.js` | Login e rotas da área `/admin` |
 | `public/admin/` | Página da área administrativa |

@@ -7,7 +7,7 @@
 // - Área /admin e envios (sugestões, pedidos): nunca passam pelo cache.
 // A VERSAO é trocada a cada versão do site; ao mudar, o cache antigo é apagado.
 // =====================================================================
-const VERSAO = '2.20.0';
+const VERSAO = '2.21.0';
 const CACHE = `grade-tads-${VERSAO}`;
 const ESSENCIAIS = [
   '/',
@@ -15,6 +15,7 @@ const ESSENCIAIS = [
   `/app.js?v=${VERSAO}`,
   `/complementares.js?v=${VERSAO}`,
   `/balao.js?v=${VERSAO}`,
+  `/navegacao.js?v=${VERSAO}`,
   `/planejamento.js?v=${VERSAO}`,
   `/plano.js?v=${VERSAO}`,
   '/manifest.webmanifest',

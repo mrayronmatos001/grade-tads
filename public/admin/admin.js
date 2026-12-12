@@ -48,12 +48,94 @@ const NOMES_EVENTO = {
   'acao:baixar_desempenho': 'Baixou a imagem do desempenho',
 };
 const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const NOMES_ABA = {
+  inicio: 'Entrada', buscar: 'Buscar', prerequisitos: 'Pré-requisitos', libera: 'O que libera',
+  grade: 'Grade completa', disponiveis: 'O que posso cursar', complementares: 'Complementares', sugestoes: 'Sugestões',
+};
+const NOMES_ZONA = {
+  inicio: 'tela inicial', mural: 'mural', desempenho: 'desempenho', trilha: 'lista de disciplinas',
+  historico: 'histórico', detalhe: 'painel de detalhes', pergunta: 'frase', extra: 'área de cima', resposta: 'resposta',
+  abas: 'abas', topo: 'cabeçalho', rodape: 'rodapé', lacuna: 'seletor', pagina: 'página', balao: 'balão',
+};
+const NOMES_ID = {
+  baixarmural: 'Baixar imagem do mural', limparmural: 'Limpar mural', compartilhardesempenho: 'Publicar no LinkedIn',
+  baixardesempenho: 'Baixar a imagem do desempenho', limparconcluidas: 'Limpar marcações', limparhistorico: 'Limpar histórico',
+  contarmatr: 'Contar matriculadas', arquivohistorico: 'Importar histórico', instalar: 'Instalar o app',
+};
+let nomesDisciplinas = null;
+async function carregarNomes() {
+  if (nomesDisciplinas) return nomesDisciplinas;
+  nomesDisciplinas = {};
+  try {
+    const o = await (await fetch('/api/opcoes')).json();
+    [...Object.values(o.componentes || {}), ...Object.values(o.optativas || {})].flat()
+      .forEach((c) => { nomesDisciplinas[c.codigo.toLowerCase()] = c.nome; });
+  } catch { /* sem nomes, mostra só o código */ }
+  return nomesDisciplinas;
+}
+const MINUSCULAS = new Set(['e', 'de', 'da', 'do', 'das', 'dos', 'a', 'o', 'em', 'para', 'na', 'no', 'com']);
+const bonito = (t) => String(t || '').toLowerCase().split(' ')
+  .map((p, i) => (i && MINUSCULAS.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1))).join(' ');
+const textoSlug = (t) => t.replace(/_/g, ' ');
+function nomeDoAlvo(alvo) {
+  const [tipo, ...resto] = alvo.split(':');
+  const valor = resto.join(':');
+  if (tipo === 'disciplina') return `${valor.toUpperCase()} ${nomesDisciplinas[valor] ? bonito(nomesDisciplinas[valor]) : ''}`.trim();
+  if (tipo === 'lacuna') return `seletor "${textoSlug(valor)}"`;
+  if (tipo === 'area') return `área ${textoSlug(valor)}`;
+  if (tipo === 'chip') return `chip ${textoSlug(valor)}`;
+  if (tipo === 'link') return `link /${textoSlug(valor)}`;
+  if (tipo === 'link_externo') return `link externo (${valor.replace(/_/g, '.')})`;
+  if (tipo === 'botao') return `botão "${textoSlug(valor)}"`;
+  if (alvo === 'opcao_da_lacuna') return 'opção do seletor';
+  if (alvo.startsWith('#')) return NOMES_ID[alvo.slice(1)] || alvo;
+  return textoSlug(alvo);
+}
 const num = (n) => Number(n || 0).toLocaleString('pt-BR');
+
+function navegacaoHtml(itens) {
+  const de = (prefixo) => itens.filter((e) => e.evento.startsWith(prefixo));
+  const caminhos = de('caminho:').slice(0, 12).map((e) => {
+    const [a, b] = e.evento.slice(8).split('>');
+    return { rotulo: `${NOMES_ABA[a] || a} → ${NOMES_ABA[b] || b}`, total: e.total };
+  });
+  const saidas = de('saida:').map((e) => ({ rotulo: NOMES_ABA[e.evento.slice(6)] || e.evento.slice(6), total: e.total }));
+  const cliques = de('clique:').map((e) => {
+    const [aba, zona, alvo] = e.evento.slice(7).split('|');
+    return { aba, zona, alvo, total: e.total };
+  });
+  const porDisciplina = new Map();
+  cliques.filter((c) => c.alvo.startsWith('disciplina:')).forEach((c) => porDisciplina.set(c.alvo, (porDisciplina.get(c.alvo) || 0) + c.total));
+  const disciplinas = [...porDisciplina].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([alvo, total]) => ({ rotulo: nomeDoAlvo(alvo), total }));
+  const porZona = new Map();
+  cliques.forEach((c) => { const k = `${NOMES_ABA[c.aba] || c.aba} › ${NOMES_ZONA[c.zona] || c.zona}`; porZona.set(k, (porZona.get(k) || 0) + c.total); });
+  const zonas = [...porZona].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([rotulo, total]) => ({ rotulo, total }));
+  const topo = cliques.slice(0, 20).map((c) => ({
+    rotulo: `${nomeDoAlvo(c.alvo)}<small>${esc(NOMES_ABA[c.aba] || c.aba)} › ${esc(NOMES_ZONA[c.zona] || c.zona)}</small>`, total: c.total, html: true,
+  }));
+  const ranking = (lista) => {
+    const max = Math.max(1, ...lista.map((e) => e.total));
+    return lista.length ? `<ul class="adm-ranking">${lista.map((e) => `
+      <li><span>${e.html ? e.rotulo.replace(/^([^<]*)/, (m) => esc(m)) : esc(e.rotulo)}</span><span class="adm-ranking-barra"><i style="width:${(e.total / max) * 100}%"></i></span><b>${num(e.total)}</b></li>`).join('')}</ul>`
+      : '<p class="adm-uso-vazio">Nada ainda.</p>';
+  };
+  return `
+    <h2 class="adm-subtitulo">Navegação <small>últimos 30 dias</small></h2>
+    <div class="adm-colunas">
+      <div><h3>Caminhos mais comuns</h3>${ranking(caminhos)}</div>
+      <div><h3>Onde saem do site</h3>${ranking(saidas)}</div>
+    </div>
+    <div class="adm-colunas">
+      <div><h3>Onde mais clicam</h3>${ranking(zonas)}</div>
+      <div><h3>Disciplinas mais clicadas</h3>${ranking(disciplinas)}</div>
+    </div>
+    <h3>Cliques mais feitos</h3>${ranking(topo)}`;
+}
 
 async function carregarUso() {
   const caixa = $('#usoAdmin');
   try {
-    const d = await api('/uso');
+    const [d] = await Promise.all([api('/uso'), carregarNomes()]);
     if (d.vazio || !d.totais || !d.totais.tudo) {
       caixa.innerHTML = '<h2 id="tituloUso">Acessos</h2><p class="adm-uso-vazio">Ainda não há acessos contados. A contagem começa a partir desta versão do site.</p>';
       return;
@@ -110,7 +192,8 @@ async function carregarUso() {
         <div><h3>Abas mais abertas</h3>${lista(abas)}</div>
         <div><h3>O que fizeram</h3>${lista(acoes)}</div>
       </div>
-      <p class="adm-uso-nota">Contagem anônima: só dia, hora, aba ou ação e tipo de aparelho. Uma visita por sessão do navegador. Sem IP, cookie ou identificador.</p>`;
+      ${navegacaoHtml(d.navegacao || [])}
+      <p class="adm-uso-nota">Contagem anônima: só dia, hora, aba, ação ou item clicado e tipo de aparelho. Uma visita por sessão do navegador. Sem IP, cookie, identificador, posição do mouse ou texto digitado.</p>`;
   } catch (e) {
     caixa.innerHTML = `<h2 id="tituloUso">Acessos</h2><p class="sug-status erro">${esc(e.message)}</p>`;
   }

@@ -235,9 +235,9 @@ app.get('/api/contato', (req, res) => res.json({ emails: config.contatoEmails })
 // contagem de uso anônima (ver uso.js); nunca atrapalha a página: responde 204 sempre
 const uso = require('./uso');
 app.post('/api/uso', async (req, res) => {
-  const { evento, aparelho } = req.body || {};
+  const { evento, eventos, aparelho } = req.body || {};
   // espera gravar antes de responder: na Vercel a função para logo após a resposta
-  await uso.registrar(String(evento || ''), String(aparelho || '')).catch((e) => console.error('[uso]', e.message));
+  await uso.registrar(eventos || String(evento || ''), String(aparelho || '')).catch((e) => console.error('[uso]', e.message));
   res.status(204).end();
 });
 

@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 2.21.0 — navegação no painel do administrador
+- `public/navegacao.js` conta, de forma anônima, cada clique em algo
+  clicável (aba, parte da página e item: disciplina, seletor, botão...),
+  o caminho entre abas e a aba em que a pessoa sai. Os eventos vão em lote
+  para `/api/uso` a cada 15 s ou ao sair.
+- Painel: "Navegação" com caminhos mais comuns, onde saem, onde mais
+  clicam, disciplinas mais clicadas e os cliques mais feitos.
+- `uso_contagem.evento` passa a ter até 80 caracteres (o servidor ajusta
+  sozinho; também em `sql/atualizacao_uso.sql`).
+
 ## 2.20.0 — acessos no painel do administrador
 - Contagem de uso anônima (`uso.js`, `POST /api/uso`, tabela
   `uso_contagem`, script `sql/atualizacao_uso.sql`; o servidor cria a

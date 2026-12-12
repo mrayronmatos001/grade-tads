@@ -10,7 +10,7 @@
 CREATE TABLE IF NOT EXISTS uso_contagem (
     dia       DATE         NOT NULL,
     hora      SMALLINT     NOT NULL,
-    evento    VARCHAR(40)  NOT NULL,
+    evento    VARCHAR(80)  NOT NULL,
     aparelho  VARCHAR(12)  NOT NULL,
     total     INTEGER      NOT NULL DEFAULT 0,
 
@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS uso_contagem (
     CONSTRAINT ck_uso_hora     CHECK (hora BETWEEN 0 AND 23),
     CONSTRAINT ck_uso_aparelho CHECK (aparelho IN ('celular', 'computador'))
 );
+
+-- quem criou a tabela na versão 2.20.0 (coluna mais curta)
+ALTER TABLE uso_contagem ALTER COLUMN evento TYPE VARCHAR(80);
 
 -- A API pública do Supabase não lê nem grava esta tabela;
 -- só o servidor do site, que se conecta direto ao PostgreSQL.

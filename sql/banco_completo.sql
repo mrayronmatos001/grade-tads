@@ -598,7 +598,7 @@ ALTER TABLE sugestao                           ENABLE ROW LEVEL SECURITY;
 CREATE TABLE IF NOT EXISTS uso_contagem (
     dia       DATE         NOT NULL,
     hora      SMALLINT     NOT NULL,
-    evento    VARCHAR(40)  NOT NULL,
+    evento    VARCHAR(80)  NOT NULL,
     aparelho  VARCHAR(12)  NOT NULL,
     total     INTEGER      NOT NULL DEFAULT 0,
     CONSTRAINT pk_uso_contagem PRIMARY KEY (dia, hora, evento, aparelho),
