@@ -566,6 +566,10 @@ function montarFrase() {
       </div>
       <label class="historico-botao">Importar histórico (PDF)
         <input type="file" id="arquivoHistorico" accept="application/pdf,.pdf"></label>
+      <div class="historico-feito">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Histórico importado</span>
+        <button type="button" class="link" id="limparHistorico">Limpar e importar outro</button>
+      </div>
     </div>
     <p class="historico-aviso" id="avisoHistorico" role="status"></p>
     <div class="concluidas">
@@ -586,6 +590,7 @@ function montarFrase() {
 
   $('#frase [name="estrutura"]')?.addEventListener('change', atualizarDependentes);
   const arquivo = $('#arquivoHistorico');
+  $('#limparHistorico')?.addEventListener('click', limparHistorico);
   if (arquivo) {
     arquivo.addEventListener('change', () => arquivo.files[0] && importarHistorico(arquivo.files[0]));
     const zona = $('#zonaHistorico');
@@ -923,6 +928,7 @@ async function importarHistorico(arquivo) {
     }
     const estrutura = opcoes.estruturas.find((e) => anoDa(e) === r.anoCurriculo);
     historico = { ...r, estrutura, contarMatriculadas: false };
+    guardarHistorico();
     if (estrutura && $('#frase input[name="estrutura"]').value !== estrutura) aplicarEscolha('estrutura', estrutura);
     else aplicarHistorico();
   } catch (e) {
@@ -932,14 +938,42 @@ async function importarHistorico(arquivo) {
   }
 }
 
+// o histórico lido fica só no navegador (sem as notas, que ficam no desempenho)
+const CHAVE_HISTORICO = 'grade_historico';
+function guardarHistorico() {
+  try {
+    if (!historico) { localStorage.removeItem(CHAVE_HISTORICO); return; }
+    const { notas, ...resto } = historico;
+    localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(resto));
+  } catch { /* sem armazenamento */ }
+}
+function lerHistoricoGuardado() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_HISTORICO)); } catch { return null; }
+}
+function limparHistorico() {
+  historico = null;
+  guardarHistorico();
+  $('#zonaHistorico')?.classList.remove('importado');
+  const aviso = $('#avisoHistorico');
+  if (aviso) { aviso.className = 'historico-aviso'; aviso.innerHTML = ''; }
+  const arquivo = $('#arquivoHistorico');
+  if (arquivo) arquivo.value = '';
+  trilhaAtual?.marcar([]);
+}
+
 // marca na linha do tempo o que o histórico diz que foi concluído
 function aplicarHistorico() {
   if (!historico || !trilhaAtual) return;
   const estrutura = $('#frase input[name="estrutura"]')?.value;
   const naGrade = new Set([...(opcoes.componentes[estrutura] || []), ...((opcoes.optativas || {})[estrutura] || [])].map((c) => c.codigo));
   const concluidas = [...historico.aprovados, ...(historico.contarMatriculadas ? historico.matriculados : [])];
-  if (!historico.notasImportadas) { Desempenho.importar(historico.notas, historico.mc); historico.notasImportadas = true; }
-  trilhaAtual.marcar(concluidas.filter((c) => naGrade.has(c)));
+  if (!historico.notasImportadas) { Desempenho.importar(historico.notas, historico.mc); historico.notasImportadas = true; guardarHistorico(); }
+  if (!historico.aplicado) {
+    trilhaAtual.marcar(concluidas.filter((c) => naGrade.has(c)));
+    historico.aplicado = true;
+    guardarHistorico();
+  }
+  $('#zonaHistorico')?.classList.add('importado');
 
   const matrNaGrade = historico.matriculados.filter((c) => naGrade.has(c));
   const aviso = $('#avisoHistorico');
@@ -962,7 +996,11 @@ function aplicarHistorico() {
     <span class="aviso-texto"${texto ? '' : ' hidden'}>${texto}</span>
     ${matrNaGrade.length ? `<label class="historico-opcao"><input type="checkbox" id="contarMatr" ${historico.contarMatriculadas ? 'checked' : ''}>
       Contar as matriculadas como concluídas, para planejar o próximo semestre</label>` : ''}`;
-  $('#contarMatr')?.addEventListener('change', (e) => { historico.contarMatriculadas = e.target.checked; aplicarHistorico(); });
+  $('#contarMatr')?.addEventListener('change', (e) => {
+    historico.contarMatriculadas = e.target.checked;
+    historico.aplicado = false;
+    aplicarHistorico();
+  });
 }
 
 // resposta de "O que posso cursar", calculada aqui mesmo, sem consultar os bancos
@@ -1182,6 +1220,10 @@ function desenharTrilha(caixa, estrutura) {
   }
   atualizar();
   if (doMesmo?.feitas?.length) recolherCompletos();
+  if (!historico) {
+    const guardado = lerHistoricoGuardado();
+    if (guardado) historico = { ...guardado, aplicado: true, notasImportadas: true };
+  }
   aplicarHistorico();
 }
 

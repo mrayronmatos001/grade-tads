@@ -435,10 +435,119 @@
       <polygon class="radar-aluno" points="${poli(vals)}"/>` : ''}
       ${areas.map((a, i) => { if (medias[a] == null) return ''; const [x, y] = ponto(i, medias[a]); return `<circle class="radar-ponto" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" style="fill:${VISUAL[a].cor}"/>`; }).join('')}
       ${rotulos}
+      <circle class="radar-miolo" cx="${cx}" cy="${cy}" r="31"/>
+      <text class="radar-media" x="${cx}" y="${cy + 6}" text-anchor="middle" data-alvo="${geral == null ? '' : geral.toFixed(1)}">${geral == null ? '—' : fmt(geral)}</text>
+      <text class="radar-media-rotulo" x="${cx}" y="${cy + 21}" text-anchor="middle">média</text>
     </svg>`;
   }
 
   let ultimo = { estrutura: null, feitas: new Set() };
+  let ultimaChave = '';
+
+  function animarRadar(svg) {
+    if (!svg || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    svg.classList.add('anima');
+    const num = svg.querySelector('.radar-media');
+    const alvo = Number(num?.dataset.alvo);
+    if (!num || !Number.isFinite(alvo)) return;
+    const inicio = performance.now(), dur = 900;
+    const passo = (t) => {
+      const k = Math.min(1, (t - inicio) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      num.textContent = fmt(alvo * e);
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
+
+  // imagem para o LinkedIn (1080×1350), desenhada na hora, sempre no tema claro
+  async function compartilharDesempenho(medias, geral, porArea) {
+    const areas = Object.keys(P.AREAS);
+    const W = 1080, H = 1350, esc2 = 2;
+    const cv = document.createElement('canvas');
+    cv.width = W * esc2; cv.height = H * esc2;
+    const g = cv.getContext('2d');
+    g.scale(esc2, esc2);
+    const fonte = (peso, tam, fam = 'Figtree, system-ui, "Segoe UI", sans-serif') => `${peso} ${tam}px ${fam}`;
+    const display = 'Sora, Figtree, system-ui, sans-serif';
+    try { await document.fonts?.ready; } catch { /* segue */ }
+
+    g.fillStyle = '#f3f8f5'; g.fillRect(0, 0, W, H);
+    // faixa do topo
+    g.fillStyle = '#1e1457'; g.font = fonte(800, 58, display);
+    g.fillText('Meu desempenho', 80, 150);
+    g.fillStyle = '#457e51'; g.fillText('no TADS · UFRN', 80, 222);
+    g.fillStyle = '#5a5f80'; g.font = fonte(500, 26);
+    g.fillText('Média por área, de 0 a 10, pesada pela carga horária', 80, 272);
+
+    // radar
+    const cx = 540, cy = 625, R = 230, N = areas.length;
+    const ponto = (i, v) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / N; return [cx + Math.cos(a) * R * v / 10, cy + Math.sin(a) * R * v / 10]; };
+    const poli = (vals) => { g.beginPath(); vals.forEach((v, i) => { const [x, y] = ponto(i, v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); };
+    g.strokeStyle = '#d5e0da'; g.lineWidth = 1.5;
+    [2.5, 5, 7.5, 10].forEach((v) => { poli(areas.map(() => v)); g.stroke(); });
+    areas.forEach((_, i) => { const [x, y] = ponto(i, 10); g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); });
+    if (geral != null) { g.setLineDash([8, 8]); g.strokeStyle = '#9aa0bd'; poli(areas.map(() => geral)); g.stroke(); g.setLineDash([]); }
+    poli(areas.map((a) => medias[a] ?? 0));
+    g.fillStyle = 'rgba(30, 20, 87, 0.10)'; g.fill();
+    g.strokeStyle = '#1e1457'; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
+    areas.forEach((a, i) => {
+      if (medias[a] == null) return;
+      const [x, y] = ponto(i, medias[a]);
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, 12, 0, Math.PI * 2); g.fill();
+      g.fillStyle = VISUAL[a].cor; g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fill();
+    });
+    // rótulos com o valor
+    areas.forEach((a, i) => {
+      const [x, y] = ponto(i, 12.3);
+      g.textAlign = Math.abs(x - cx) < 10 ? 'center' : x > cx ? 'left' : 'right';
+      const partes = a.split(' ');
+      const linhas = partes.length > 2 ? [partes[0], partes.slice(1).join(' ')] : [a];
+      const topo = y < cy - 40 ? y - linhas.length * 26 : y > cy + 40 ? y + 10 : y - linhas.length * 13;
+      g.fillStyle = '#4a4f72'; g.font = fonte(600, 23);
+      linhas.forEach((l, k) => g.fillText(l, x, topo + 20 + k * 27));
+      g.fillStyle = VISUAL[a].cor; g.font = fonte(800, 30, display);
+      g.fillText(medias[a] == null ? '—' : fmt(medias[a]), x, topo + 20 + linhas.length * 27 + 8);
+    });
+    // média no centro
+    g.textAlign = 'center';
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx, cy, 86, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#457e51'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#1e1457'; g.font = fonte(800, 54, display);
+    g.fillText(geral == null ? '—' : fmt(geral), cx, cy + 12);
+    g.fillStyle = '#5a5f80'; g.font = fonte(600, 18);
+    g.fillText('MÉDIA GERAL', cx, cy + 44);
+
+    // melhor área
+    const melhor = areas.filter((a) => medias[a] != null && a !== 'Formação geral').sort((a, b) => medias[b] - medias[a])[0];
+    if (melhor) {
+      g.textAlign = 'center';
+      g.fillStyle = '#1e1457'; g.font = fonte(600, 30);
+      g.fillText(`Destaque: ${melhor} (${fmt(medias[melhor])})`, cx, 1110);
+    }
+    // rodapé
+    g.textAlign = 'left';
+    g.fillStyle = '#d5e0da'; g.fillRect(80, 1180, W - 160, 2);
+    g.fillStyle = '#36673f'; g.font = fonte(700, 34, display);
+    g.fillText('grade-tads.vercel.app', 80, 1245);
+    g.fillStyle = '#5a5f80'; g.font = fonte(500, 22);
+    g.fillText('Análise e Desenvolvimento de Sistemas · UFRN', 80, 1282);
+
+    const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+    const arquivo = new File([blob], 'meu-desempenho-tads.png', { type: 'image/png' });
+    const texto = `Meu desempenho no curso de Análise e Desenvolvimento de Sistemas (UFRN): média geral ${geral == null ? '—' : fmt(geral)}${melhor ? `, com destaque em ${melhor}` : ''}. Feito no grade-tads.vercel.app`;
+    // no celular: a folha de compartilhar (LinkedIn, WhatsApp...) já leva a imagem
+    if (navigator.canShare?.({ files: [arquivo] })) {
+      try { await navigator.share({ files: [arquivo], text: texto }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+    }
+    // no computador: baixa a imagem e abre o LinkedIn com o texto pronto (é só anexar a imagem)
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = arquivo.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    window.open(`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+  }
   const abertas = new Set();
   function desenharDesempenho(estrutura, feitas) {
     const caixa = document.getElementById('desempenho');
@@ -468,7 +577,10 @@
 
     const focoAntes = document.activeElement?.closest?.('#desempenho') ? document.activeElement.dataset.codigo : null;
     caixa.innerHTML = `
-      <h3>Desempenho ${geral != null ? `<small>média geral ${fmt(geral)}</small>` : ''}</h3>
+      <div class="mural-topo">
+        <h3>Desempenho</h3>
+        ${pesoG ? '<button type="button" class="botao-linkedin" id="compartilharDesempenho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></svg>Publicar no LinkedIn</button>' : ''}
+      </div>
       ${pesoG ? '' : '<p class="mural-vazio">Importe o histórico do SIGAA ou abra uma área abaixo e digite as notas.</p>'}
       <div class="des-corpo">
         ${radar(medias, geral)}
@@ -490,6 +602,11 @@
         </div>
       </div>
       ${pesoG ? '<p class="des-nota">Média de 0 a 10 pesada pela carga horária. Disciplina refeita vale a nota mais recente.</p>' : ''}`;
+    const chaveMedias = JSON.stringify([medias, geral]);
+    if (pesoG && chaveMedias !== ultimaChave) animarRadar(caixa.querySelector('.radar'));
+    ultimaChave = chaveMedias;
+    const botaoLinkedin = caixa.querySelector('#compartilharDesempenho');
+    if (botaoLinkedin) botaoLinkedin.onclick = () => compartilharDesempenho(medias, geral, porArea);
     if (focoAntes) {
       const ent = caixa.querySelector(`input[data-codigo="${focoAntes}"]`);
       if (ent) { ent.focus(); ent.setSelectionRange(ent.value.length, ent.value.length); }

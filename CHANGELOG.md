@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 2.17.0 — desempenho para o LinkedIn
+- Média geral no centro do hexágono, em destaque; o gráfico cresce do centro
+  e o número sobe contando quando as médias mudam (respeita "reduzir movimento").
+- "Publicar no LinkedIn": gera uma imagem 1080×1350 com o radar, a média e o
+  destaque. No celular abre a folha de compartilhar; no computador baixa a
+  imagem e abre o LinkedIn com o texto pronto.
+- Depois de importar, a área do histórico encolhe para "Histórico importado"
+  com "Limpar e importar outro". O histórico fica guardado no navegador e não
+  apaga as marcações feitas à mão ao reabrir a página.
+
 ## 2.16.4 — busca por área
 - Buscar: as disciplinas aparecem separadas por área, com a cor e o ícone de
   cada uma; o selo da grade saiu (fica só "optativa", quando for).
