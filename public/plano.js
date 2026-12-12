@@ -443,8 +443,28 @@
   let ultimo = { estrutura: null, feitas: new Set() };
   let ultimaChave = '';
 
+  // o radar anima quando aparece na tela (e de novo quando as médias mudam)
+  let pendente = false;
+  let observador = null;
+  function prepararAnimacao(svg) {
+    observador?.disconnect();
+    if (!svg || !pendente || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { pendente = false; return; }
+    if (!('IntersectionObserver' in window)) { pendente = false; animarRadar(svg); return; }
+    svg.classList.add('espera');
+    observador = new IntersectionObserver((itens) => {
+      if (!itens.some((i) => i.isIntersecting)) return;
+      observador.disconnect();
+      pendente = false;
+      svg.classList.remove('espera');
+      animarRadar(svg);
+    }, { threshold: 0.35 });
+    observador.observe(svg);
+  }
+
   function animarRadar(svg) {
-    if (!svg || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!svg) return;
+    svg.classList.remove('anima');
+    void svg.getBoundingClientRect();
     svg.classList.add('anima');
     const num = svg.querySelector('.radar-media');
     const alvo = Number(num?.dataset.alvo);
@@ -616,8 +636,9 @@
       </div>
       ${pesoG ? '<p class="des-nota">Média de 0 a 10 pesada pela carga horária. Disciplina refeita vale a nota mais recente.</p>' : ''}`;
     const chaveMedias = JSON.stringify([medias, geral]);
-    if (pesoG && chaveMedias !== ultimaChave) animarRadar(caixa.querySelector('.radar'));
+    if (pesoG && chaveMedias !== ultimaChave) pendente = true;
     ultimaChave = chaveMedias;
+    prepararAnimacao(caixa.querySelector('.radar'));
     const botaoLinkedin = caixa.querySelector('#compartilharDesempenho');
     if (botaoLinkedin) botaoLinkedin.onclick = () => compartilharDesempenho(medias, geral);
     const botaoBaixar = caixa.querySelector('#baixarDesempenho');

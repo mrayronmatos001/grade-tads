@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 2.19.0 — progresso no cabeçalho
+- Os chips de créditos obrigatórios e optativos enchem de verde até a
+  porcentagem já cursada (pelas marcações de "O que posso cursar"), com
+  uma transição e bolinhas fluindo; a porcentagem aparece ao passar o mouse.
+- O hexágono do desempenho fica escondido até aparecer na tela e então
+  cresce (antes animava fora da vista, logo depois de importar).
+
 ## 2.18.2
 - Ícone de download no botão "Baixar imagem" do mural.
 

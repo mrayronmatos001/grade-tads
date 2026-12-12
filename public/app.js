@@ -793,14 +793,45 @@ function atualizarCabecalho(estrutura) {
   const det = (opcoes.detalhes || {})[estrutura || [...opcoes.estruturas].sort().reverse()[0]];
   if (!det) return;
   $('#nomeCurso').textContent = `${det.curso}, ${det.instituicao}`;
+  const enchimento = (tipo) => `<span class="carga-fill" data-progresso="${tipo}" aria-hidden="true"></span>`;
   $('#cargas').innerHTML = `
     <button type="button" class="carga carga-link" data-ir="grade" data-ancora="resultado" title="Ver a grade completa">
-      <b>${det.creditos_obrigatorios} créditos</b> obrigatórios <i>${det.creditos_obrigatorios * 15} h</i></button>
+      ${enchimento('obrigatorias')}<b>${det.creditos_obrigatorios} créditos</b> obrigatórios <i>${det.creditos_obrigatorios * 15} h</i></button>
     <button type="button" class="carga carga-link" data-ir="grade" data-ancora="secao-optativas" title="Ver as optativas da grade">
-      <b>${det.credito_optativas} créditos</b> optativos <i>${det.credito_optativas * 15} h</i></button>
+      ${enchimento('optativas')}<b>${det.credito_optativas} créditos</b> optativos <i>${det.credito_optativas * 15} h</i></button>
     <button type="button" class="carga carga-link" data-ir="complementares" title="Ver o que conta como hora complementar">
       <b>${det.horas_complementares} h</b> complementares</button>
     <span class="carga-grade">${esc(nomeGrade(det.codigo))}</span>`;
+  atualizarProgresso(det.codigo);
+}
+
+// quanto o aluno já cursou (pelas marcações de "O que posso cursar"):
+// os chips do cabeçalho enchem de verde até essa porcentagem
+function atualizarProgresso(estrutura, feitas) {
+  const det = (opcoes.detalhes || {})[estrutura];
+  if (!det) return;
+  if (!feitas) {
+    try {
+      const salvo = JSON.parse(localStorage.getItem('grade_plano'));
+      feitas = new Set(salvo && salvo.estrutura === estrutura ? salvo.feitas : []);
+    } catch { feitas = new Set(); }
+  }
+  const creditos = (lista) => lista.filter((c) => feitas.has(c.codigo)).reduce((s, c) => s + (Number(c.creditos) || 0), 0);
+  const partes = {
+    obrigatorias: [creditos(opcoes.componentes[estrutura] || []), Number(det.creditos_obrigatorios) || 0],
+    optativas: [creditos((opcoes.optativas || {})[estrutura] || []), Number(det.credito_optativas) || 0],
+  };
+  document.querySelectorAll('#cargas [data-progresso]').forEach((el) => {
+    const [feito, total] = partes[el.dataset.progresso] || [0, 0];
+    const p = total ? Math.min(100, Math.round((feito / total) * 100)) : 0;
+    const chip = el.closest('.carga');
+    // começa vazio e enche no quadro seguinte, para a transição aparecer
+    requestAnimationFrame(() => requestAnimationFrame(() => el.style.setProperty('--p', `${p}%`)));
+    el.classList.toggle('cheio', p > 0);
+    chip.dataset.tituloBase ||= chip.title;
+    chip.title = chip.dataset.tituloBase + (p ? ` · ${p}% cursado` : '');
+    chip.setAttribute('aria-label', `${chip.textContent.trim().replace(/\s+/g, ' ')}${p ? `, ${p}% cursado` : ''}`);
+  });
 }
 
 function atualizarDependentes() {
@@ -1161,6 +1192,7 @@ function desenharTrilha(caixa, estrutura) {
     plano.aplicar(caixa, feitas, (c) => satisfeita(c, feitas));
     Desempenho.desenhar(estrutura, feitas);
     Plano.guardado.gravar(CHAVE_PLANO, { estrutura, feitas: [...feitas], plano: plano.estado() });
+    atualizarProgresso(estrutura, feitas);
     mostrarDisponiveis(estrutura, feitas);
   };
 
