@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.19.2
+- Cabeçalho em horas ("1875 h obrigatórias", "240 h optativas").
+- Progresso volta a ser o chip enchendo de verde, agora com a borda reta
+  e uma bolha só passando por vez.
+
 ## 2.19.1
 - Progresso do cabeçalho redesenhado: no lugar do enchimento, uma barrinha
   verde na base do chip (com um brilho que corre por ela) e a porcentagem

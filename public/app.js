@@ -796,9 +796,9 @@ function atualizarCabecalho(estrutura) {
   const enchimento = (tipo) => `<span class="carga-fill" data-progresso="${tipo}" aria-hidden="true"></span>`;
   $('#cargas').innerHTML = `
     <button type="button" class="carga carga-link" data-ir="grade" data-ancora="resultado" title="Ver a grade completa">
-      ${enchimento('obrigatorias')}<b>${det.creditos_obrigatorios} créditos</b> obrigatórios <i>${det.creditos_obrigatorios * 15} h</i></button>
+      ${enchimento('obrigatorias')}<b>${det.creditos_obrigatorios * 15} h</b> obrigatórias</button>
     <button type="button" class="carga carga-link" data-ir="grade" data-ancora="secao-optativas" title="Ver as optativas da grade">
-      ${enchimento('optativas')}<b>${det.credito_optativas} créditos</b> optativos <i>${det.credito_optativas * 15} h</i></button>
+      ${enchimento('optativas')}<b>${det.credito_optativas * 15} h</b> optativas</button>
     <button type="button" class="carga carga-link" data-ir="complementares" title="Ver o que conta como hora complementar">
       <b>${det.horas_complementares} h</b> complementares</button>
     <span class="carga-grade">${esc(nomeGrade(det.codigo))}</span>`;
@@ -828,11 +828,6 @@ function atualizarProgresso(estrutura, feitas) {
     // começa vazio e enche no quadro seguinte, para a transição aparecer
     requestAnimationFrame(() => requestAnimationFrame(() => el.style.setProperty('--p', `${p}%`)));
     el.classList.toggle('cheio', p > 0);
-    // o brilho corre só até onde a barra encheu
-    requestAnimationFrame(() => el.style.setProperty('--fim', `${Math.max(0, (el.clientWidth * p) / 100)}px`));
-    let pct = chip.querySelector('.carga-pct');
-    if (p && !pct) { pct = document.createElement('em'); pct.className = 'carga-pct'; chip.appendChild(pct); }
-    if (pct) { pct.textContent = p ? `${p}%` : ''; pct.hidden = !p; }
     chip.dataset.tituloBase ||= chip.title;
     chip.title = chip.dataset.tituloBase + (p ? ` · ${p}% cursado` : '');
     chip.setAttribute('aria-label', `${chip.textContent.trim().replace(/\s+/g, ' ')}${p ? `, ${p}% cursado` : ''}`);
