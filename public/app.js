@@ -941,26 +941,25 @@ function aplicarHistorico() {
   if (!historico.notasImportadas) { Desempenho.importar(historico.notas, historico.mc); historico.notasImportadas = true; }
   trilhaAtual.marcar(concluidas.filter((c) => naGrade.has(c)));
 
-  const aprovadasNaGrade = historico.aprovados.filter((c) => naGrade.has(c)).length;
   const matrNaGrade = historico.matriculados.filter((c) => naGrade.has(c));
-  const fora = [...historico.aprovados, ...historico.matriculados].filter((c) => !naGrade.has(c)).length;
   const aviso = $('#avisoHistorico');
   aviso.className = 'historico-aviso ok';
-  const texto = `Histórico${historico.primeiroNome ? ` de <strong>${esc(historico.primeiroNome)}</strong>` : ''} importado:
-      <strong>${plural(aprovadasNaGrade, 'disciplina aprovada', 'disciplinas aprovadas')}</strong>${
-      matrNaGrade.length ? ` e <strong>${plural(matrNaGrade.length, 'matrícula', 'matrículas')}</strong>${historico.periodoMatr ? ` em ${historico.periodoMatr}` : ''}` : ''}.${
-      fora ? ` ${plural(fora, 'componente fora da grade foi ignorado', 'componentes fora da grade foram ignorados')}.` : ''}${
-      !historico.ehTads ? ' Atenção: esse histórico não parece ser do TADS.' : ''}${
-      historico.anoCurriculo && !historico.estrutura ? ` O currículo ${historico.anoCurriculo} não está cadastrado; usei a grade ${esc(nomeGrade(estrutura))}.` : ''}`;
+  // depois de importar, as marcações já mostram tudo: aqui ficam só os alertas e a chave
+  const texto = [
+    !historico.ehTads ? 'Atenção: esse histórico não parece ser do TADS.' : '',
+    historico.anoCurriculo && !historico.estrutura ? `O currículo ${historico.anoCurriculo} não está cadastrado; usei a grade ${esc(nomeGrade(estrutura))}.` : '',
+  ].filter(Boolean).join(' ');
   // ao ligar ou desligar a chave, só o texto muda: a chave continua a mesma e anima
   const textoAtual = aviso.querySelector('.aviso-texto');
   if (textoAtual && !!$('#contarMatr') === matrNaGrade.length > 0) {
     textoAtual.innerHTML = texto;
+    textoAtual.hidden = !texto;
     if ($('#contarMatr')) $('#contarMatr').checked = historico.contarMatriculadas;
     return;
   }
+  if (!texto && !matrNaGrade.length) { aviso.innerHTML = ''; return; }
   aviso.innerHTML = `
-    <span class="aviso-texto">${texto}</span>
+    <span class="aviso-texto"${texto ? '' : ' hidden'}>${texto}</span>
     ${matrNaGrade.length ? `<label class="historico-opcao"><input type="checkbox" id="contarMatr" ${historico.contarMatriculadas ? 'checked' : ''}>
       Contar as matriculadas como concluídas, para planejar o próximo semestre</label>` : ''}`;
   $('#contarMatr')?.addEventListener('change', (e) => { historico.contarMatriculadas = e.target.checked; aplicarHistorico(); });
@@ -2038,8 +2037,8 @@ function desenharResposta(tipo, dados, ctx) {
 
     case 'buscar': {
       if (dados.length === 0) return '<p class="resumo">Nenhuma disciplina com esse código ou nome. Tente um trecho menor, como "banco" ou "TAD01".</p>';
-      return `<p class="resumo"><strong>${plural(dados.length, 'disciplina encontrada', 'disciplinas encontradas')}</strong> ${gradeNaFrase(ctx.estrutura)}.</p>
-        <div class="grade-cartoes">${dados.map((l) => {
+      const umaGrade = opcoes.estruturas.length === 1;
+      const cartaoBusca = (l) => {
           const grades = l.estruturas.split(', ');
           const optativaEm = new Set((l.optativa_em || '').split(', ').filter(Boolean));
           // obrigatória em alguma grade: o clique mostra os pré-requisitos dela
@@ -2048,9 +2047,20 @@ function desenharResposta(tipo, dados, ctx) {
             codigo: l.codigo, nome: l.nome, estrutura: obrigatoriaEm[obrigatoriaEm.length - 1] || '',
             clicavel: obrigatoriaEm.length > 0,
             extra: `<span class="disc-rodape"><span class="disc-cred">${plural(l.creditos, 'crédito', 'créditos')}</span>
-              ${grades.map((g) => `<span class="selo selo-grade">${esc(nomeGrade(g))}${optativaEm.has(g) ? ' · optativa' : ''}</span>`).join('')}</span>`,
+              ${umaGrade
+                ? (optativaEm.size ? SELO_OPTATIVA : '')
+                : grades.map((g) => `<span class="selo selo-grade">${esc(nomeGrade(g))}${optativaEm.has(g) ? ' · optativa' : ''}</span>`).join('')}</span>`,
           });
-        }).join('')}</div>`;
+      };
+      // separadas por área (Programação, Dados e IA...), cada uma com sua cor e ícone
+      const porArea = new Map(Object.keys(Plano.VISUAL).map((a) => [a, []]));
+      dados.forEach((l) => porArea.get(Plano.areaDe(l.codigo)).push(l));
+      return `<p class="resumo"><strong>${plural(dados.length, 'disciplina encontrada', 'disciplinas encontradas')}</strong>${umaGrade ? '' : ` ${gradeNaFrase(ctx.estrutura)}`}.</p>
+        ${[...porArea].filter(([, lista]) => lista.length).map(([area, lista]) => `
+          <section class="busca-area" style="--cor:${Plano.VISUAL[area].cor}">
+            <h3><span class="des-icone">${Plano.icone(area)}</span>${esc(area)} <small>${lista.length}</small></h3>
+            <div class="grade-cartoes">${lista.map(cartaoBusca).join('')}</div>
+          </section>`).join('')}`;
     }
 
     case 'grade':

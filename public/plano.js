@@ -514,6 +514,6 @@
     };
   }
 
-  window.Plano = { criar, proximaMatricula, horariosDe, guardado };
+  window.Plano = { criar, proximaMatricula, horariosDe, guardado, areaDe, icone, VISUAL };
   window.Desempenho = { desenhar: desenharDesempenho, importar: importarNotas };
 })();

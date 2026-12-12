@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 2.16.4 — busca por área
+- Buscar: as disciplinas aparecem separadas por área, com a cor e o ícone de
+  cada uma; o selo da grade saiu (fica só "optativa", quando for).
+- Depois de importar o histórico, sai a frase de resumo; ficam só a chave
+  das matriculadas e eventuais alertas.
+
 ## 2.16.3 — períodos concluídos e só a grade 2019
 - Ao importar o histórico (ou reabrir a página), os períodos completos se
   recolhem com o selo "Concluído", que abre e fecha o período.
