@@ -637,7 +637,11 @@
             </details>`).join('')}
         </div>
       </div>
-      ${pesoG ? '<p class="des-nota">Média de 0 a 10 pesada pela carga horária. Disciplina refeita vale a nota mais recente.</p>' : ''}`;
+      ${pesoG ? `<ul class="des-legenda" aria-label="Legenda do gráfico">
+          <li><i class="leg-aluno" aria-hidden="true"></i>Sua média em cada área</li>
+          <li><i class="leg-geral" aria-hidden="true"></i>Sua média geral (${fmt(geral)}): o que passa da linha está acima dela</li>
+        </ul>
+        <p class="des-nota">Notas de 0 a 10, com peso pela carga horária. Disciplina refeita vale a nota mais recente.</p>` : ''}`;
     const chaveMedias = JSON.stringify([medias, geral]);
     if (pesoG && chaveMedias !== ultimaChave) pendente = true;
     ultimaChave = chaveMedias;

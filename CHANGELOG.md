@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.19.5
+- Legenda no gráfico do desempenho: linha cheia = média em cada área;
+  tracejada = média geral (o que passa dela está acima da média).
+
 ## 2.19.4
 - Todas as dicas do site (antes, a caixinha do navegador) usam o mesmo
   balão do cabeçalho; só um aparece por vez, então a dica do cabeçalho
