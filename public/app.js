@@ -795,15 +795,40 @@ function atualizarCabecalho(estrutura) {
   $('#nomeCurso').textContent = `${det.curso}, ${det.instituicao}`;
   const enchimento = (tipo) => `<span class="carga-fill" data-progresso="${tipo}" aria-hidden="true"></span>`;
   $('#cargas').innerHTML = `
-    <button type="button" class="carga carga-link" data-ir="grade" data-ancora="resultado" title="Ver a grade completa">
+    <button type="button" class="carga carga-link" data-ir="grade" data-ancora="resultado" data-dica="Ver a grade completa">
       ${enchimento('obrigatorias')}<b>${det.creditos_obrigatorios * 15} h</b> obrigatórias</button>
-    <button type="button" class="carga carga-link" data-ir="grade" data-ancora="secao-optativas" title="Ver as optativas da grade">
+    <button type="button" class="carga carga-link" data-ir="grade" data-ancora="secao-optativas" data-dica="Ver as optativas da grade">
       ${enchimento('optativas')}<b>${det.credito_optativas * 15} h</b> optativas</button>
-    <button type="button" class="carga carga-link" data-ir="complementares" title="Ver o que conta como hora complementar">
+    <button type="button" class="carga carga-link" data-ir="complementares" data-dica="Ver o que conta como hora complementar">
       <b>${det.horas_complementares} h</b> complementares</button>
     <span class="carga-grade">${esc(nomeGrade(det.codigo))}</span>`;
   atualizarProgresso(det.codigo);
 }
+
+// balão de dica no visual do site (no lugar do title do navegador), para [data-dica]
+let balao = null;
+function mostrarBalao(alvo) {
+  if (!balao) {
+    balao = document.createElement('div');
+    balao.className = 'balao';
+    balao.setAttribute('role', 'tooltip');
+    document.body.appendChild(balao);
+  }
+  balao.innerHTML = `${esc(alvo.dataset.dica)}${alvo.dataset.dicaExtra ? `<b>${esc(alvo.dataset.dicaExtra)}</b>` : ''}`;
+  const r = alvo.getBoundingClientRect();
+  balao.classList.add('visivel');
+  const largura = balao.offsetWidth;
+  const esquerda = Math.min(Math.max(8, r.left + r.width / 2 - largura / 2), innerWidth - largura - 8);
+  balao.style.left = `${esquerda + scrollX}px`;
+  balao.style.top = `${r.bottom + scrollY + 8}px`;
+  balao.style.setProperty('--seta', `${r.left + r.width / 2 - esquerda}px`);
+}
+function esconderBalao() { balao?.classList.remove('visivel'); }
+document.addEventListener('mouseover', (e) => { const a = e.target.closest?.('[data-dica]'); if (a) mostrarBalao(a); });
+document.addEventListener('mouseout', (e) => { if (e.target.closest?.('[data-dica]') && !e.relatedTarget?.closest?.('[data-dica]')) esconderBalao(); });
+document.addEventListener('focusin', (e) => { const a = e.target.closest?.('[data-dica]'); if (a && a.matches(':focus-visible')) mostrarBalao(a); });
+document.addEventListener('focusout', esconderBalao);
+addEventListener('scroll', esconderBalao, { passive: true });
 
 // quanto o aluno já cursou (pelas marcações de "O que posso cursar"):
 // os chips do cabeçalho enchem de verde até essa porcentagem
@@ -828,8 +853,7 @@ function atualizarProgresso(estrutura, feitas) {
     // começa vazio e enche no quadro seguinte, para a transição aparecer
     requestAnimationFrame(() => requestAnimationFrame(() => el.style.setProperty('--p', `${p}%`)));
     el.classList.toggle('cheio', p > 0);
-    chip.dataset.tituloBase ||= chip.title;
-    chip.title = chip.dataset.tituloBase + (p ? ` · ${p}% cursado` : '');
+    chip.dataset.dicaExtra = p ? `${p}% cursado` : '';
     chip.setAttribute('aria-label', `${chip.textContent.trim().replace(/\s+/g, ' ')}${p ? `, ${p}% cursado` : ''}`);
   });
 }

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.19.3
+- Dica dos chips do cabeçalho num balão no visual do site (claro e escuro),
+  no lugar da caixinha padrão do navegador; mostra a porcentagem cursada.
+
 ## 2.19.2
 - Cabeçalho em horas ("1875 h obrigatórias", "240 h optativas").
 - Progresso volta a ser o chip enchendo de verde, agora com a borda reta
