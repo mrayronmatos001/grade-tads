@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 2.22.1
+- "O que posso cursar" uniforme: todos os cartões com a mesma altura (nome
+  em até duas linhas, código sempre embaixo), mesma borda e mesmo peso de
+  texto; as demais optativas completam a fileira em vez de deixar um
+  cartão sozinho.
+
 ## 2.22.0
 - "O que posso cursar" mais limpo: a cor do cartão diz o estado (concluída,
   vou cursar, liberada, bloqueada, sem turma), com legenda por amostras;

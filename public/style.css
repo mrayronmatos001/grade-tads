@@ -2138,3 +2138,21 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 @media (max-width: 720px) {
   .trilha .etiqueta span { grid-template-areas: "nome nome" "cod estado"; }
 }
+
+/* uniformidade: todos os cartões da trilha com a mesma altura e o mesmo desenho */
+.trilha .etapa-itens { grid-auto-rows: 1fr; align-items: stretch; }
+.trilha .etiqueta span {
+  height: 100%; min-height: 66px; box-sizing: border-box;
+  grid-template-rows: 1fr auto; align-content: stretch;
+}
+.trilha .etiqueta b {
+  align-self: start;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.trilha .etiqueta code, .trilha .etiqueta.concluida code, .trilha .etiqueta.planejada code { font-weight: 500; color: var(--tinta-suave); }
+.trilha .etiqueta.bloqueada span { border-color: color-mix(in srgb, var(--linha) 55%, transparent); background: transparent; }
+.trilha .etiqueta.concluida span::after { line-height: 1; }
+@media (max-width: 720px) { .trilha .etiqueta span { min-height: 62px; } }
+.trilha .etiqueta { height: 76px; }
+.trilha .etiqueta span { min-height: 0; }
+@media (max-width: 720px) { .trilha .etiqueta { height: 72px; } }

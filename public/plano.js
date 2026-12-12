@@ -174,10 +174,13 @@
       caixa.querySelector('.opt-sub-periodo').textContent = periodo;
       // as demais aparecem aos poucos: as marcadas sempre ficam à vista
       const resto = [...demais.children];
+      const nMarcadas = resto.filter((el) => el.querySelector('input').checked).length;
+      // completa a fileira de 4 (2 no celular), para não sobrar cartão sozinho
+      const limite = Math.ceil(Math.max(nMarcadas, mostrarDemais) / 4) * 4 - nMarcadas;
       let vistos = 0;
       resto.forEach((el) => {
         const marcada = el.querySelector('input').checked;
-        const mostra = marcada || vistos < mostrarDemais;
+        const mostra = marcada || vistos < limite;
         if (!marcada && mostra) vistos++;
         el.hidden = !mostra;
       });
