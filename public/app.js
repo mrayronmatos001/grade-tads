@@ -299,6 +299,8 @@ async function iniciar() {
     const r = await fetch('/api/opcoes');
     if (!r.ok) throw new Error((await r.json()).erro);
     opcoes = await r.json();
+    // só a grade em vigor: a de 2015 não é mais oferecida
+    opcoes.estruturas = [...(opcoes.estruturas || [])].sort().reverse().slice(0, 1);
   } catch (e) {
     $('#resultado').innerHTML = `<p class="vazio erro">${esc(e.message || 'Não foi possível carregar a grade.')} Tente recarregar a página em alguns segundos.</p>`;
     if (!consultas.length) return;
@@ -541,10 +543,19 @@ function montarFrase() {
   $('#resultado').hidden = tipoAtual === 'disponiveis';
   const c = consultaAtual();
   const campos = Object.fromEntries(c.campos.map((f) => [f.nome, f]));
-  $('#frase').innerHTML = FRASES[c.id].map((parte) => {
+  const umaGrade = opcoes.estruturas.length === 1;
+  let partes = FRASES[c.id];
+  if (umaGrade) {
+    partes = partes.flatMap((parte, i) => {
+      if (parte === '{estrutura}') return [];
+      return partes[i + 1] === '{estrutura}' ? [parte.replace(/,? *(da|na) grade$/, '')].filter(Boolean) : [parte];
+    });
+  }
+  $('#frase').innerHTML = partes.map((parte) => {
     const m = parte.match(/^\{(\w+)\}$/);
     return m ? htmlLacuna(campos[m[1]]) : esc(parte);
-  }).join(' ').replace(/ ([.?,])/g, '$1');
+  }).join(' ').replace(/ ([.?,])/g, '$1')
+    + (umaGrade && campos.estrutura ? `<span hidden>${htmlLacuna(campos.estrutura)}</span>` : '');
 
   const temConcluidas = c.campos.some((f) => f.tipo === 'concluidas');
   $('#extra').innerHTML = temConcluidas ? `
@@ -562,11 +573,11 @@ function montarFrase() {
         <span><strong id="qtdConcluidas">Nenhuma marcada</strong>. Toque nas que você já concluiu; o que elas exigem é marcado junto.</span>
         <button type="button" class="link" id="limparConcluidas">Limpar</button>
       </div>
-      <ol class="ciclo-toques" aria-label="Como marcar">
-        <li><i class="t-conc"></i><span><b>1 toque</b> concluída</span></li>
-        <li><i class="t-plan"></i><span><b>2 toques</b> cursar no próximo semestre</span></li>
-        <li><i class="t-nada"></i><span><b>3 toques</b> desmarca</span></li>
-      </ol>
+      <ul class="dica-mapa" aria-label="Como marcar">
+        <li><span class="dica-ponto verde"></span><b>1 toque</b> concluída</li>
+        <li><span class="dica-ponto plano"></span><b>2 toques</b> cursar no próximo semestre</li>
+        <li><b>3 toques</b> desmarca</li>
+      </ul>
       <div class="etiquetas" id="etiquetas"></div>
     </div>
     <section class="mural" id="plano" aria-label="Mural da matrícula"></section>
@@ -616,7 +627,7 @@ function opcoesDoCampo(campo, estrutura) {
       detalhe: `Estrutura curricular de ${anoDa(e)}`,
       naFrase: campo.obrigatorio ? nomeGrade(e) : `na grade ${nomeGrade(e)}`,
     }));
-    return campo.obrigatorio ? grades : [
+    return campo.obrigatorio || grades.length === 1 ? grades : [
       { valor: '', rotulo: 'Todas as grades', detalhe: 'TADS 2015 e TADS 2019', naFrase: 'em todas as grades' },
       ...grades,
     ];
@@ -792,7 +803,7 @@ function atualizarDependentes() {
   const campoEstrutura = campos.find((f) => f.tipo === 'estrutura');
   if (campoEstrutura) {
     const maisNova = [...opcoes.estruturas].sort().reverse()[0] || '';
-    const comecaNaMaisNova = campoEstrutura.obrigatorio || tipoAtual === 'libera';
+    const comecaNaMaisNova = campoEstrutura.obrigatorio || tipoAtual === 'libera' || opcoes.estruturas.length === 1;
     definirOpcoes('estrutura', opcoesDoCampo(campoEstrutura), comecaNaMaisNova ? maisNova : '');
   }
   const estrutura = $('#frase input[name="estrutura"]')?.value || '';
@@ -935,13 +946,21 @@ function aplicarHistorico() {
   const fora = [...historico.aprovados, ...historico.matriculados].filter((c) => !naGrade.has(c)).length;
   const aviso = $('#avisoHistorico');
   aviso.className = 'historico-aviso ok';
-  aviso.innerHTML = `
-    <span>Histórico${historico.primeiroNome ? ` de <strong>${esc(historico.primeiroNome)}</strong>` : ''} importado:
-      <strong>${plural(aprovadasNaGrade, 'disciplina aprovada', 'disciplinas aprovadas')}</strong> da grade ${esc(nomeGrade(estrutura))}${
+  const texto = `Histórico${historico.primeiroNome ? ` de <strong>${esc(historico.primeiroNome)}</strong>` : ''} importado:
+      <strong>${plural(aprovadasNaGrade, 'disciplina aprovada', 'disciplinas aprovadas')}</strong>${
       matrNaGrade.length ? ` e <strong>${plural(matrNaGrade.length, 'matrícula', 'matrículas')}</strong>${historico.periodoMatr ? ` em ${historico.periodoMatr}` : ''}` : ''}.${
       fora ? ` ${plural(fora, 'componente fora da grade foi ignorado', 'componentes fora da grade foram ignorados')}.` : ''}${
       !historico.ehTads ? ' Atenção: esse histórico não parece ser do TADS.' : ''}${
-      historico.anoCurriculo && !historico.estrutura ? ` O currículo ${historico.anoCurriculo} não está cadastrado; usei a grade escolhida.` : ''}</span>
+      historico.anoCurriculo && !historico.estrutura ? ` O currículo ${historico.anoCurriculo} não está cadastrado; usei a grade ${esc(nomeGrade(estrutura))}.` : ''}`;
+  // ao ligar ou desligar a chave, só o texto muda: a chave continua a mesma e anima
+  const textoAtual = aviso.querySelector('.aviso-texto');
+  if (textoAtual && !!$('#contarMatr') === matrNaGrade.length > 0) {
+    textoAtual.innerHTML = texto;
+    if ($('#contarMatr')) $('#contarMatr').checked = historico.contarMatriculadas;
+    return;
+  }
+  aviso.innerHTML = `
+    <span class="aviso-texto">${texto}</span>
     ${matrNaGrade.length ? `<label class="historico-opcao"><input type="checkbox" id="contarMatr" ${historico.contarMatriculadas ? 'checked' : ''}>
       Contar as matriculadas como concluídas, para planejar o próximo semestre</label>` : ''}`;
   $('#contarMatr')?.addEventListener('change', (e) => { historico.contarMatriculadas = e.target.checked; aplicarHistorico(); });
@@ -1013,10 +1032,11 @@ function desenharTrilha(caixa, estrutura) {
 
   caixa.className = 'trilha';
   caixa.innerHTML = Array.from({ length: total }, (_, i) => i + 1).map((n) => `
-    <section class="etapa">
+    <section class="etapa" data-etapa="${n}">
       <div class="etapa-marco" aria-hidden="true"><span>${n}</span></div>
       <div class="etapa-corpo">
-        <h4>${titulo(n)} <small>${legenda(n)}</small></h4>
+        <h4>${titulo(n)} <small>${legenda(n)}</small>
+          <button type="button" class="etapa-alternar" aria-expanded="true" hidden>Concluído</button></h4>
         <div class="etapa-itens">
           ${itens.filter((c) => c.etapa === n).sort((a, b) => a.codigo.localeCompare(b.codigo)).map((c) => `
             <label class="etiqueta" data-codigo="${c.codigo}">
@@ -1092,6 +1112,15 @@ function desenharTrilha(caixa, estrutura) {
     }
     const n = feitas.size;
     $('#qtdConcluidas').textContent = n === 0 ? 'Nenhuma marcada' : n === 1 ? '1 disciplina marcada' : `${n} disciplinas marcadas`;
+    caixa.querySelectorAll('.etapa[data-etapa]').forEach((sec) => {
+      const caixas = [...sec.querySelectorAll('input[name="concluidas"]')];
+      const completa = caixas.length > 0 && caixas.every((i) => i.checked);
+      sec.classList.toggle('completa', completa);
+      if (!completa) sec.classList.remove('recolhida');
+      const botao = sec.querySelector('.etapa-alternar');
+      botao.hidden = !completa;
+      botao.setAttribute('aria-expanded', String(!sec.classList.contains('recolhida')));
+    });
     plano.aplicar(caixa, feitas, (c) => satisfeita(c, feitas));
     Desempenho.desenhar(estrutura, feitas);
     Plano.guardado.gravar(CHAVE_PLANO, { estrutura, feitas: [...feitas], plano: plano.estado() });
@@ -1115,7 +1144,18 @@ function desenharTrilha(caixa, estrutura) {
     atualizar();
   };
   caixa.onchange = null;
+  // recolhe os períodos já completos (depois de importar o histórico ou ao reabrir a página)
+  const recolherCompletos = () => {
+    caixa.querySelectorAll('.etapa.completa').forEach((sec) => sec.classList.add('recolhida'));
+    atualizar();
+  };
   caixa.onclick = (e) => {
+    const alternar = e.target.closest('.etapa-alternar');
+    if (alternar) {
+      alternar.closest('.etapa').classList.toggle('recolhida');
+      alternar.setAttribute('aria-expanded', String(!alternar.closest('.etapa').classList.contains('recolhida')));
+      return;
+    }
     const etiqueta = e.target.closest('.etiqueta');
     if (!etiqueta || !caixa.contains(etiqueta)) return;
     e.preventDefault();
@@ -1134,6 +1174,7 @@ function desenharTrilha(caixa, estrutura) {
       const lista = new Set(codigos);
       caixa.querySelectorAll('input').forEach((i) => (i.checked = lista.has(i.value)));
       atualizar();
+      recolherCompletos();
     },
   };
   if (doMesmo?.feitas?.length) {
@@ -1141,6 +1182,7 @@ function desenharTrilha(caixa, estrutura) {
     caixa.querySelectorAll('input').forEach((i) => (i.checked = lista.has(i.value)));
   }
   atualizar();
+  if (doMesmo?.feitas?.length) recolherCompletos();
   aplicarHistorico();
 }
 

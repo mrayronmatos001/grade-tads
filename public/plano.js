@@ -218,13 +218,14 @@
 
     // linhas do mural: os turnos usados, com todos os horários de cada um
     function geometria(bl) {
-      const turnos = ['M', 'T', 'N'].filter((t) => bl.some((b) => b.turno === t));
+      // sem aulas ainda: a base do mural mostra manhã e tarde inteiras
+      const turnos = bl.length ? ['M', 'T', 'N'].filter((t) => bl.some((b) => b.turno === t)) : ['M', 'T'];
       const dias = [2, 3, 4, 5, 6, ...(bl.some((b) => b.dia === 7) ? [7] : [])];
       const linhas = [];
       turnos.forEach((t) => {
         const doTurno = bl.filter((b) => b.turno === t);
-        const de = Math.min(...doTurno.map((b) => b.de));
-        const ate = Math.max(...doTurno.map((b) => b.ate));
+        const de = doTurno.length ? Math.min(...doTurno.map((b) => b.de)) : 1;
+        const ate = doTurno.length ? Math.max(...doTurno.map((b) => b.ate)) : P.HORARIOS[t].length;
         for (let slot = de; slot <= ate; slot++) linhas.push({ turno: t, slot, primeira: slot === de });
       });
       const linhaDe = (t, s) => linhas.findIndex((l) => l.turno === t && l.slot === s);
@@ -244,14 +245,14 @@
       const horasTotal = [...planejadas.keys()].reduce((s, c) => s + horasDisc(c), 0);
       const fim = (b) => P.FIM[b.turno][b.ate - 1];
 
-      const grade = bl.length ? `
-        <div class="mural-grade" style="--dias:${dias.length}">
+      const grade = `
+        <div class="mural-grade${bl.length ? '' : ' vazia'}" style="--dias:${dias.length}">
           ${dias.map((d, j) => `<span class="mural-dia" style="grid-column:${j + 2}">${DIAS[d]}</span>`).join('')}
           ${linhas.map((l, r) => `<span class="mural-hora${l.primeira && r ? ' novo-turno' : ''}" style="grid-row:${r + 2}">${P.HORARIOS[l.turno][l.slot - 1]}</span>
             <span class="mural-linha${l.primeira && r ? ' novo-turno' : ''}" style="grid-row:${r + 2}"></span>`).join('')}
           ${bl.map((b) => `<span class="mural-bloco" style="--cor:${b.cor};grid-column:${dias.indexOf(b.dia) + 2};grid-row:${linhaDe(b.turno, b.de) + 2} / span ${b.ate - b.de + 1}" title="${esc(nomeCurto(b.cod))}">
               <b>${esc(nomeCurto(b.cod))}</b><small>${P.HORARIOS[b.turno][b.de - 1]}–${fim(b)}</small></span>`).join('')}
-        </div>` : '';
+        </div>`;
 
       const chips = [...planejadas.entries()].map(([c, idx]) => {
         const turmas = turmasDe(c);
@@ -430,8 +431,8 @@
     const vals = areas.map((a) => medias[a] ?? 0);
     return `<svg class="radar" viewBox="0 0 400 300" role="img" aria-label="Média por área: ${areas.map((a) => `${a} ${medias[a] == null ? 'sem nota' : fmt(medias[a])}`).join(', ')}">
       ${aneis}${eixos}
-      ${geral != null ? `<polygon class="radar-geral" points="${poli(areas.map(() => geral))}"/>` : ''}
-      <polygon class="radar-aluno" points="${poli(vals)}"/>
+      ${geral != null ? `<polygon class="radar-geral" points="${poli(areas.map(() => geral))}"/>
+      <polygon class="radar-aluno" points="${poli(vals)}"/>` : ''}
       ${areas.map((a, i) => { if (medias[a] == null) return ''; const [x, y] = ponto(i, medias[a]); return `<circle class="radar-ponto" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" style="fill:${VISUAL[a].cor}"/>`; }).join('')}
       ${rotulos}
     </svg>`;
@@ -470,7 +471,7 @@
       <h3>Desempenho ${geral != null ? `<small>média geral ${fmt(geral)}</small>` : ''}</h3>
       ${pesoG ? '' : '<p class="mural-vazio">Importe o histórico do SIGAA ou abra uma área abaixo e digite as notas.</p>'}
       <div class="des-corpo">
-        ${pesoG ? radar(medias, geral) : ''}
+        ${radar(medias, geral)}
         <div class="des-areas">
           ${Object.entries(porArea).map(([a, v]) => `
             <details data-area="${esc(a)}" style="--cor:${VISUAL[a].cor}" ${abertas.has(a) ? 'open' : ''}>

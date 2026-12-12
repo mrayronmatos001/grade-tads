@@ -1727,18 +1727,6 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 /* =====================================================================
    Ciclo de toques, mural da matrícula e desempenho ("O que posso cursar")
    ===================================================================== */
-.ciclo-toques {
-  list-style: none; margin: 0 0 12px; padding: 0;
-  display: flex; flex-wrap: wrap; gap: 4px 18px;
-  font-size: 0.8rem; color: var(--tinta-suave);
-}
-.ciclo-toques li { display: inline-flex; align-items: center; gap: 6px; }
-.ciclo-toques b { color: var(--tinta); font-weight: 700; margin-right: 2px; }
-.ciclo-toques i { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--linha); flex: none; }
-.ciclo-toques .t-conc { background: var(--marca-texto); border-color: var(--sublinhado); }
-.ciclo-toques .t-plan { background: color-mix(in srgb, var(--azul-ufrn) 22%, var(--folha)); border-color: var(--azul-ufrn); }
-.ciclo-toques .t-nada { border-style: dashed; }
-
 .trilha .etiqueta.planejada span {
   background: color-mix(in srgb, var(--azul-ufrn) 14%, var(--folha));
   border-color: var(--azul-ufrn); border-style: solid;
@@ -1759,16 +1747,21 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .historico-opcao { gap: 10px; font-size: 0.88rem; }
 .historico-opcao input {
   appearance: none; -webkit-appearance: none; margin: 0; flex: none;
-  width: 34px; height: 20px; border-radius: 999px; cursor: pointer;
-  background: var(--linha); position: relative; transition: background 150ms ease;
+  width: 38px; height: 22px; border-radius: 999px; cursor: pointer;
+  background: var(--linha); position: relative;
+  transition: background-color 260ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 .historico-opcao input::after {
   content: ""; position: absolute; top: 3px; left: 3px;
-  width: 14px; height: 14px; border-radius: 50%; background: var(--folha);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform 150ms ease;
+  width: 16px; height: 16px; border-radius: 999px; background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1), width 160ms ease;
 }
+.historico-opcao input:active::after { width: 20px; }
 .historico-opcao input:checked { background: var(--baoba); }
-.historico-opcao input:checked::after { transform: translateX(14px); }
+.historico-opcao input:checked::after { transform: translateX(16px); }
+.historico-opcao input:checked:active::after { transform: translateX(12px); }
+@media (prefers-reduced-motion: reduce) { .historico-opcao input, .historico-opcao input::after { transition: none; } }
 .historico-opcao input:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 
 /* mural e desempenho: seções do mesmo formulário, sem caixa própria */
@@ -1783,7 +1776,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .mural h3 .escolha { font-size: inherit; }
 .mural-total { font-size: 0.85rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
 .mural-aviso { margin: 0 0 10px; font-size: 0.88rem; color: var(--erro); font-weight: 600; }
-.mural-vazio { margin: 0; font-size: 0.9rem; color: var(--tinta-suave); }
+.mural-vazio { margin: 0 0 12px; font-size: 0.9rem; color: var(--tinta-suave); }
 
 /* grade do mural: só linhas horizontais finas; aulas em blocos cheios na cor da área */
 .mural-grade {
@@ -1877,3 +1870,20 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   .mural-bloco small { display: none; }
   .des-corpo { grid-template-columns: 1fr; }
 }
+
+/* legenda dos toques e períodos concluídos ("O que posso cursar") */
+.dica-ponto.plano { background: var(--azul-ufrn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--azul-ufrn) 22%, transparent); }
+.concluidas .dica-mapa { margin: 0 0 14px; padding-left: 3px; }
+.etapa-alternar {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; vertical-align: 2px;
+  font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--baoba-texto, var(--baoba));
+  background: color-mix(in srgb, var(--baoba) 12%, transparent); border: 0; border-radius: 999px;
+  padding: 3px 10px; cursor: pointer;
+}
+.etapa-alternar[hidden] { display: none; }
+.etapa-alternar::before { content: "✓"; }
+.etapa-alternar::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); transition: transform 200ms ease; }
+.etapa-alternar[aria-expanded="false"]::after { transform: rotate(-45deg); }
+.etapa.recolhida .etapa-itens { display: none; }
+.etapa.recolhida h4 { margin-bottom: 0; }
+.mural-grade.vazia .mural-linha { opacity: 0.7; }

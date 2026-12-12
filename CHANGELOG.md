@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 2.16.3 — períodos concluídos e só a grade 2019
+- Ao importar o histórico (ou reabrir a página), os períodos completos se
+  recolhem com o selo "Concluído", que abre e fecha o período.
+- A base do mural (manhã e tarde) e o hexágono do desempenho aparecem mesmo
+  sem dados.
+- Legenda dos toques no mesmo formato da legenda da grade completa.
+- Só a grade TADS 2019 é oferecida; a lacuna da grade saiu das frases e
+  o nome da grade saiu do aviso do histórico.
+- A chave "Contar as matriculadas" anima ao mudar (não é mais recriada).
+
 ## 2.16.2 — cor e ícone por área
 - Cada área tem uma cor e um ícone (Programação, Engenharia de Software,
   Dados e IA, Infraestrutura e Sistemas, Matemática e Estatística, Formação
