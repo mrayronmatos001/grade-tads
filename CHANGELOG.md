@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.23.0
+- Ao importar o histórico, as disciplinas aprovadas se preenchem uma a uma,
+  na ordem dos períodos (com um pulso e o ✓ aparecendo); depois, os
+  períodos completos se fecham em sequência. Respeita "reduzir movimento".
+
 ## 2.22.1
 - "O que posso cursar" uniforme: todos os cartões com a mesma altura (nome
   em até duas linhas, código sempre embaixo), mesma borda e mesmo peso de

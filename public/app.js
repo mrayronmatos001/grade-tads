@@ -1021,7 +1021,9 @@ function aplicarHistorico() {
   const concluidas = [...historico.aprovados, ...(historico.contarMatriculadas ? historico.matriculados : [])];
   if (!historico.notasImportadas) { Desempenho.importar(historico.notas, historico.mc); historico.notasImportadas = true; guardarHistorico(); }
   if (!historico.aplicado) {
-    trilhaAtual.marcar(concluidas.filter((c) => naGrade.has(c)));
+    // na importação, os cartões se preenchem em sequência (na troca da chave, não)
+    trilhaAtual.marcar(concluidas.filter((c) => naGrade.has(c)), { animar: !historico.jaAnimou });
+    historico.jaAnimou = true;
     historico.aplicado = true;
     guardarHistorico();
   }
@@ -1260,11 +1262,32 @@ function desenharTrilha(caixa, estrutura) {
     atualizar();
   };
   trilhaAtual = {
-    marcar(codigos) {
+    marcar(codigos, { animar = false } = {}) {
       const lista = new Set(codigos);
-      caixa.querySelectorAll('input').forEach((i) => (i.checked = lista.has(i.value)));
+      caixa.querySelectorAll('.etapa').forEach((sec) => sec.classList.remove('recolhida', 'recolhendo'));
+      const novas = [];
+      caixa.querySelectorAll('input').forEach((i) => {
+        if (lista.has(i.value) && !i.checked) novas.push(i.closest('.etiqueta'));
+        i.checked = lista.has(i.value);
+      });
       atualizar();
-      recolherCompletos();
+      if (!animar || !novas.length || semAnimacao()) { recolherCompletos(); return; }
+      // importação: os cartões se preenchem um a um, na ordem dos períodos;
+      // depois, cada período completo se fecha em sequência
+      const passo = Math.min(55, 1600 / novas.length);
+      novas.forEach((el, n) => {
+        el.style.setProperty('--atraso', `${Math.round(n * passo)}ms`);
+        el.classList.add('enchendo');
+      });
+      const fim = novas.length * passo + 650;
+      setTimeout(() => {
+        novas.forEach((el) => { el.classList.remove('enchendo'); el.style.removeProperty('--atraso'); });
+        const completas = [...caixa.querySelectorAll('.etapa.completa')];
+        completas.forEach((sec, n) => setTimeout(() => {
+          sec.classList.add('recolhendo');
+          setTimeout(() => { sec.classList.remove('recolhendo'); sec.classList.add('recolhida'); atualizar(); }, 320);
+        }, n * 140));
+      }, fim);
     },
   };
   if (doMesmo?.feitas?.length) {

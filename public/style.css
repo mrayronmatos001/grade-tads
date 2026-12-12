@@ -2156,3 +2156,21 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .trilha .etiqueta { height: 76px; }
 .trilha .etiqueta span { min-height: 0; }
 @media (max-width: 720px) { .trilha .etiqueta { height: 72px; } }
+
+/* importação do histórico: os cartões se preenchem um a um e os períodos completos se fecham */
+.trilha .etiqueta.enchendo span {
+  animation: cartao-enche 560ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--atraso, 0ms) both;
+}
+.trilha .etiqueta.enchendo span::after { animation: cartao-check 300ms ease calc(var(--atraso, 0ms) + 260ms) both; }
+@keyframes cartao-enche {
+  0% { background: var(--folha); border-color: var(--linha); transform: scale(1); }
+  45% { transform: scale(1.04); box-shadow: 0 0 0 4px color-mix(in srgb, var(--menta) 30%, transparent); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes cartao-check { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+.trilha .etapa.recolhendo .etapa-itens { animation: periodo-fecha 320ms ease both; }
+@keyframes periodo-fecha { to { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+.trilha .etapa-alternar { transition: opacity 200ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .trilha .etiqueta.enchendo span, .trilha .etiqueta.enchendo span::after, .trilha .etapa.recolhendo .etapa-itens { animation: none; }
+}
