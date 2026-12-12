@@ -828,6 +828,11 @@ function atualizarProgresso(estrutura, feitas) {
     // começa vazio e enche no quadro seguinte, para a transição aparecer
     requestAnimationFrame(() => requestAnimationFrame(() => el.style.setProperty('--p', `${p}%`)));
     el.classList.toggle('cheio', p > 0);
+    // o brilho corre só até onde a barra encheu
+    requestAnimationFrame(() => el.style.setProperty('--fim', `${Math.max(0, (el.clientWidth * p) / 100)}px`));
+    let pct = chip.querySelector('.carga-pct');
+    if (p && !pct) { pct = document.createElement('em'); pct.className = 'carga-pct'; chip.appendChild(pct); }
+    if (pct) { pct.textContent = p ? `${p}%` : ''; pct.hidden = !p; }
     chip.dataset.tituloBase ||= chip.title;
     chip.title = chip.dataset.tituloBase + (p ? ` · ${p}% cursado` : '');
     chip.setAttribute('aria-label', `${chip.textContent.trim().replace(/\s+/g, ' ')}${p ? `, ${p}% cursado` : ''}`);

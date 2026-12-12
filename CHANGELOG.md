@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.19.1
+- Progresso do cabeçalho redesenhado: no lugar do enchimento, uma barrinha
+  verde na base do chip (com um brilho que corre por ela) e a porcentagem
+  ao lado das horas.
+
 ## 2.19.0 — progresso no cabeçalho
 - Os chips de créditos obrigatórios e optativos enchem de verde até a
   porcentagem já cursada (pelas marcações de "O que posso cursar"), com
