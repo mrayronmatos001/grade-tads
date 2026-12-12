@@ -139,6 +139,9 @@
           el.classList.toggle('conflito', !!r.choques);
           el.classList.toggle('sem-turma', !!r.semTurma && !opt);
           const estado = el.querySelector('.estado');
+          // a dica é refeita a cada atualização (senão ficaria a de antes)
+          el.removeAttribute('title');
+          delete el.dataset.dica;
           if (plan) {
             estado.textContent = 'Vou cursar';
             const t = turmasDe(c)[planejadas.get(c)];

@@ -805,30 +805,59 @@ function atualizarCabecalho(estrutura) {
   atualizarProgresso(det.codigo);
 }
 
-// balão de dica no visual do site (no lugar do title do navegador), para [data-dica]
+// Balão de dica no visual do site, para TODO elemento com dica: [data-dica] ou
+// title (o title é convertido na primeira vez, para o navegador não mostrar a
+// caixinha dele por cima). Um balão só na tela por vez.
 let balao = null;
-function mostrarBalao(alvo) {
+let alvoBalao = null;
+function alvoComDica(el) {
+  const a = el?.closest?.('[data-dica], [title]');
+  if (!a || a.closest('svg') && a.tagName.toLowerCase() !== 'svg' && !a.dataset.dica) return null;
+  if (a.hasAttribute('title')) {
+    const t = a.getAttribute('title').trim();
+    a.removeAttribute('title');
+    if (t) {
+      a.dataset.dica = t;
+      // sem texto visível (botão só com ícone), o title era o nome acessível
+      if (!a.getAttribute('aria-label') && !a.textContent.trim()) a.setAttribute('aria-label', t);
+    }
+  }
+  return a.dataset.dica ? a : null;
+}
+function mostrarBalao(alvo, xPonteiro) {
   if (!balao) {
     balao = document.createElement('div');
     balao.className = 'balao';
     balao.setAttribute('role', 'tooltip');
     document.body.appendChild(balao);
   }
+  alvoBalao = alvo;
   balao.innerHTML = `${esc(alvo.dataset.dica)}${alvo.dataset.dicaExtra ? `<b>${esc(alvo.dataset.dicaExtra)}</b>` : ''}`;
-  const r = alvo.getBoundingClientRect();
+  balao.classList.remove('acima');
   balao.classList.add('visivel');
-  const largura = balao.offsetWidth;
-  const esquerda = Math.min(Math.max(8, r.left + r.width / 2 - largura / 2), innerWidth - largura - 8);
+  const r = alvo.getBoundingClientRect();
+  const largura = balao.offsetWidth, altura = balao.offsetHeight;
+  // elemento largo (como o cabeçalho): o balão segue o ponteiro, não o meio dele
+  const centro = r.width > 260 && xPonteiro != null ? xPonteiro : r.left + r.width / 2;
+  const esquerda = Math.min(Math.max(8, centro - largura / 2), innerWidth - largura - 8);
+  // sem espaço embaixo, abre em cima
+  const acima = r.bottom + altura + 14 > innerHeight && r.top - altura - 14 > 0;
+  balao.classList.toggle('acima', acima);
   balao.style.left = `${esquerda + scrollX}px`;
-  balao.style.top = `${r.bottom + scrollY + 8}px`;
-  balao.style.setProperty('--seta', `${r.left + r.width / 2 - esquerda}px`);
+  balao.style.top = `${(acima ? r.top - altura - 8 : r.bottom + 8) + scrollY}px`;
+  balao.style.setProperty('--seta', `${centro - esquerda}px`);
 }
-function esconderBalao() { balao?.classList.remove('visivel'); }
-document.addEventListener('mouseover', (e) => { const a = e.target.closest?.('[data-dica]'); if (a) mostrarBalao(a); });
-document.addEventListener('mouseout', (e) => { if (e.target.closest?.('[data-dica]') && !e.relatedTarget?.closest?.('[data-dica]')) esconderBalao(); });
-document.addEventListener('focusin', (e) => { const a = e.target.closest?.('[data-dica]'); if (a && a.matches(':focus-visible')) mostrarBalao(a); });
+function esconderBalao() { alvoBalao = null; balao?.classList.remove('visivel'); }
+document.addEventListener('mouseover', (e) => {
+  const a = alvoComDica(e.target);
+  if (a && a !== alvoBalao) mostrarBalao(a, e.clientX);
+  else if (!a && alvoBalao) esconderBalao();
+});
+document.addEventListener('mouseleave', esconderBalao);
+document.addEventListener('focusin', (e) => { const a = alvoComDica(e.target); if (a && a.matches(':focus-visible')) mostrarBalao(a); });
 document.addEventListener('focusout', esconderBalao);
-addEventListener('scroll', esconderBalao, { passive: true });
+document.addEventListener('pointerdown', esconderBalao, true);
+addEventListener('scroll', esconderBalao, { passive: true, capture: true });
 
 // quanto o aluno já cursou (pelas marcações de "O que posso cursar"):
 // os chips do cabeçalho enchem de verde até essa porcentagem

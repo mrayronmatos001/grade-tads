@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 2.19.4
+- Todas as dicas do site (antes, a caixinha do navegador) usam o mesmo
+  balão do cabeçalho; só um aparece por vez, então a dica do cabeçalho
+  não fica mais por cima da dica dos chips. Em elementos largos o balão
+  acompanha o ponteiro e, sem espaço embaixo, abre em cima.
+
 ## 2.19.3
 - Dica dos chips do cabeçalho num balão no visual do site (claro e escuro),
   no lugar da caixinha padrão do navegador; mostra a porcentagem cursada.

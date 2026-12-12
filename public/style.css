@@ -2011,3 +2011,6 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   background: var(--folha); border-left: 1px solid var(--linha); border-top: 1px solid var(--linha);
 }
 @media (hover: none) { .balao { display: none; } }
+.balao.acima::before { top: auto; bottom: -6px; border-left: 0; border-top: 0; border-right: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+.balao.acima { transform: translateY(4px); }
+.balao.acima.visivel { transform: none; }
