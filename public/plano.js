@@ -275,15 +275,15 @@
       caixa.innerHTML = `
         <div class="mural-topo">
           <h3>Matrícula de ${botaoEscolha('periodoPlano', periodo, periodo, 'Período')}</h3>
-          ${planejadas.size ? `<span class="mural-total">${planejadas.size === 1 ? '1 disciplina' : `${planejadas.size} disciplinas`} · ${horasTotal} h</span>` : ''}
+          ${planejadas.size ? `<span class="mural-lado"><span class="mural-total">${planejadas.size === 1 ? '1 disciplina' : `${planejadas.size} disciplinas`} · ${horasTotal} h</span>
+            <button type="button" class="icone-baixar" id="baixarMural" aria-label="Baixar imagem do mural" data-dica="Baixar imagem do mural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg></button></span>` : ''}
         </div>
         ${P.OFERTAS[periodo] ? '' : `<p class="mural-aviso">As turmas de ${periodo} ainda não foram cadastradas.</p>`}
         ${aviso ? `<p class="mural-aviso" role="status">${esc(aviso)}</p>` : ''}
-        ${planejadas.size ? '' : '<p class="mural-vazio">Toque duas vezes numa disciplina liberada para colocá-la aqui. As que não couberem no horário ficam em vermelho.</p>'}
+        ${planejadas.size ? '' : '<p class="mural-vazio">Toque numa disciplina liberada para colocá-la aqui. As que não couberem no horário ficam em vermelho.</p>'}
         ${grade}
         ${chips ? `<ul class="mural-chips">${chips}</ul>
           <div class="mural-acoes">
-            <button type="button" class="historico-botao botao-baixar" id="baixarMural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg>Baixar imagem</button>
             <button type="button" class="link" id="limparMural">Limpar</button>
           </div>` : ''}`;
 

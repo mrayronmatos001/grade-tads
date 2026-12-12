@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.24.1
+- Mural: o baixar virou um ícone discreto no topo, ao lado do total de horas.
+- Mural vazio: o texto de ajuda fala em um toque, como no novo ciclo.
+
 ## 2.24.0
 
 - O que posso cursar: o primeiro toque põe a disciplina no mural (vou cursar) e o segundo marca como concluída.
