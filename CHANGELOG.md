@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.18.2
+- Ícone de download no botão "Baixar imagem" do mural.
+
 ## 2.18.1
 - "O que posso cursar": o marcador de cada período vira um ponto (o título
   já diz "1º período"); período concluído ganha ✓ no marcador.

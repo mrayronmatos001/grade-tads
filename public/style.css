@@ -1956,3 +1956,5 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   border: solid #fff; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg);
 }
 @media (max-width: 720px) { .trilha .etapa-marco.ponto span { width: 12px; height: 12px; margin: 7px 8px 0; } }
+.botao-baixar { display: inline-flex; align-items: center; gap: 8px; }
+.botao-baixar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }

@@ -273,7 +273,7 @@
         ${grade}
         ${chips ? `<ul class="mural-chips">${chips}</ul>
           <div class="mural-acoes">
-            <button type="button" class="historico-botao" id="baixarMural">Baixar imagem</button>
+            <button type="button" class="historico-botao botao-baixar" id="baixarMural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg>Baixar imagem</button>
             <button type="button" class="link" id="limparMural">Limpar</button>
           </div>` : ''}`;
 
