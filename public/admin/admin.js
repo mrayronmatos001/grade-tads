@@ -31,7 +31,24 @@ function mostrarEntrar(aviso) {
   $('#formEntrar').elements.senha.focus();
 }
 
+// o navegador de quem entra no painel deixa de entrar nas métricas do site
+const CHAVE_SEM_METRICAS = 'grade_sem_metricas';
+function mostrarIgnorar() {
+  const caixa = $('#ignorarMetricas');
+  let ignorado = false;
+  try { ignorado = localStorage.getItem(CHAVE_SEM_METRICAS) === '1'; } catch { /* sem armazenamento */ }
+  caixa.innerHTML = ignorado
+    ? 'Os seus acessos neste navegador não entram nas métricas. <button type="button" class="link" id="alternarMetricas">Voltar a contar</button>'
+    : 'Os seus acessos neste navegador entram nas métricas. <button type="button" class="link" id="alternarMetricas">Ignorar este navegador</button>';
+  $('#alternarMetricas').onclick = () => {
+    try { if (ignorado) localStorage.removeItem(CHAVE_SEM_METRICAS); else localStorage.setItem(CHAVE_SEM_METRICAS, '1'); } catch { /* sem armazenamento */ }
+    mostrarIgnorar();
+  };
+}
+
 async function mostrarPainel() {
+  try { if (!localStorage.getItem('grade_sem_metricas_escolhido')) { localStorage.setItem(CHAVE_SEM_METRICAS, '1'); localStorage.setItem('grade_sem_metricas_escolhido', '1'); } } catch { /* sem armazenamento */ }
+  mostrarIgnorar();
   $('#entrar').hidden = true;
   $('#painelAdmin').hidden = false;
   $('#sair').hidden = false;

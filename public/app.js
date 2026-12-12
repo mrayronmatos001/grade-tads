@@ -293,7 +293,11 @@ async function enviarPedido(e) {
 
 // contagem de uso anônima: só o nome do evento e o tipo de aparelho (sem cookie,
 // sem identificador). Uma "visita" por sessão do navegador.
+// o navegador do administrador fica de fora (marcado ao entrar no painel)
+const semMetricas = () => { try { return localStorage.getItem('grade_sem_metricas') === '1'; } catch { return false; } };
+window.semMetricas = semMetricas;
 function registrarUso(evento) {
+  if (semMetricas()) return;
   try {
     const aparelho = matchMedia('(pointer: coarse)').matches ? 'celular' : 'computador';
     fetch('/api/uso', {

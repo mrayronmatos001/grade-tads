@@ -53,6 +53,8 @@
 
   function enviar() {
     if (!fila.size) return;
+    // navegador do administrador: não conta (marcado ao entrar no painel)
+    try { if (localStorage.getItem('grade_sem_metricas') === '1') { fila.clear(); return; } } catch { /* segue */ }
     const eventos = Object.fromEntries(fila);
     fila.clear();
     try {

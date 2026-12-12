@@ -2197,3 +2197,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 /* horas das optativas que o aluno vai cursar (no mural), somadas em azul */
 #horasOptativas .horas-plano { color: var(--azul-ufrn); font-weight: 700; }
 #horasOptativas[data-dica] { cursor: help; }
+
+/* painel: aviso de que o navegador do administrador fica fora das métricas */
+.adm-ignorar { margin: 0 0 14px; font-size: 0.86rem; color: var(--tinta-suave); }
+.adm-ignorar .link { margin-left: 4px; font-size: inherit; }
