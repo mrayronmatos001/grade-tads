@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.17.1
+- Média geral no centro do radar sem círculo: o centro fica livre de linhas
+  (sem o anel interno e com os eixos começando mais para fora), no site e na
+  imagem do LinkedIn.
+
 ## 2.17.0 — desempenho para o LinkedIn
 - Média geral no centro do hexágono, em destaque; o gráfico cresce do centro
   e o número sobe contando quando as médias mudam (respeita "reduzir movimento").

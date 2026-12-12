@@ -1906,9 +1906,8 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .historico.importado + .historico-aviso { margin-top: 12px; }
 
 /* desempenho: média no centro, animação ao mudar e botão do LinkedIn */
-.radar-miolo { fill: var(--folha); stroke: var(--baoba); stroke-width: 2; }
-.radar-media { font-family: var(--display); font-weight: 800; font-size: 20px; fill: var(--tinta); font-variant-numeric: tabular-nums; }
-.radar-media-rotulo { font-family: var(--texto); font-weight: 600; font-size: 8.5px; fill: var(--tinta-suave); text-transform: uppercase; letter-spacing: 0.08em; }
+.radar-media { font-family: var(--display); font-weight: 800; font-size: 24px; fill: var(--tinta); font-variant-numeric: tabular-nums; }
+.radar-media-rotulo { font-family: var(--texto); font-weight: 700; font-size: 8.5px; fill: var(--baoba-texto, var(--baoba)); text-transform: uppercase; letter-spacing: 0.08em; }
 .radar.anima .radar-aluno, .radar.anima .radar-geral {
   transform-box: view-box; transform-origin: 200px 150px;
   animation: radar-cresce 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -1924,7 +1923,8 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .radar.anima .radar-ponto:nth-of-type(4) { animation-delay: 800ms; }
 .radar.anima .radar-ponto:nth-of-type(5) { animation-delay: 860ms; }
 .radar.anima .radar-ponto:nth-of-type(6) { animation-delay: 920ms; }
-.radar.anima .radar-miolo { transform-box: fill-box; transform-origin: center; animation: radar-ponto 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.radar.anima .radar-media, .radar.anima .radar-media-rotulo { animation: radar-surge 600ms ease both; }
+@keyframes radar-surge { from { opacity: 0; } to { opacity: 1; } }
 @keyframes radar-cresce { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes radar-ponto { from { transform: scale(0); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .radar.anima * { animation: none !important; } }

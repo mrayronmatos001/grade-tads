@@ -418,8 +418,8 @@
       return [cx + Math.cos(a) * (R * v) / 10, cy + Math.sin(a) * (R * v) / 10];
     };
     const poli = (vals) => vals.map((v, i) => ponto(i, v).map((n) => n.toFixed(1)).join(',')).join(' ');
-    const aneis = [2.5, 5, 7.5, 10].map((v) => `<polygon class="radar-anel" points="${poli(areas.map(() => v))}"/>`).join('');
-    const eixos = areas.map((_, i) => { const [x, y] = ponto(i, 10); return `<line class="radar-eixo" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('');
+    const aneis = [5, 7.5, 10].map((v) => `<polygon class="radar-anel" points="${poli(areas.map(() => v))}"/>`).join('');
+    const eixos = areas.map((_, i) => { const [x0, y0] = ponto(i, 3.4); const [x, y] = ponto(i, 10); return `<line class="radar-eixo" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('');
     const rotulos = areas.map((a, i) => {
       const [x, y] = ponto(i, 11.6);
       const ancora = Math.abs(x - cx) < 8 ? 'middle' : x > cx ? 'start' : 'end';
@@ -435,9 +435,8 @@
       <polygon class="radar-aluno" points="${poli(vals)}"/>` : ''}
       ${areas.map((a, i) => { if (medias[a] == null) return ''; const [x, y] = ponto(i, medias[a]); return `<circle class="radar-ponto" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" style="fill:${VISUAL[a].cor}"/>`; }).join('')}
       ${rotulos}
-      <circle class="radar-miolo" cx="${cx}" cy="${cy}" r="31"/>
-      <text class="radar-media" x="${cx}" y="${cy + 6}" text-anchor="middle" data-alvo="${geral == null ? '' : geral.toFixed(1)}">${geral == null ? '—' : fmt(geral)}</text>
-      <text class="radar-media-rotulo" x="${cx}" y="${cy + 21}" text-anchor="middle">média</text>
+      <text class="radar-media" x="${cx}" y="${cy + 7}" text-anchor="middle" data-alvo="${geral == null ? '' : geral.toFixed(1)}">${geral == null ? '—' : fmt(geral)}</text>
+      <text class="radar-media-rotulo" x="${cx}" y="${cy + 20}" text-anchor="middle">média</text>
     </svg>`;
   }
 
@@ -485,8 +484,8 @@
     const ponto = (i, v) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / N; return [cx + Math.cos(a) * R * v / 10, cy + Math.sin(a) * R * v / 10]; };
     const poli = (vals) => { g.beginPath(); vals.forEach((v, i) => { const [x, y] = ponto(i, v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); };
     g.strokeStyle = '#d5e0da'; g.lineWidth = 1.5;
-    [2.5, 5, 7.5, 10].forEach((v) => { poli(areas.map(() => v)); g.stroke(); });
-    areas.forEach((_, i) => { const [x, y] = ponto(i, 10); g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); });
+    [5, 7.5, 10].forEach((v) => { poli(areas.map(() => v)); g.stroke(); });
+    areas.forEach((_, i) => { const [x0, y0] = ponto(i, 3.4); const [x, y] = ponto(i, 10); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke(); });
     if (geral != null) { g.setLineDash([8, 8]); g.strokeStyle = '#9aa0bd'; poli(areas.map(() => geral)); g.stroke(); g.setLineDash([]); }
     poli(areas.map((a) => medias[a] ?? 0));
     g.fillStyle = 'rgba(30, 20, 87, 0.10)'; g.fill();
@@ -511,12 +510,11 @@
     });
     // média no centro
     g.textAlign = 'center';
-    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx, cy, 86, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#457e51'; g.lineWidth = 4; g.stroke();
-    g.fillStyle = '#1e1457'; g.font = fonte(800, 54, display);
-    g.fillText(geral == null ? '—' : fmt(geral), cx, cy + 12);
-    g.fillStyle = '#5a5f80'; g.font = fonte(600, 18);
-    g.fillText('MÉDIA GERAL', cx, cy + 44);
+    // sem círculo: o centro fica livre de linhas e o número aparece sozinho
+    g.font = fonte(800, 64, display);
+    g.fillStyle = '#1e1457'; g.fillText(geral == null ? '—' : fmt(geral), cx, cy + 14);
+    g.font = fonte(700, 18);
+    g.fillStyle = '#36673f'; g.fillText('MÉDIA GERAL', cx, cy + 44);
 
     // melhor área
     const melhor = areas.filter((a) => medias[a] != null && a !== 'Formação geral').sort((a, b) => medias[b] - medias[a])[0];
