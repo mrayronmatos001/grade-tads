@@ -591,13 +591,17 @@ function montarFrase() {
     <p class="historico-aviso" id="avisoHistorico" role="status"></p>
     <div class="concluidas">
       <div class="concluidas-topo">
-        <span><strong id="qtdConcluidas">Nenhuma marcada</strong>. Toque nas que você já concluiu; o que elas exigem é marcado junto.</span>
+        <span><strong id="qtdConcluidas">Nenhuma marcada</strong><button type="button" class="info-botao" aria-label="Como marcar"
+          data-dica="Toque nas disciplinas que você já concluiu: o que elas exigem é marcado junto. Dois toques põem a disciplina no mural da matrícula.">i</button></span>
         <button type="button" class="link" id="limparConcluidas">Limpar</button>
       </div>
-      <ul class="dica-mapa" aria-label="Como marcar">
-        <li><span class="dica-ponto verde"></span><b>1 toque</b> concluída</li>
-        <li><span class="dica-ponto plano"></span><b>2 toques</b> cursar no próximo semestre</li>
-        <li><b>3 toques</b> desmarca</li>
+      <ul class="dica-mapa legenda-trilha" aria-label="Como marcar">
+        <li><span class="leg-cartao conc"></span>concluída <small>1 toque</small></li>
+        <li><span class="leg-cartao plan"></span>vou cursar <small>2 toques</small></li>
+        <li><span class="leg-cartao lib"></span>liberada</li>
+        <li><span class="leg-cartao bloq"></span>bloqueada</li>
+        <li><span class="leg-cartao sem"></span>sem turma no semestre</li>
+        <li><small>3 toques desmarca</small></li>
       </ul>
       <div class="etiquetas" id="etiquetas"></div>
     </div>
@@ -1196,7 +1200,7 @@ function desenharTrilha(caixa, estrutura) {
       marcadorOpt.classList.toggle('completo', minimoOpt > 0 && horasOpt >= minimoOpt);
     }
     const n = feitas.size;
-    $('#qtdConcluidas').textContent = n === 0 ? 'Nenhuma marcada' : n === 1 ? '1 disciplina marcada' : `${n} disciplinas marcadas`;
+    $('#qtdConcluidas').textContent = n === 0 ? 'Nenhuma marcada' : n === 1 ? '1 marcada' : `${n} marcadas`;
     caixa.querySelectorAll('.etapa[data-etapa]').forEach((sec) => {
       const caixas = [...sec.querySelectorAll('input[name="concluidas"]')];
       const completa = caixas.length > 0 && caixas.every((i) => i.checked);
@@ -1483,10 +1487,15 @@ function desenharGradeFluxo(ctx, dados) {
 
   return `<p class="resumo">${resumo}</p>
     ${semPeriodo ? '<p class="aviso-fonte">Os períodos ainda não estão no banco. Rode o script de períodos para organizar a grade por semestre.</p>' : ''}
-    <ul class="dica-mapa" aria-label="Como usar o mapa">
+    <ul class="dica-mapa so-mouse" aria-label="Como usar o mapa">
       <li><span class="dica-ponto azul"></span><b>1 clique</b> o que libera</li>
       <li><span class="dica-ponto verde"></span><b>2 cliques</b> pré-requisitos</li>
       <li><b>3 cliques</b> solta</li>
+    </ul>
+    <ul class="dica-mapa so-toque" aria-label="Como usar o mapa">
+      <li><span class="dica-ponto azul raso"></span><b>1 toque</b> o que libera</li>
+      <li><span class="dica-ponto azul"></span><b>2 toques</b> fluxo completo</li>
+      <li><span class="dica-ponto verde"></span><b>3 toques</b> pré-requisitos</li>
     </ul>
     <div class="mapa-rolagem"><div class="mapa" data-mapa="${id}" data-estrutura="${esc(ctx.estrutura)}" style="--colunas:${colunas}">
       <svg class="mapa-fios" aria-hidden="true"><g class="fios-base"></g><g class="fios-ativos"></g></svg>
@@ -1738,6 +1747,9 @@ function ativarFluxo(mapa, codigo, cascata, refazer = false, sentido = 'libera')
   }
 }
 
+// aparelho sem mouse (celular, tablet): não há "passar por cima"
+const semMouse = () => matchMedia('(hover: none)').matches;
+
 function prepararMapas() {
   document.querySelectorAll('.mapa[data-mapa]').forEach((mapa) => {
     const desenhar = () => desenharFios(mapa);
@@ -1746,8 +1758,9 @@ function prepararMapas() {
     mapa._observador = new ResizeObserver(desenhar);
     mapa._observador.observe(mapa);
     // sem nada fixado, o hover mostra o que a disciplina libera
+    // (só com mouse: no toque, o "passar" acontecia junto do toque e atrapalhava)
     const aoPassar = (e) => {
-      if (mapa._fixo) return;
+      if (mapa._fixo || semMouse() || (e.pointerType && e.pointerType !== 'mouse')) return;
       const disc = e.target.closest('.mapa-disc');
       if (disc) ativarFluxo(mapa, disc.dataset.cod, false);
     };
@@ -1765,17 +1778,20 @@ function prepararMapas() {
       anterior?.classList.remove('fixado');
       anterior?.removeAttribute('aria-pressed');
       anterior?.removeAttribute('data-selo');
-      // mesma disciplina: do azul vai para o verde; do verde, solta
-      if (mapa._fixo === cod && mapa._sentido === 'requer') {
-        soltarMapa(mapa);
-        return;
-      }
-      const sentido = mapa._fixo === cod ? 'requer' : 'libera';
+      // toque (sem mouse): 1º o que ela libera direto, 2º o fluxo completo, 3º os pré-requisitos, 4º solta
+      // mouse: o passar já mostra o direto; 1º clique o fluxo completo, 2º os pré-requisitos, 3º solta
+      const passos = semMouse() ? ['raso', 'fundo', 'requer'] : ['fundo', 'requer'];
+      const atual = mapa._fixo === cod ? passos.indexOf(mapa._etapa) : -1;
+      const etapa = passos[atual + 1];
+      if (!etapa) { soltarMapa(mapa); return; }
+      const sentido = etapa === 'requer' ? 'requer' : 'libera';
       mapa._fixo = cod;
+      mapa._etapa = etapa;
       disc.classList.add('fixado');
       disc.setAttribute('aria-pressed', 'true');
-      disc.dataset.selo = sentido === 'requer' ? 'Pré-requisitos' : 'O que libera';
-      ativarFluxo(mapa, cod, true, true, sentido);
+      disc.dataset.selo = { raso: 'O que libera', fundo: 'Fluxo completo', requer: 'Pré-requisitos' }[etapa];
+      if (!semMouse() && etapa === 'fundo') disc.dataset.selo = 'O que libera';
+      ativarFluxo(mapa, cod, etapa !== 'raso', true, sentido);
       abrirDetalhe(mapa, cod, sentido);
     });
   });
@@ -1788,6 +1804,7 @@ function soltarMapa(mapa) {
   fixado?.removeAttribute('aria-pressed');
   fixado?.removeAttribute('data-selo');
   mapa._fixo = null;
+  mapa._etapa = null;
   limparFluxo(mapa);
   fecharDetalhe();
 }

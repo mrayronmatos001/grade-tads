@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 2.22.0
+- "O que posso cursar" mais limpo: a cor do cartão diz o estado (concluída,
+  vou cursar, liberada, bloqueada, sem turma), com legenda por amostras;
+  texto só quando há aviso ("choca horário"). Contador curto ("14 marcadas")
+  com a explicação num botão "i". Demais optativas começam com uma fileira.
+- Grade completa em aparelho sem mouse: sem o efeito de "passar por cima";
+  1º toque mostra o que a disciplina libera direto, 2º o fluxo completo,
+  3º os pré-requisitos, 4º solta. Legenda própria para toque.
+
 ## 2.21.0 — navegação no painel do administrador
 - `public/navegacao.js` conta, de forma anônima, cada clique em algo
   clicável (aba, parte da página e item: disciplina, seletor, botão...),

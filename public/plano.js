@@ -109,7 +109,7 @@
       }
       return { choques: [...choques] };
     };
-    let mostrarDemais = POR_VEZ;
+    let mostrarDemais = 4;   // começa com uma fileira só
 
     const ctl = {
       tem: (codigo) => planejadas.has(codigo),
@@ -148,7 +148,7 @@
             const t = turmasDe(c)[planejadas.get(c)];
             el.title = t ? `${periodo}: ${textoHorario(t.h)}` : `${periodo}: sem horário fixo`;
           } else if (r.choques) {
-            estado.textContent = 'Choca horário';
+            estado.textContent = 'choca horário';
             el.title = `Choca com ${r.choques.map(nomeCurto).join(' e ')}`;
           } else if (r.semTurma && !opt) {
             estado.textContent = 'Sem turma';
@@ -190,13 +190,13 @@
         demais.after(botao);
         botao.addEventListener('click', (e) => {
           e.stopPropagation();
-          mostrarDemais = escondidasAgora() ? mostrarDemais + POR_VEZ : POR_VEZ;
+          mostrarDemais = escondidasAgora() ? mostrarDemais + POR_VEZ : 4;
           aoMudar();
         });
       }
       const escondidasAgora = () => [...demais.children].filter((el) => el.hidden).length;
       botao.textContent = escondidas ? `Ver mais ${Math.min(POR_VEZ, escondidas)} de ${escondidas}` : 'Mostrar menos';
-      botao.hidden = resto.length <= POR_VEZ;
+      botao.hidden = resto.length <= 4;
     }
 
     function blocos() {

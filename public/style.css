@@ -2065,3 +2065,76 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .adm-subtitulo { margin: 30px 0 0; font-family: var(--display); font-size: 1.1rem; padding-top: 18px; border-top: 1px solid var(--linha); }
 .adm-subtitulo small { font-family: var(--texto); font-weight: 500; font-size: 0.8rem; color: var(--tinta-suave); margin-left: 6px; }
 .adm-ranking li small { display: block; font-size: 0.74rem; color: var(--tinta-suave); }
+
+/* =====================================================================
+   "O que posso cursar" mais limpo: a cor diz o estado; texto só quando
+   há algo a avisar (choca horário, sem turma)
+   ===================================================================== */
+.trilha .etiqueta span {
+  grid-template-columns: 1fr auto; grid-template-areas: "nome estado" "cod cod";
+  gap: 2px 8px; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid var(--linha); background: var(--folha);
+}
+.trilha .etiqueta b { font-weight: 600; font-size: 0.88rem; }
+.trilha .etiqueta code { font-size: 0.7rem; color: var(--tinta-suave); opacity: 0.8; }
+/* o estado vira texto só para leitores de tela */
+.trilha .etiqueta .estado {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.trilha .etiqueta.conflito .estado, .trilha .etiqueta.sem-turma .estado {
+  position: static; width: auto; height: auto; clip: auto; overflow: visible;
+  font-size: 0.68rem; font-weight: 700; align-self: start;
+}
+.trilha .etiqueta.concluida span { background: color-mix(in srgb, var(--menta) 22%, var(--folha)); border-color: color-mix(in srgb, var(--menta) 55%, transparent); }
+.trilha .etiqueta.concluida .estado::before { content: none; }
+.trilha .etiqueta.concluida span::after {
+  content: "✓"; grid-area: estado; align-self: start; font-size: 0.8rem; font-weight: 800; color: var(--baoba-texto, var(--baoba));
+}
+.trilha .etiqueta.liberada span { border-style: solid; border-color: color-mix(in srgb, var(--menta) 60%, var(--linha)); }
+.trilha .etiqueta.bloqueada span { opacity: 1; background: transparent; border-color: transparent; }
+.trilha .etiqueta.bloqueada b, .trilha .etiqueta.bloqueada code { color: var(--tinta-suave); opacity: 0.6; }
+.trilha .etiqueta.bloqueada:hover b { opacity: 0.85; }
+.trilha .etiqueta.planejada span { background: color-mix(in srgb, var(--azul-ufrn) 13%, var(--folha)); border-color: color-mix(in srgb, var(--azul-ufrn) 55%, transparent); }
+.trilha .etiqueta.conflito span { background: color-mix(in srgb, var(--erro) 6%, var(--folha)); border-color: color-mix(in srgb, var(--erro) 55%, transparent); }
+.trilha .etiqueta.sem-turma .estado { color: var(--tinta-suave); font-weight: 600; }
+.trilha .etiqueta { position: relative; }
+.etapa h4 { margin-bottom: 8px; }
+.etapa-itens { gap: 8px; }
+
+/* legenda: amostras dos cartões */
+.legenda-trilha { gap: 6px 16px; }
+.legenda-trilha small { color: var(--tinta-suave); font-size: 0.76rem; margin-left: 2px; }
+.leg-cartao { width: 16px; height: 12px; border-radius: 4px; border: 1px solid var(--linha); flex: none; }
+.leg-cartao.conc { background: color-mix(in srgb, var(--menta) 22%, var(--folha)); border-color: color-mix(in srgb, var(--menta) 55%, transparent); }
+.leg-cartao.plan { background: color-mix(in srgb, var(--azul-ufrn) 13%, var(--folha)); border-color: color-mix(in srgb, var(--azul-ufrn) 55%, transparent); }
+.leg-cartao.lib { background: var(--folha); border-color: color-mix(in srgb, var(--menta) 60%, var(--linha)); }
+.leg-cartao.bloq { background: transparent; border-style: dashed; opacity: 0.6; }
+.concluidas-topo .info-botao { margin-left: 8px; }
+
+@media (max-width: 720px) {
+  .trilha .etiqueta span { grid-template-columns: 1fr auto; grid-template-areas: "nome estado" "cod cod"; padding: 8px 10px; }
+  .trilha .etiqueta b { font-size: 0.8rem; }
+  .concluidas-topo { flex-direction: row; align-items: center; }
+}
+
+/* legenda do mapa: uma para mouse, outra para toque */
+.dica-mapa.so-toque { display: none; }
+@media (hover: none) {
+  .dica-mapa.so-mouse { display: none; }
+  .dica-mapa.so-toque { display: flex; }
+}
+.dica-ponto.azul.raso { background: transparent; border: 2px solid var(--ciano); }
+
+/* ajustes: o aviso fica na linha do código; "sem turma" é só a borda tracejada */
+.trilha .etiqueta span { grid-template-columns: 1fr auto; grid-template-areas: "nome nome" "cod estado"; }
+.trilha .etiqueta.conflito .estado { align-self: end; font-size: 0.66rem; color: var(--erro); }
+.trilha .etiqueta.sem-turma .estado {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.trilha .etiqueta.sem-turma span { border-style: dashed; border-color: color-mix(in srgb, var(--tinta-suave) 40%, transparent); background: transparent; }
+.trilha .etiqueta.concluida span::after { align-self: end; }
+.leg-cartao.bloq { border-color: transparent; border-style: solid; background: color-mix(in srgb, var(--tinta-suave) 16%, transparent); opacity: 1; }
+.leg-cartao.sem { background: transparent; border-style: dashed; border-color: color-mix(in srgb, var(--tinta-suave) 45%, transparent); }
+@media (max-width: 720px) {
+  .trilha .etiqueta span { grid-template-areas: "nome nome" "cod estado"; }
+}
