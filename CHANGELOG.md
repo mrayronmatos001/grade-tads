@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 2.24.0
+
+- O que posso cursar: o primeiro toque põe a disciplina no mural (vou cursar) e o segundo marca como concluída.
+- Períodos mostram a carga em horas; os créditos ficam no balão de dica, também na grade completa.
+- Período concluído: sai o texto "Concluído", fica só a seta (o ✓ da bolinha já indica).
+
 ## 2.23.1
 - Optativas: as concluídas aparecem na frente das que ainda não foram cursadas.
 

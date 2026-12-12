@@ -592,12 +592,12 @@ function montarFrase() {
     <div class="concluidas">
       <div class="concluidas-topo">
         <span><strong id="qtdConcluidas">Nenhuma marcada</strong><button type="button" class="info-botao" aria-label="Como marcar"
-          data-dica="Toque nas disciplinas que você já concluiu: o que elas exigem é marcado junto. Dois toques põem a disciplina no mural da matrícula.">i</button></span>
+          data-dica="Um toque põe a disciplina no mural da matrícula; dois toques marcam como concluída, junto com o que ela exige.">i</button></span>
         <button type="button" class="link" id="limparConcluidas">Limpar</button>
       </div>
       <ul class="dica-mapa legenda-trilha" aria-label="Como marcar">
-        <li><span class="leg-cartao conc"></span>concluída <small>1 toque</small></li>
-        <li><span class="leg-cartao plan"></span>vou cursar <small>2 toques</small></li>
+        <li><span class="leg-cartao plan"></span>vou cursar <small>1 toque</small></li>
+        <li><span class="leg-cartao conc"></span>concluída <small>2 toques</small></li>
         <li><span class="leg-cartao lib"></span>liberada</li>
         <li><span class="leg-cartao bloq"></span>bloqueada</li>
         <li><span class="leg-cartao sem"></span>sem turma no semestre</li>
@@ -1118,16 +1118,17 @@ function desenharTrilha(caixa, estrutura) {
   const total = Math.max(1, ...itens.map((c) => c.etapa));
   const creditosDa = (n) => itens.filter((c) => c.etapa === n).reduce((s, c) => s + (Number(c.creditos) || 0), 0);
   const titulo = (n) => (porPeriodo ? `${n}º período` : `Etapa ${n}`);
-  const legenda = (n) => (porPeriodo ? plural(creditosDa(n), 'crédito', 'créditos')
+  const legenda = (n) => (porPeriodo ? `${horasDe(creditosDa(n))} h`
     : n === 1 ? 'Não exigem nada antes' : `Dependem da etapa ${n - 1}`);
+  const dicaLegenda = (n) => (porPeriodo ? ` data-dica="${plural(creditosDa(n), 'crédito', 'créditos')}"` : '');
 
   caixa.className = 'trilha';
   caixa.innerHTML = Array.from({ length: total }, (_, i) => i + 1).map((n) => `
     <section class="etapa" data-etapa="${n}">
       <div class="etapa-marco${porPeriodo ? ' ponto' : ''}" aria-hidden="true"><span>${porPeriodo ? '' : n}</span></div>
       <div class="etapa-corpo">
-        <h4>${titulo(n)} <small>${legenda(n)}</small>
-          <button type="button" class="etapa-alternar" aria-expanded="true" hidden>Concluído</button></h4>
+        <h4>${titulo(n)} <small${dicaLegenda(n)}>${legenda(n)}</small>
+          <button type="button" class="etapa-alternar" aria-expanded="true" aria-label="Mostrar ou esconder as disciplinas do período" hidden></button></h4>
         <div class="etapa-itens">
           ${itens.filter((c) => c.etapa === n).sort((a, b) => a.codigo.localeCompare(b.codigo)).map((c) => `
             <label class="etiqueta" data-codigo="${c.codigo}">
@@ -1219,16 +1220,20 @@ function desenharTrilha(caixa, estrutura) {
     mostrarDisponiveis(estrutura, feitas);
   };
 
-  // ciclo de toques: nada -> concluída -> cursar no próximo semestre (azul) -> nada
+  // ciclo de toques: nada -> cursar no próximo semestre (azul) -> concluída -> nada
+  // (a que ainda não está liberada vai direto para concluída)
   const tocar = (codigo) => {
     const entrada = caixaDe(codigo);
     if (!entrada) return;
     if (plano.tem(codigo)) {
       plano.remover(codigo);
+      entrada.checked = true;
+      marcarExigidas(codigo);
     } else if (entrada.checked) {
       entrada.checked = false;
       desmarcarDependentes();
-      if (satisfeita(codigo, marcadas())) plano.adicionar(codigo);
+    } else if (satisfeita(codigo, marcadas())) {
+      plano.adicionar(codigo);
     } else {
       entrada.checked = true;
       marcarExigidas(codigo);
@@ -1498,7 +1503,7 @@ function desenharGradeFluxo(ctx, dados) {
   const linhas = periodos.map((p) => {
     const doPeriodo = dados.filter((l) => (l.periodo || 0) === p).sort((a, b) => a.codigo.localeCompare(b.codigo));
     return `<div class="mapa-periodo" data-periodo="${p}">
-      <div class="mapa-rotulo">${p ? `<b>${p}º</b><span>período</span>` : '<span>sem período</span>'}<small>${plural(somaCreditos(doPeriodo), 'crédito', 'créditos')}</small></div>
+      <div class="mapa-rotulo">${p ? `<b>${p}º</b><span>período</span>` : '<span>sem período</span>'}<small data-dica="${plural(somaCreditos(doPeriodo), 'crédito', 'créditos')}">${horasDe(somaCreditos(doPeriodo))} h</small></div>
       <div class="mapa-linha">${doPeriodo.map((l) => `
         <button type="button" class="mapa-disc" data-cod="${esc(l.codigo)}" title="${esc(bonito(l.nome))}">
           <code class="chip-cod">${esc(l.codigo)}</code>
