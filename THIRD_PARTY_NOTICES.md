@@ -120,3 +120,14 @@ desde que os avisos de copyright e as licenças sejam preservados.
   ementas): baseados nas estruturas curriculares públicas e no Projeto
   Pedagógico do Curso (PPC) de Análise e Desenvolvimento de Sistemas da UFRN.
   As ementas são reproduzidas do PPC para fins informativos.
+
+## Banner do desempenho (servidor)
+
+| Componente | Licença |
+|---|---|
+| `@vercel/og@0.6.8` (inclui satori, resvg e yoga) | MPL-2.0 (componentes internos: MIT/MPL-2.0) |
+| Fonte Sora (`fonts/sora-latin-800-normal.woff`, via @fontsource) | SIL Open Font License 1.1 |
+| Fonte Figtree (`fonts/figtree-latin-*-normal.woff`, via @fontsource) | SIL Open Font License 1.1 |
+
+As fontes são usadas sem modificação, só para desenhar a imagem do banner.
+

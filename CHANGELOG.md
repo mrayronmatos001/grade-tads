@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 2.18.0 — banner direto no post do LinkedIn
+- "Publicar no LinkedIn" abre o LinkedIn com um link do Grades
+  (`/d?m=…&a=…`); a capa do link é um banner 1200×627 com o radar e as
+  médias, desenhado no servidor (`banner.js`, `/api/banner.png`, com
+  `@vercel/og` e as fontes Sora e Figtree em `fonts/`).
+- O link leva só as médias por área e a geral. No celular, abre a folha
+  de compartilhar com o link (LinkedIn, WhatsApp...).
+- "Baixar a imagem" continua disponível para postar como foto.
+
 ## 2.17.2
 - "Publicar no LinkedIn" no computador vai direto para o LinkedIn na web
   (baixa a imagem, copia o texto e abre o post já escrito); a folha de

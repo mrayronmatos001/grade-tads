@@ -232,6 +232,71 @@ app.post('/api/solicitacoes', async (req, res) => {
 // E-mails de contato das páginas legais (vêm da variável CONTATO_EMAIL)
 app.get('/api/contato', (req, res) => res.json({ emails: config.contatoEmails }));
 
+// ---------------------------------------------------------------------
+// Desempenho no LinkedIn: /d?m=7.6&a=8.5,4.9,... é a página que o post
+// leva; o LinkedIn lê a og:image dela (/api/banner.png com as mesmas
+// médias) e mostra o banner como capa. Só as médias por área vão no link.
+// ---------------------------------------------------------------------
+const banner = require('./banner');
+const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+app.get('/api/banner.png', async (req, res) => {
+  const dados = banner.lerParametros(req.query);
+  if (!dados) return res.status(400).json({ erro: 'Parâmetros inválidos.' });
+  try {
+    const png = await banner.gerarBanner(dados);
+    // a mesma combinação de médias sempre gera a mesma imagem
+    res.set('Cache-Control', 'public, max-age=86400, s-maxage=31536000, immutable');
+    res.type('png').send(png);
+  } catch (e) {
+    console.error('[banner]', e);
+    res.status(500).json({ erro: 'Não foi possível gerar a imagem.' });
+  }
+});
+
+app.get('/d', (req, res) => {
+  const dados = banner.lerParametros(req.query);
+  if (!dados) return res.redirect('/');
+  const origem = `${req.headers['x-forwarded-proto'] || req.protocol}://${req.headers['x-forwarded-host'] || req.headers.host}`;
+  const consulta = `m=${dados.media.toFixed(1)}&a=${dados.notas.map((n) => (n == null ? '-' : n.toFixed(1))).join(',')}`;
+  const imagem = `${origem}/api/banner.png?${consulta}`;
+  const titulo = `Meu desempenho no TADS · UFRN: média ${banner.fmt(dados.media)}`;
+  const descricao = 'Média por área do curso de Análise e Desenvolvimento de Sistemas (UFRN). Monte a sua no Grades: grade curricular, matrícula e desempenho.';
+  res.set('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+  res.type('html').send(`<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escHtml(titulo)}</title>
+<meta name="description" content="${escHtml(descricao)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Grades">
+<meta property="og:title" content="${escHtml(titulo)}">
+<meta property="og:description" content="${escHtml(descricao)}">
+<meta property="og:url" content="${escHtml(`${origem}/d?${consulta}`)}">
+<meta property="og:image" content="${escHtml(imagem)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Gráfico do desempenho por área, de 0 a 10">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/icone-192.png">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f8f5;font-family:system-ui,sans-serif;color:#1e1457}
+main{max-width:720px;padding:32px 20px;text-align:center}
+img{width:100%;height:auto;border-radius:16px;box-shadow:0 10px 30px rgba(30,20,87,.12)}
+a{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:999px;background:#457e51;color:#fff;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<img src="${escHtml(imagem)}" alt="Gráfico do desempenho por área, de 0 a 10" width="1200" height="627">
+<a href="/">Montar o meu no Grades</a>
+</main>
+</body>
+</html>`);
+});
+
 // Área administrativa (a página fica em public/admin/; os dados, aqui)
 app.use('/api/admin', admin);
 
