@@ -1187,6 +1187,7 @@ function desenharTrilha(caixa, estrutura) {
     });
     // optativas: sem pré-requisitos cadastrados, só contam as horas
     let horasOpt = 0;
+    let horasOptPlano = 0;
     caixa.querySelectorAll('.etiqueta-opt').forEach((el) => {
       const feita = feitas.has(el.dataset.codigo);
       const livre = satisfeita(el.dataset.codigo, feitas);
@@ -1195,11 +1196,21 @@ function desenharTrilha(caixa, estrutura) {
       el.querySelector('.estado').textContent = feita ? 'Concluída' : !livre ? 'Bloqueada' : '';
       el.title = !feita && !livre ? `Requer: ${textoRequisitos((((opcoes.optativas || {})[estrutura] || []).find((o) => o.codigo === el.dataset.codigo) || {}).prerequisitos)}` : '';
       if (feita) horasOpt += Number(el.dataset.horas);
+      else if (plano.tem(el.dataset.codigo)) horasOptPlano += Number(el.dataset.horas);
     });
     const minimoOpt = ((opcoes.detalhes || {})[estrutura]?.credito_optativas || 0) * 15;
     const marcadorOpt = caixa.querySelector('#horasOptativas');
     if (marcadorOpt) {
-      marcadorOpt.textContent = minimoOpt ? `${horasOpt} de ${minimoOpt} h${horasOpt >= minimoOpt ? ' ✓' : ''}` : `${horasOpt} h`;
+      // as que vai cursar entram somadas, em azul, para dar a noção de quanto falta
+      const somaOpt = horasOpt + horasOptPlano;
+      const vai = horasOptPlano ? ` <span class="horas-plano">+ ${horasOptPlano}</span>` : '';
+      marcadorOpt.innerHTML = minimoOpt
+        ? `${horasOpt}${vai} de ${minimoOpt} h${horasOpt >= minimoOpt ? ' ✓' : ''}`
+        : `${horasOpt}${vai} h`;
+      if (horasOptPlano) {
+        marcadorOpt.dataset.dica = `${horasOpt} h concluídas + ${horasOptPlano} h que você vai cursar = ${somaOpt} h`
+          + (minimoOpt ? (somaOpt >= minimoOpt ? '. Com elas, completa as optativas.' : `. Faltariam ${minimoOpt - somaOpt} h.`) : '');
+      } else delete marcadorOpt.dataset.dica;
       marcadorOpt.classList.toggle('completo', minimoOpt > 0 && horasOpt >= minimoOpt);
     }
     const n = feitas.size;

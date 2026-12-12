@@ -2193,3 +2193,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   .mural-topo { position: relative; padding-right: 38px; }
   .mural-topo .icone-baixar { position: absolute; top: -4px; right: 0; }
 }
+
+/* horas das optativas que o aluno vai cursar (no mural), somadas em azul */
+#horasOptativas .horas-plano { color: var(--azul-ufrn); font-weight: 700; }
+#horasOptativas[data-dica] { cursor: help; }

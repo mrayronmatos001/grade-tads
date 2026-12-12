@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.24.2
+- Optativas: as horas das que você vai cursar aparecem somadas em azul (ex.: 60 + 120 de 240 h), com o total no balão de dica.
+
 ## 2.24.1
 - Mural: o baixar virou um ícone discreto no topo, ao lado do total de horas.
 - Mural vazio: o texto de ajuda fala em um toque, como no novo ciclo.
