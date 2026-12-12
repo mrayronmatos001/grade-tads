@@ -461,6 +461,10 @@
 
   // imagem para o LinkedIn (1080×1350), desenhada na hora, sempre no tema claro
   async function compartilharDesempenho(medias, geral, porArea) {
+    const toque = window.matchMedia('(pointer: coarse)').matches;
+    // a aba do LinkedIn abre já no clique (depois o navegador poderia bloquear como pop-up)
+    const janela = toque ? null : window.open('about:blank', '_blank');
+    if (janela) janela.opener = null;
     const areas = Object.keys(P.AREAS);
     const W = 1080, H = 1350, esc2 = 2;
     const cv = document.createElement('canvas');
@@ -534,8 +538,9 @@
     const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
     const arquivo = new File([blob], 'meu-desempenho-tads.png', { type: 'image/png' });
     const texto = `Meu desempenho no curso de Análise e Desenvolvimento de Sistemas (UFRN): média geral ${geral == null ? '—' : fmt(geral)}${melhor ? `, com destaque em ${melhor}` : ''}. Feito no grade-tads.vercel.app`;
-    // no celular: a folha de compartilhar (LinkedIn, WhatsApp...) já leva a imagem
-    if (navigator.canShare?.({ files: [arquivo] })) {
+    // no celular: a folha de compartilhar (LinkedIn, WhatsApp...) já leva a imagem.
+    // No computador o Windows também oferece essa folha, mas sem o LinkedIn: lá vai direto para o site.
+    if (toque && navigator.canShare?.({ files: [arquivo] })) {
       try { await navigator.share({ files: [arquivo], text: texto }); return; } catch (e) { if (e?.name === 'AbortError') return; }
     }
     // no computador: baixa a imagem e abre o LinkedIn com o texto pronto (é só anexar a imagem)
@@ -544,7 +549,15 @@
     a.download = arquivo.name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    window.open(`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+    try { await navigator.clipboard?.writeText(texto); } catch { /* sem área de transferência */ }
+    const url = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(texto)}`;
+    if (janela) janela.location.href = url; else window.open(url, '_blank', 'noopener');
+    const aviso = document.getElementById('avisoLinkedin');
+    if (aviso) {
+      aviso.hidden = false;
+      clearTimeout(aviso.tempo);
+      aviso.tempo = setTimeout(() => { aviso.hidden = true; }, 12000);
+    }
   }
   const abertas = new Set();
   function desenharDesempenho(estrutura, feitas) {
@@ -579,6 +592,7 @@
         <h3>Desempenho</h3>
         ${pesoG ? '<button type="button" class="botao-linkedin" id="compartilharDesempenho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></svg>Publicar no LinkedIn</button>' : ''}
       </div>
+      <p class="aviso-linkedin" id="avisoLinkedin" role="status" hidden>A imagem <b>meu-desempenho-tads.png</b> foi baixada e o LinkedIn abriu em outra aba com o texto pronto. Lá, clique no ícone de imagem do post e anexe o arquivo.</p>
       ${pesoG ? '' : '<p class="mural-vazio">Importe o histórico do SIGAA ou abra uma área abaixo e digite as notas.</p>'}
       <div class="des-corpo">
         ${radar(medias, geral)}

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.17.2
+- "Publicar no LinkedIn" no computador vai direto para o LinkedIn na web
+  (baixa a imagem, copia o texto e abre o post já escrito); a folha de
+  compartilhar do sistema fica só para celular e tablet.
+
 ## 2.17.1
 - Média geral no centro do radar sem círculo: o centro fica livre de linhas
   (sem o anel interno e com os eixos começando mais para fora), no site e na

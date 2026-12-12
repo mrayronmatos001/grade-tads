@@ -1939,3 +1939,8 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .botao-linkedin:hover { filter: brightness(1.1); }
 .botao-linkedin:active { transform: scale(0.97); }
 .botao-linkedin svg { width: 16px; height: 16px; fill: currentColor; }
+.aviso-linkedin {
+  margin: -4px 0 14px; padding: 10px 14px; border-radius: 12px; font-size: 0.86rem;
+  background: color-mix(in srgb, #0a66c2 10%, transparent); color: var(--tinta);
+}
+.aviso-linkedin[hidden] { display: none; }
