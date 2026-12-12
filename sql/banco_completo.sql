@@ -594,6 +594,18 @@ ALTER TABLE componente_da_estrutura_curricular ENABLE ROW LEVEL SECURITY;
 ALTER TABLE grupo_de_prerequisito              ENABLE ROW LEVEL SECURITY;
 ALTER TABLE item_do_grupo_de_prerequisito      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sugestao                           ENABLE ROW LEVEL SECURITY;
+-- contagem de uso do site (anônima: só contadores por dia, hora, evento e aparelho)
+CREATE TABLE IF NOT EXISTS uso_contagem (
+    dia       DATE         NOT NULL,
+    hora      SMALLINT     NOT NULL,
+    evento    VARCHAR(40)  NOT NULL,
+    aparelho  VARCHAR(12)  NOT NULL,
+    total     INTEGER      NOT NULL DEFAULT 0,
+    CONSTRAINT pk_uso_contagem PRIMARY KEY (dia, hora, evento, aparelho),
+    CONSTRAINT ck_uso_hora     CHECK (hora BETWEEN 0 AND 23),
+    CONSTRAINT ck_uso_aparelho CHECK (aparelho IN ('celular', 'computador'))
+);
+ALTER TABLE uso_contagem ENABLE ROW LEVEL SECURITY;
 
 -- =====================================================================
 -- CONFERÊNCIA

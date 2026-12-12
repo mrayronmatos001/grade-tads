@@ -119,6 +119,7 @@
         if (r.choques) { aviso = `${nomeCurto(codigo)} choca com ${r.choques.map(nomeCurto).join(' e ')}.`; return false; }
         planejadas.set(codigo, r.turma);
         aviso = '';
+        window.registrarUso?.('acao:planejar');
         return true;
       },
       remover(codigo) { planejadas.delete(codigo); aviso = ''; },
@@ -393,7 +394,7 @@
         const tirar = e.target.closest('.mural-tirar');
         if (tirar) { ctl.remover(tirar.dataset.codigo); aoMudar(); }
         else if (e.target.closest('#limparMural')) { ctl.limpar(); aoMudar(); }
-        else if (e.target.closest('#baixarMural')) baixarImagem();
+        else if (e.target.closest('#baixarMural')) { baixarImagem(); window.registrarUso?.('acao:baixar_mural'); }
       };
     }
     return ctl;
@@ -613,7 +614,8 @@
     const focoAntes = document.activeElement?.closest?.('#desempenho') ? document.activeElement.dataset.codigo : null;
     caixa.innerHTML = `
       <div class="mural-topo">
-        <h3>Desempenho</h3>
+        <h3>Desempenho <button type="button" class="info-botao" aria-label="Como a média é calculada"
+          data-dica="Notas de 0 a 10, com peso pela carga horária. Disciplina refeita vale a nota mais recente.">i</button></h3>
         ${pesoG ? '<button type="button" class="botao-linkedin" id="compartilharDesempenho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></svg>Publicar no LinkedIn</button>' : ''}
       </div>
       <p class="aviso-linkedin" id="avisoLinkedin" role="status" hidden>O LinkedIn abriu com o link do seu desempenho, e o banner aparece como capa. Escreva um texto e publique. O link mostra só as médias por área, sem disciplinas nem notas. Prefere postar como foto? <button type="button" class="link" id="baixarDesempenho">Baixar a imagem</button></p>
@@ -640,16 +642,15 @@
       ${pesoG ? `<ul class="des-legenda" aria-label="Legenda do gráfico">
           <li><i class="leg-aluno" aria-hidden="true"></i>Sua média em cada área</li>
           <li><i class="leg-geral" aria-hidden="true"></i>Sua média geral (${fmt(geral)}): o que passa da linha está acima dela</li>
-        </ul>
-        <p class="des-nota">Notas de 0 a 10, com peso pela carga horária. Disciplina refeita vale a nota mais recente.</p>` : ''}`;
+        </ul>` : ''}`;
     const chaveMedias = JSON.stringify([medias, geral]);
     if (pesoG && chaveMedias !== ultimaChave) pendente = true;
     ultimaChave = chaveMedias;
     prepararAnimacao(caixa.querySelector('.radar'));
     const botaoLinkedin = caixa.querySelector('#compartilharDesempenho');
-    if (botaoLinkedin) botaoLinkedin.onclick = () => compartilharDesempenho(medias, geral);
+    if (botaoLinkedin) botaoLinkedin.onclick = () => { compartilharDesempenho(medias, geral); window.registrarUso?.('acao:linkedin'); };
     const botaoBaixar = caixa.querySelector('#baixarDesempenho');
-    if (botaoBaixar) botaoBaixar.onclick = () => baixarImagemDesempenho(medias, geral);
+    if (botaoBaixar) botaoBaixar.onclick = () => { baixarImagemDesempenho(medias, geral); window.registrarUso?.('acao:baixar_desempenho'); };
     if (focoAntes) {
       const ent = caixa.querySelector(`input[data-codigo="${focoAntes}"]`);
       if (ent) { ent.focus(); ent.setSelectionRange(ent.value.length, ent.value.length); }

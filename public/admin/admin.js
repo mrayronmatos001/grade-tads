@@ -35,7 +35,85 @@ async function mostrarPainel() {
   $('#entrar').hidden = true;
   $('#painelAdmin').hidden = false;
   $('#sair').hidden = false;
-  await carregar();
+  await Promise.all([carregar(), carregarUso()]);
+}
+
+// ---------- acessos (contagem anônima) ----------
+const NOMES_EVENTO = {
+  'aba:buscar': 'Buscar', 'aba:prerequisitos': 'Pré-requisitos', 'aba:libera': 'O que libera',
+  'aba:grade': 'Grade completa', 'aba:disponiveis': 'O que posso cursar',
+  'aba:complementares': 'Complementares', 'aba:sugestoes': 'Sugestões',
+  'acao:importar_historico': 'Importou o histórico', 'acao:planejar': 'Pôs disciplina no mural',
+  'acao:baixar_mural': 'Baixou o mural', 'acao:linkedin': 'Publicar no LinkedIn',
+  'acao:baixar_desempenho': 'Baixou a imagem do desempenho',
+};
+const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const num = (n) => Number(n || 0).toLocaleString('pt-BR');
+
+async function carregarUso() {
+  const caixa = $('#usoAdmin');
+  try {
+    const d = await api('/uso');
+    if (d.vazio || !d.totais || !d.totais.tudo) {
+      caixa.innerHTML = '<h2 id="tituloUso">Acessos</h2><p class="adm-uso-vazio">Ainda não há acessos contados. A contagem começa a partir desta versão do site.</p>';
+      return;
+    }
+    const t = d.totais;
+    const desde = t.desde ? new Date(`${String(t.desde).slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR') : '';
+    const pctCel = t.mes ? Math.round((t.celular / t.mes) * 100) : 0;
+
+    // visitas por dia (30 dias)
+    const maxDia = Math.max(1, ...d.porDia.map((x) => x.total));
+    const barras = d.porDia.map((x) => {
+      const data = new Date(`${x.dia}T12:00:00`);
+      const rotulo = data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+      return `<span class="adm-barra-dia" style="--h:${(x.total / maxDia) * 100}%" title="${rotulo}: ${num(x.total)} ${x.total === 1 ? 'visita' : 'visitas'}"><i></i></span>`;
+    }).join('');
+    const primeiro = new Date(`${d.porDia[0].dia}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+
+    // mapa de uso: dia da semana × hora (30 dias)
+    const grade = Array.from({ length: 7 }, () => Array(24).fill(0));
+    d.mapa.forEach((c) => { grade[c.dia_semana - 1][c.hora] += c.total; });
+    const maxMapa = Math.max(1, ...grade.flat());
+    const mapa = `
+      <div class="adm-mapa" role="table" aria-label="Visitas por dia da semana e hora, últimos 30 dias">
+        <span></span>${Array.from({ length: 24 }, (_, h) => `<span class="adm-mapa-hora">${h % 3 === 0 ? `${h}h` : ''}</span>`).join('')}
+        ${grade.map((linha, i) => `<span class="adm-mapa-dia">${DIAS_SEMANA[i]}</span>${linha.map((v, h) =>
+          `<span class="adm-mapa-cel" style="--a:${v ? 0.15 + 0.85 * (v / maxMapa) : 0}" title="${DIAS_SEMANA[i]}, ${h}h: ${num(v)} ${v === 1 ? 'visita' : 'visitas'}"></span>`).join('')}`).join('')}
+      </div>`;
+
+    // abas e ações mais usadas
+    const abas = d.eventos.filter((e) => e.evento.startsWith('aba:'));
+    const acoes = d.eventos.filter((e) => e.evento.startsWith('acao:'));
+    const lista = (itens) => {
+      const max = Math.max(1, ...itens.map((e) => e.total));
+      return itens.length ? `<ul class="adm-ranking">${itens.map((e) => `
+        <li><span>${esc(NOMES_EVENTO[e.evento] || e.evento)}</span><span class="adm-ranking-barra"><i style="width:${(e.total / max) * 100}%"></i></span><b>${num(e.total)}</b></li>`).join('')}</ul>`
+        : '<p class="adm-uso-vazio">Nada ainda.</p>';
+    };
+
+    caixa.innerHTML = `
+      <h2 id="tituloUso">Acessos</h2>
+      <div class="adm-numeros">
+        <div><b>${num(t.hoje)}</b><span>hoje</span></div>
+        <div><b>${num(t.semana)}</b><span>últimos 7 dias</span></div>
+        <div><b>${num(t.mes)}</b><span>últimos 30 dias</span></div>
+        <div><b>${num(t.tudo)}</b><span>desde ${esc(desde)}</span></div>
+        <div><b>${pctCel}%</b><span>pelo celular (30 dias)</span></div>
+      </div>
+      <h3>Visitas por dia</h3>
+      <div class="adm-dias" aria-label="Visitas por dia nos últimos 30 dias">${barras}</div>
+      <div class="adm-dias-eixo"><span>${primeiro}</span><span>hoje</span></div>
+      <h3>Mapa de uso <small>dia da semana × hora, últimos 30 dias</small></h3>
+      ${mapa}
+      <div class="adm-colunas">
+        <div><h3>Abas mais abertas</h3>${lista(abas)}</div>
+        <div><h3>O que fizeram</h3>${lista(acoes)}</div>
+      </div>
+      <p class="adm-uso-nota">Contagem anônima: só dia, hora, aba ou ação e tipo de aparelho. Uma visita por sessão do navegador. Sem IP, cookie ou identificador.</p>`;
+  } catch (e) {
+    caixa.innerHTML = `<h2 id="tituloUso">Acessos</h2><p class="sug-status erro">${esc(e.message)}</p>`;
+  }
 }
 
 async function carregar() {

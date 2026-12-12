@@ -2010,7 +2010,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   width: 10px; height: 10px; transform: rotate(45deg);
   background: var(--folha); border-left: 1px solid var(--linha); border-top: 1px solid var(--linha);
 }
-@media (hover: none) { .balao { display: none; } }
+@media (hover: none) { .balao:not(.fixo) { display: none; } }
 .balao.acima::before { top: auto; bottom: -6px; border-left: 0; border-top: 0; border-right: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
 .balao.acima { transform: translateY(4px); }
 .balao.acima.visivel { transform: none; }
@@ -2022,3 +2022,43 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .des-legenda .leg-aluno { border-top: 2px solid var(--tinta-suave); }
 .des-legenda .leg-geral { border-top: 1.5px dashed var(--tinta-suave); opacity: 0.8; }
 .des-legenda + .des-nota { margin-top: 4px; }
+
+/* botão "i" de informação (abre o balão) */
+.info-botao {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 6px; vertical-align: 2px;
+  border-radius: 50%; border: 1.5px solid var(--linha); background: none; cursor: pointer;
+  font: italic 700 0.72rem/1 Georgia, 'Times New Roman', serif; color: var(--tinta-suave);
+  transition: border-color 150ms ease, color 150ms ease;
+}
+.info-botao:hover, .info-botao:focus-visible { border-color: var(--menta); color: var(--baoba-texto, var(--baoba)); }
+.info-botao::after { content: ""; position: absolute; inset: -12px; }
+.info-botao { position: relative; }
+
+/* painel do administrador: acessos */
+.adm-uso { margin-bottom: 28px; }
+.adm-uso h2, .adm-titulo { margin: 0 0 14px; font-family: var(--display); font-size: 1.2rem; }
+.adm-uso h3 { margin: 22px 0 10px; font-family: var(--display); font-size: 0.95rem; }
+.adm-uso h3 small { font-family: var(--texto); font-weight: 500; color: var(--tinta-suave); margin-left: 6px; font-size: 0.8rem; }
+.adm-uso-vazio, .adm-uso-nota { color: var(--tinta-suave); font-size: 0.88rem; margin: 0; }
+.adm-uso-nota { margin-top: 18px; font-size: 0.78rem; }
+.adm-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.adm-numeros div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--menta) 9%, var(--folha)); border: 1px solid var(--linha); }
+.adm-numeros b { font-family: var(--display); font-size: 1.5rem; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.adm-numeros span { font-size: 0.8rem; color: var(--tinta-suave); }
+.adm-dias { display: flex; align-items: flex-end; gap: 3px; height: 110px; padding-bottom: 2px; border-bottom: 1px solid var(--linha); }
+.adm-barra-dia { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.adm-barra-dia i { display: block; width: 100%; height: var(--h); min-height: 2px; border-radius: 3px 3px 0 0; background: var(--baoba); opacity: 0.85; }
+.adm-barra-dia:hover i { opacity: 1; background: var(--baoba-texto, var(--baoba)); }
+.adm-dias-eixo { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--tinta-suave); margin-top: 4px; }
+.adm-mapa { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 3px; }
+.adm-mapa-hora { font-size: 0.66rem; color: var(--tinta-suave); text-align: left; }
+.adm-mapa-dia { font-size: 0.74rem; color: var(--tinta-suave); align-self: center; }
+.adm-mapa-cel { height: 18px; border-radius: 3px; background: color-mix(in srgb, var(--linha) 60%, transparent); position: relative; overflow: hidden; }
+.adm-mapa-cel::after { content: ""; position: absolute; inset: 0; background: var(--baoba); opacity: var(--a); }
+.adm-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 28px; }
+.adm-ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.adm-ranking li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 0.86rem; }
+.adm-ranking-barra { height: 6px; border-radius: 3px; background: var(--linha); overflow: hidden; }
+.adm-ranking-barra i { display: block; height: 100%; background: var(--baoba); border-radius: 3px; }
+.adm-ranking b { font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
+.adm-titulo { margin-top: 8px; }

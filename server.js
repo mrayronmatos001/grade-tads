@@ -232,6 +232,15 @@ app.post('/api/solicitacoes', async (req, res) => {
 // E-mails de contato das páginas legais (vêm da variável CONTATO_EMAIL)
 app.get('/api/contato', (req, res) => res.json({ emails: config.contatoEmails }));
 
+// contagem de uso anônima (ver uso.js); nunca atrapalha a página: responde 204 sempre
+const uso = require('./uso');
+app.post('/api/uso', async (req, res) => {
+  const { evento, aparelho } = req.body || {};
+  // espera gravar antes de responder: na Vercel a função para logo após a resposta
+  await uso.registrar(String(evento || ''), String(aparelho || '')).catch((e) => console.error('[uso]', e.message));
+  res.status(204).end();
+});
+
 // ---------------------------------------------------------------------
 // Desempenho no LinkedIn: /d?m=7.6&a=8.5,4.9,... é a página que o post
 // leva; o LinkedIn lê a og:image dela (/api/banner.png com as mesmas

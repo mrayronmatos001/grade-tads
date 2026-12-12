@@ -1,5 +1,18 @@
 # Histórico de versões
 
+## 2.20.0 — acessos no painel do administrador
+- Contagem de uso anônima (`uso.js`, `POST /api/uso`, tabela
+  `uso_contagem`, script `sql/atualizacao_uso.sql`; o servidor cria a
+  tabela sozinho se faltar): visitas (uma por sessão), abas abertas e
+  ações (importar histórico, pôr no mural, baixar mural, LinkedIn...).
+  Sem IP, cookie ou identificador.
+- Painel do administrador ganhou "Acessos": hoje, 7 dias, 30 dias, total,
+  % pelo celular, visitas por dia, mapa de uso (dia da semana × hora),
+  abas mais abertas e o que fizeram.
+- Desempenho: a observação sobre o cálculo virou um botão "i" ao lado do
+  título (abre o balão ao passar o mouse ou tocar).
+- O balão de dica foi para `public/balao.js` e vale também no painel.
+
 ## 2.19.5
 - Legenda no gráfico do desempenho: linha cheia = média em cada área;
   tracejada = média geral (o que passa dela está acima da média).

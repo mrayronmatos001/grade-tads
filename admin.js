@@ -125,6 +125,16 @@ router.delete('/sugestoes/:id', seguro(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// contagem de uso (anônima) para o painel
+router.get('/uso', async (req, res) => {
+  try {
+    res.json(await require('./uso').resumo());
+  } catch (e) {
+    if (e.code === '42P01') return res.json({ vazio: true });
+    res.status(500).json({ erro: 'Não foi possível ler a contagem de uso.' });
+  }
+});
+
 // apaga as sugestões com mais de 12 meses (prazo da Política de Privacidade)
 router.post('/limpeza', seguro(async (req, res) => {
   const apagadas = await executar({
