@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.23.1
+- Optativas: as concluídas aparecem na frente das que ainda não foram cursadas.
+
 ## 2.23.0
 - Ao importar o histórico, as disciplinas aprovadas se preenchem uma a uma,
   na ordem dos períodos (com um pulso e o ✓ aparecendo); depois, os

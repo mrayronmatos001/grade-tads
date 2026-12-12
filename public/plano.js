@@ -165,7 +165,10 @@
       const grupoOferta = caixa.querySelector('.opt-oferta');
       const demais = caixa.querySelector('.opt-demais');
       if (!grupoOferta || !demais) return;
-      const todas = [...caixa.querySelectorAll('.etiqueta-opt')].sort((a, b) => a.dataset.codigo.localeCompare(b.dataset.codigo));
+      // concluídas primeiro; dentro de cada grupo, pela ordem do código
+      const feita = (el) => (el.querySelector('input').checked ? 0 : 1);
+      const todas = [...caixa.querySelectorAll('.etiqueta-opt')]
+        .sort((a, b) => feita(a) - feita(b) || a.dataset.codigo.localeCompare(b.dataset.codigo));
       const comTurma = todas.filter((el) => turmasDe(el.dataset.codigo).length);
       todas.forEach((el) => (comTurma.includes(el) ? grupoOferta : demais).appendChild(el));
       const [subOferta, subDemais] = caixa.querySelectorAll('.opt-sub');
