@@ -1881,7 +1881,6 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   padding: 3px 10px; cursor: pointer;
 }
 .etapa-alternar[hidden] { display: none; }
-.etapa-alternar::before { content: "✓"; }
 .etapa-alternar::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); transition: transform 200ms ease; }
 .etapa-alternar[aria-expanded="false"]::after { transform: rotate(-45deg); }
 .etapa.recolhida .etapa-itens { display: none; }
@@ -1944,3 +1943,16 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   background: color-mix(in srgb, #0a66c2 10%, transparent); color: var(--tinta);
 }
 .aviso-linkedin[hidden] { display: none; }
+
+/* "O que posso cursar": o título já diz o período; o marcador vira um ponto (✓ quando concluído) */
+.trilha .etapa-marco.ponto span {
+  width: 14px; height: 14px; margin: 7px 9px 0; font-size: 0;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--menta) 20%, transparent);
+  transition: width 200ms ease, height 200ms ease, margin 200ms ease;
+}
+.trilha .etapa.completa .etapa-marco.ponto span { width: 24px; height: 24px; margin: 2px 4px 0; }
+.trilha .etapa.completa .etapa-marco.ponto span::before {
+  content: ""; width: 9px; height: 5px; margin-top: -2px;
+  border: solid #fff; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg);
+}
+@media (max-width: 720px) { .trilha .etapa-marco.ponto span { width: 12px; height: 12px; margin: 7px 8px 0; } }

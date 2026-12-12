@@ -1070,7 +1070,7 @@ function desenharTrilha(caixa, estrutura) {
   caixa.className = 'trilha';
   caixa.innerHTML = Array.from({ length: total }, (_, i) => i + 1).map((n) => `
     <section class="etapa" data-etapa="${n}">
-      <div class="etapa-marco" aria-hidden="true"><span>${n}</span></div>
+      <div class="etapa-marco${porPeriodo ? ' ponto' : ''}" aria-hidden="true"><span>${porPeriodo ? '' : n}</span></div>
       <div class="etapa-corpo">
         <h4>${titulo(n)} <small>${legenda(n)}</small>
           <button type="button" class="etapa-alternar" aria-expanded="true" hidden>Concluído</button></h4>

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.18.1
+- "O que posso cursar": o marcador de cada período vira um ponto (o título
+  já diz "1º período"); período concluído ganha ✓ no marcador.
+
 ## 2.18.0 — banner direto no post do LinkedIn
 - "Publicar no LinkedIn" abre o LinkedIn com um link do Grades
   (`/d?m=…&a=…`); a capa do link é um banner 1200×627 com o radar e as
