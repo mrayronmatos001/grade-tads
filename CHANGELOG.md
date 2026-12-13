@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.26.1
+- Painel, "Onde mais clicam": cada aba tem o próprio desenho, só com as partes que existem nela e com os nomes que aparecem na tela (ex.: Cartões das disciplinas, Importar histórico, Mapa da grade). O balão explica o que é cada parte; boas-vindas e balão de dica ficam numa linha à parte.
+
 ## 2.26.0
 - Painel do administrador: métricas visuais no lugar das listas.
   - Cartões de hoje, 7 e 30 dias com a variação em relação à semana anterior e uma linha dos últimos 7 dias; rosca de celular × computador.

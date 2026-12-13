@@ -237,35 +237,78 @@ function fluxoCaminhos(caminhos, largura = 920) {
     <div class="adm-fluxo-eixo"><span>saiu de</span><span>foi para</span></div>`;
 }
 
-// esquema da página com a intensidade dos cliques em cada parte
-const BLOCOS_PAGINA = [
-  // zona, x, y, largura, altura (em uma página de 300 × 360)
-  ['topo', 0, 0, 300, 34], ['abas', 0, 40, 300, 22], ['pergunta', 0, 68, 300, 26],
-  ['extra', 0, 100, 145, 30], ['historico', 155, 100, 145, 30],
-  ['trilha', 0, 136, 145, 96], ['resposta', 155, 136, 85, 96], ['detalhe', 246, 136, 54, 96],
-  ['mural', 0, 238, 145, 70], ['desempenho', 155, 238, 145, 70],
-  ['inicio', 0, 314, 95, 20], ['lacuna', 100, 314, 95, 20], ['balao', 200, 314, 100, 20],
-  ['rodape', 0, 340, 300, 20],
+// esquema da página de cada aba, com a intensidade dos cliques em cada parte.
+// Só entram as partes que existem naquela aba, com o nome que aparece na tela.
+const PARTES = {
+  topo: ['Cabeçalho', 'logo, nome do curso e as horas cursadas'],
+  abas: ['Abas', 'a fileira de abas do site'],
+  pergunta: ['Frase de cima', 'a frase "Quero ver..." e as palavras que dá para trocar'],
+  lacuna: ['Frase de cima', 'a frase "Quero ver..." e as palavras que dá para trocar'],
+  historico: ['Importar histórico', 'a caixa de importar o PDF do SIGAA'],
+  trilha: ['Cartões das disciplinas', 'os cartões que a pessoa toca para marcar "vou cursar" ou "concluída"'],
+  extra: ['Botões e legenda', 'legenda, "Ver mais" das optativas e botões de limpar'],
+  mural: ['Mural da matrícula', 'o quadro de horários do próximo semestre'],
+  desempenho: ['Desempenho', 'o hexágono das notas e o botão do LinkedIn'],
+  resposta: ['Resultado', 'o que a aba mostra depois de escolher na frase'],
+  detalhe: ['Painel da disciplina', 'o painel que abre ao clicar numa disciplina (ementa e pré-requisitos)'],
+  rodape: ['Rodapé', 'links de termos e privacidade'],
+  inicio: ['Tela de boas-vindas', 'a tela que aparece ao abrir o site pela primeira vez'],
+  balao: ['Balão de dica', 'o balão que aparece ao passar o mouse ou tocar em algo'],
+};
+const NOME_RESULTADO = {
+  grade: 'Mapa da grade', buscar: 'Lista de disciplinas', prerequisitos: 'Lista de pré-requisitos',
+  libera: 'O que ela libera', complementares: 'Lista de atividades', sugestoes: 'Formulário de sugestão',
+};
+const DESC_RESULTADO = {
+  grade: 'o mapa com todas as disciplinas por período', buscar: 'as disciplinas encontradas na busca',
+  prerequisitos: 'a lista do que a disciplina exige antes', libera: 'as disciplinas que ela libera depois',
+  complementares: 'as atividades complementares e suas horas', sugestoes: 'o formulário para mandar sugestão ou erro',
+};
+// [parte, x, y, largura, altura] numa página de 300 de largura
+const LAYOUT_CURSAR = [
+  ['topo', 0, 0, 300, 30], ['abas', 0, 36, 300, 22], ['pergunta', 0, 64, 300, 26],
+  ['historico', 0, 96, 300, 30], ['trilha', 0, 132, 214, 104], ['detalhe', 220, 132, 80, 172],
+  ['extra', 0, 242, 214, 26], ['mural', 0, 310, 147, 70], ['desempenho', 153, 310, 147, 70],
+  ['rodape', 0, 386, 300, 22],
 ];
-const CURTO_ZONA = { trilha: 'disciplinas', detalhe: 'detalhes', extra: 'área de cima', inicio: 'tela inicial' };
-function mapaPagina(cliques) {
+const LAYOUT_OUTRAS = [
+  ['topo', 0, 0, 300, 30], ['abas', 0, 36, 300, 22], ['pergunta', 0, 64, 300, 26],
+  ['resposta', 0, 96, 214, 170], ['detalhe', 220, 96, 80, 170], ['rodape', 0, 272, 300, 22],
+];
+function mapaPagina(cliques, aba) {
   const porZona = new Map();
-  cliques.forEach((c) => porZona.set(c.zona, (porZona.get(c.zona) || 0) + c.total));
-  const total = [...porZona.values()].reduce((s, v) => s + v, 0);
-  const max = Math.max(1, ...porZona.values());
-  return `<svg class="adm-pagina" viewBox="-2 -2 304 364" role="img" aria-label="Cliques em cada parte da página">
-    ${BLOCOS_PAGINA.map(([z, x, y, w, h]) => {
-      const v = porZona.get(z) || 0, a = v ? 0.12 + 0.88 * (v / max) : 0;
-      const escuro = a > 0.55;
-      return `<g data-dica="${esc(NOMES_ZONA[z] || z)}: ${plural(v, 'clique', 'cliques')} (${pct(v, total)}%)">
-        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="adm-bloco"/>
-        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#457e51" fill-opacity="${a.toFixed(2)}"/>
-        ${h > 28
-          ? `<text x="${x + w / 2}" y="${y + h / 2 - 7}" text-anchor="middle" dominant-baseline="middle" class="${escuro ? 'claro' : ''}">${esc(CURTO_ZONA[z] || NOMES_ZONA[z] || z)}</text>
-             <text x="${x + w / 2}" y="${y + h / 2 + 9}" text-anchor="middle" dominant-baseline="middle" class="num ${escuro ? 'claro' : ''}">${v ? `${pct(v, total)}%` : '—'}</text>`
-          : `<text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="middle" class="${escuro ? 'claro' : ''}">${esc(CURTO_ZONA[z] || NOMES_ZONA[z] || z)}${v ? ` · ${pct(v, total)}%` : ''}</text>`}
-      </g>`;
-    }).join('')}</svg>`;
+  cliques.forEach((c) => {
+    const z = c.zona === 'lacuna' ? 'pergunta' : c.zona;   // o seletor faz parte da frase
+    porZona.set(z, (porZona.get(z) || 0) + c.total);
+  });
+  const layout = aba === 'disponiveis' ? LAYOUT_CURSAR : LAYOUT_OUTRAS;
+  // a porcentagem conta só as partes que existem nesta aba (mais boas-vindas e balão)
+  const total = [...layout.map(([z]) => z), 'inicio', 'balao'].reduce((s, z) => s + (porZona.get(z) || 0), 0) || 1;
+  const altura = Math.max(...layout.map((b) => b[2] + b[4]));
+  const max = Math.max(1, ...layout.map(([z]) => porZona.get(z) || 0));
+  const nome = (z) => (z === 'resposta' ? NOME_RESULTADO[aba] || PARTES.resposta[0] : PARTES[z][0]);
+  const blocos = layout.map(([z, x, y, w, h]) => {
+    const v = porZona.get(z) || 0, a = v ? 0.1 + 0.9 * (v / max) : 0, escuro = a > 0.55;
+    const p = pct(v, total), rot = nome(z);
+    const cabe = w > 100 && h > 34;
+    return `<g data-dica="${esc(rot)}: ${esc(z === 'resposta' && DESC_RESULTADO[aba] || PARTES[z][1])}. ${plural(v, 'clique', 'cliques')} (${p}%)">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="adm-bloco"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#457e51" fill-opacity="${a.toFixed(2)}"/>
+      ${cabe
+        ? `<text x="${x + w / 2}" y="${y + h / 2 - 9}" text-anchor="middle" dominant-baseline="middle" class="${escuro ? 'claro' : ''}">${esc(rot)}</text>
+           <text x="${x + w / 2}" y="${y + h / 2 + 9}" text-anchor="middle" dominant-baseline="middle" class="num ${escuro ? 'claro' : ''}">${p}%</text>`
+        : w < 100
+          ? `<text x="${x + w / 2}" y="${y + h / 2 - 8}" text-anchor="middle" dominant-baseline="middle" class="${escuro ? 'claro' : ''}">${esc(rot.split(' ')[0])}</text>
+             <text x="${x + w / 2}" y="${y + h / 2 + 6}" text-anchor="middle" dominant-baseline="middle" class="${escuro ? 'claro' : ''}">${esc(rot.split(' ').slice(1).join(' '))}</text>
+             <text x="${x + w / 2}" y="${y + h / 2 + 24}" text-anchor="middle" dominant-baseline="middle" class="num ${escuro ? 'claro' : ''}">${p}%</text>`
+          : `<text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="middle" class="${escuro ? 'claro' : ''}">${esc(rot)} · ${p}%</text>`}
+    </g>`;
+  }).join('');
+  // o que não é parte fixa da página vai numa linha à parte
+  const fora = ['inicio', 'balao'].filter((z) => porZona.get(z));
+  return `<svg class="adm-pagina" viewBox="-2 -2 304 ${altura + 4}" role="img" aria-label="Cliques em cada parte da aba ${esc(nomeAba(aba))}">${blocos}</svg>
+    <p class="adm-pagina-nota">Mais escuro = mais cliques. Passe o mouse ou toque num bloco para ver o que ele é.
+    ${fora.length ? `<br>Fora da página: ${fora.map((z) => `${esc(PARTES[z][0])} ${pct(porZona.get(z), total)}%`).join(' · ')}` : ''}</p>`;
 }
 
 // ranking curto, com a barra por trás do texto
@@ -288,7 +331,10 @@ function navegacaoHtml(itens, largura) {
     const [aba, zona, alvo] = e.evento.slice(7).split('|');
     return { aba, zona, alvo, total: e.total };
   });
-  const abasComClique = [...new Set(cliques.map((c) => c.aba))];
+  // abas pela quantidade de cliques; começa pela mais clicada
+  const somaAba = new Map();
+  cliques.forEach((c) => somaAba.set(c.aba, (somaAba.get(c.aba) || 0) + c.total));
+  const abasComClique = [...somaAba].sort((a, b) => b[1] - a[1]).map(([a]) => a).filter((a) => a !== 'inicio');
   const porDisciplina = new Map();
   cliques.filter((c) => c.alvo.startsWith('disciplina:')).forEach((c) => porDisciplina.set(c.alvo, (porDisciplina.get(c.alvo) || 0) + c.total));
   const disciplinas = [...porDisciplina].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([alvo, total]) => {
@@ -307,12 +353,11 @@ function navegacaoHtml(itens, largura) {
     <div class="adm-cartoes2">
       <div class="adm-cartao-graf adm-largo"><h3>Caminhos entre as abas</h3>${fluxoCaminhos(caminhos, largura)}</div>
       <div class="adm-cartao-graf">
-        <h3>Onde mais clicam</h3>
-        <div class="adm-filtro" role="group" aria-label="Filtrar por aba">
-          <button type="button" aria-pressed="true" data-aba="">Todas</button>
-          ${abasComClique.map((a) => `<button type="button" aria-pressed="false" data-aba="${esc(a)}"><i style="background:${corAba(a)}"></i>${esc(nomeAba(a))}</button>`).join('')}
+        <h3>Onde mais clicam <small>em cada aba</small></h3>
+        ${abasComClique.length ? `<div class="adm-filtro" role="group" aria-label="Escolher a aba">
+          ${abasComClique.map((a, i) => `<button type="button" aria-pressed="${i === 0}" data-aba="${esc(a)}"><i style="background:${corAba(a)}"></i>${esc(nomeAba(a))}</button>`).join('')}
         </div>
-        <div id="mapaPagina">${mapaPagina(cliques)}</div>
+        <div id="mapaPagina">${mapaPagina(cliques.filter((c) => c.aba === abasComClique[0]), abasComClique[0])}</div>` : '<p class="adm-uso-vazio">Nada ainda.</p>'}
       </div>
       <div class="adm-cartao-graf">
         <h3>Onde saem do site</h3>${barraParticipacao(saidas)}
@@ -326,7 +371,7 @@ function ligarFiltroPagina(caixa) {
   caixa.querySelectorAll('.adm-filtro button').forEach((b) => b.addEventListener('click', () => {
     caixa.querySelectorAll('.adm-filtro button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     const aba = b.dataset.aba;
-    $('#mapaPagina').innerHTML = mapaPagina((navegacaoHtml.cliques || []).filter((c) => !aba || c.aba === aba));
+    $('#mapaPagina').innerHTML = mapaPagina((navegacaoHtml.cliques || []).filter((c) => c.aba === aba), aba);
   }));
 }
 
