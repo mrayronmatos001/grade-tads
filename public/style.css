@@ -2325,3 +2325,6 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .mural-bloco[data-ver]:focus-visible { outline: 2px solid var(--tinta); outline-offset: 1px; }
 .mural-chip-nome { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 .mural-chip-nome:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* painel: logo do Grades (o ícone já tem o próprio fundo arredondado) */
+.marca img.marca-grades { padding: 0; background: none; border: 0; border-radius: 22%; }

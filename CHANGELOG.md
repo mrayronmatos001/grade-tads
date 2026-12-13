@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.27.1
+- Painel administrativo: logo do Grades no cabeçalho, no lugar do logotipo do TADS.
+
 ## 2.27.0
 - Mural: tocar numa aula (ou no nome da disciplina embaixo do mural) abre o painel de informações da disciplina, o mesmo da grade completa: créditos, horas, limite de faltas, pré-requisitos, o que libera e ementa. Os chips do painel trocam para a outra disciplina.
 
