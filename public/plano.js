@@ -260,7 +260,7 @@
           ${dias.map((d, j) => `<span class="mural-dia" style="grid-column:${j + 2}">${DIAS[d]}</span>`).join('')}
           ${linhas.map((l, r) => `<span class="mural-hora${l.primeira && r ? ' novo-turno' : ''}" style="grid-row:${r + 2}">${P.HORARIOS[l.turno][l.slot - 1]}</span>
             <span class="mural-linha${l.primeira && r ? ' novo-turno' : ''}" style="grid-row:${r + 2}"></span>`).join('')}
-          ${bl.map((b) => `<span class="mural-bloco" style="--cor:${b.cor};grid-column:${dias.indexOf(b.dia) + 2};grid-row:${linhaDe(b.turno, b.de) + 2} / span ${b.ate - b.de + 1}" title="${esc(nomeCurto(b.cod))}">
+          ${bl.map((b) => `<span class="mural-bloco" role="button" tabindex="0" data-ver="${b.cod}" style="--cor:${b.cor};grid-column:${dias.indexOf(b.dia) + 2};grid-row:${linhaDe(b.turno, b.de) + 2} / span ${b.ate - b.de + 1}" data-dica="Ver informações de ${esc(nomeCurto(b.cod))}">
               <b>${esc(nomeCurto(b.cod))}</b><small>${P.HORARIOS[b.turno][b.de - 1]}–${fim(b)}</small></span>`).join('')}
         </div>`;
 
@@ -268,7 +268,7 @@
         const turmas = turmasDe(c);
         const extra = idx < 0 ? '<small>sem horário</small>'
           : turmas.length > 1 ? `<small>turma ${botaoEscolha(`turma-${c}`, String(idx), String(idx + 1), `Turma de ${nomeCurto(c)}`)}</small>` : '';
-        return `<li style="--cor:${corArea(c)}"><span>${esc(nomeCurto(c))}</span>${extra}
+        return `<li style="--cor:${corArea(c)}"><button type="button" class="mural-chip-nome" data-ver="${c}" data-dica="Ver informações">${esc(nomeCurto(c))}</button>${extra}
             <button type="button" class="mural-tirar" data-codigo="${c}" aria-label="Tirar ${esc(nomeCurto(c))} do mural" title="Tirar">×</button></li>`;
       }).join('');
 
@@ -398,9 +398,16 @@
         const escolha = e.target.closest('.escolha');
         if (escolha) { if (painel && painel.dataset.nome === escolha.dataset.nome) fecharEscolha(false); else abrirEscolha(escolha); return; }
         const tirar = e.target.closest('.mural-tirar');
+        // tocar numa aula do mural (ou no nome embaixo) abre as informações da disciplina
+        const ver = e.target.closest('[data-ver]');
+        if (ver && !tirar) { window.abrirDetalheDisciplina?.(estrutura, ver.dataset.ver); return; }
         if (tirar) { ctl.remover(tirar.dataset.codigo); aoMudar(); }
         else if (e.target.closest('#limparMural')) { ctl.limpar(); aoMudar(); }
         else if (e.target.closest('#baixarMural')) { baixarImagem(); window.registrarUso?.('acao:baixar_mural'); }
+      };
+      caixa.onkeydown = (e) => {
+        const ver = e.target.closest('.mural-bloco[data-ver]');
+        if (ver && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ver.click(); }
       };
     }
     return ctl;

@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.27.0
+- Mural: tocar numa aula (ou no nome da disciplina embaixo do mural) abre o painel de informações da disciplina, o mesmo da grade completa: créditos, horas, limite de faltas, pré-requisitos, o que libera e ementa. Os chips do painel trocam para a outra disciplina.
+
 ## 2.26.1
 - Painel, "Onde mais clicam": cada aba tem o próprio desenho, só com as partes que existem nela e com os nomes que aparecem na tela (ex.: Cartões das disciplinas, Importar histórico, Mapa da grade). O balão explica o que é cada parte; boas-vindas e balão de dica ficam numa linha à parte.
 

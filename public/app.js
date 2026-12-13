@@ -1856,6 +1856,7 @@ function soltarMapa(mapa) {
 // Painel de detalhes da disciplina (grade completa)
 // ---------------------------------------------------------------------
 let mapaDoDetalhe = null;
+let estruturaDoDetalhe = null;
 
 function chipsDetalhe(lista, vazio, estrutura) {
   if (!lista.length) return `<p class="detalhe-vazio">${vazio}</p>`;
@@ -1868,11 +1869,13 @@ function chipDisc(codigo, estrutura) {
     <code>${esc(codigo)}</code><span>${esc(bonito(nomeDe(codigo)))}</span>${ehOptativa(estrutura, codigo) ? SELO_OPTATIVA : ''}</button>`;
 }
 
-function abrirDetalhe(mapa, codigo, sentido) {
-  const estrutura = mapa.dataset.estrutura;
-  const disc = (opcoes.componentes[estrutura] || []).find((c) => c.codigo === codigo);
+// mapa: a grade completa de onde veio o clique (ou null, quando vem do mural)
+function abrirDetalhe(mapa, codigo, sentido, estrutura = mapa?.dataset.estrutura) {
+  const disc = [...(opcoes.componentes[estrutura] || []), ...((opcoes.optativas || {})[estrutura] || [])]
+    .find((c) => c.codigo === codigo);
   if (!disc) return;
   mapaDoDetalhe = mapa;
+  estruturaDoDetalhe = estrutura;
   const creditos = Number(disc.creditos) || 0;
   const ementa = (opcoes.ementas || {})[codigo];
   const requisitos = prerequisitosNaGrade(estrutura, codigo);
@@ -1916,7 +1919,7 @@ function abrirDetalhe(mapa, codigo, sentido) {
   painel.scrollTop = 0;
   painel.classList.add('recolhido');       // no celular, começa compacto
   document.body.classList.add('com-detalhe');
-  if (ehCelular()) {
+  if (ehCelular() && mapa) {
     const card = mapa.querySelector(`.mapa-disc[data-cod="${codigo}"]`);
     card?.scrollIntoView({ block: 'start', behavior: semAnimacao() ? 'auto' : 'smooth' });
   }
@@ -1936,6 +1939,12 @@ function htmlEmenta(texto) {
   return `<p class="detalhe-contagem">${plural(topicos.length, 'tópico', 'tópicos')}</p>
     <ul class="detalhe-topicos">${topicos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
 }
+
+// aberto de fora da grade completa (ex.: tocando numa aula do mural)
+window.abrirDetalheDisciplina = (estrutura, codigo) => {
+  if (mapaDoDetalhe) soltarMapa(mapaDoDetalhe);
+  abrirDetalhe(null, codigo, null, estrutura);
+};
 
 function fecharDetalhe() {
   const painel = $('#detalhe');
@@ -1966,6 +1975,9 @@ function prepararDetalhe() {
       card.scrollIntoView({ block: ehCelular() ? 'start' : 'center', behavior: semAnimacao() ? 'auto' : 'smooth' });
       if (mapaDoDetalhe._fixo === ir.dataset.ir) return;
       card.click();
+    } else if (ir && !mapaDoDetalhe && estruturaDoDetalhe) {
+      // aberto pelo mural: o chip troca o painel para a outra disciplina
+      abrirDetalhe(null, ir.dataset.ir, null, estruturaDoDetalhe);
     } else if (ir && mapaDoDetalhe && ehOptativa(mapaDoDetalhe.dataset.estrutura, ir.dataset.ir)) {
       // optativa não está no mapa: abre a lista de optativas embaixo dele
       const secao = document.getElementById('secao-optativas');

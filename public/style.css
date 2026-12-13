@@ -2317,3 +2317,11 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 
 .adm-pagina-nota { margin: 10px 0 0; text-align: center; font-size: 0.76rem; color: var(--tinta-suave); line-height: 1.5; }
 .adm-pagina text { font-size: 11px; }
+
+/* mural: tocar numa aula abre as informações da disciplina */
+.mural-bloco[data-ver] { cursor: pointer; transition: filter 120ms ease, transform 120ms ease; }
+.mural-bloco[data-ver]:hover { filter: brightness(1.08); }
+.mural-bloco[data-ver]:active { transform: scale(0.98); }
+.mural-bloco[data-ver]:focus-visible { outline: 2px solid var(--tinta); outline-offset: 1px; }
+.mural-chip-nome { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.mural-chip-nome:hover { text-decoration: underline; text-underline-offset: 2px; }
