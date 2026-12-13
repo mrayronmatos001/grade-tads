@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 2.26.0
+- Painel do administrador: métricas visuais no lugar das listas.
+  - Cartões de hoje, 7 e 30 dias com a variação em relação à semana anterior e uma linha dos últimos 7 dias; rosca de celular × computador.
+  - Visitas por dia empilhadas por aparelho, com linhas de escala; fins de semana mais claros.
+  - Mapa da semana com escala de cor, pico marcado e divisão por período do dia.
+  - Abas mais abertas e onde saem: barra única dividida pelas abas, com a mesma cor de cada aba em todo o painel.
+  - O que fizeram: ícone e número de cada ação.
+  - Caminhos entre as abas em diagrama de fluxo (de onde saiu para onde foi).
+  - Onde mais clicam: esquema da página colorido pela quantidade de cliques, com filtro por aba.
+
 ## 2.25.1
 - Métricas: o navegador de quem entra no painel do administrador deixa de ser contado (acessos, cliques e caminhos). O painel mostra o estado e permite voltar a contar.
 

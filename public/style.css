@@ -2201,3 +2201,116 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 /* painel: aviso de que o navegador do administrador fica fora das métricas */
 .adm-ignorar { margin: 0 0 14px; font-size: 0.86rem; color: var(--tinta-suave); }
 .adm-ignorar .link { margin-left: 4px; font-size: inherit; }
+
+/* ===== painel de acessos visual (2.26) ===== */
+.adm-uso h2 small, .adm-subtitulo small { font-family: var(--texto); font-weight: 500; font-size: 0.8rem; color: var(--tinta-suave); margin-left: 8px; }
+.adm-uso h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 12px; }
+.adm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.adm-kpi {
+  position: relative; display: grid; align-content: start; gap: 2px; padding: 14px 16px; min-height: 104px;
+  border-radius: 16px; background: var(--folha); border: 1px solid var(--linha);
+}
+.adm-kpi > span { font-size: 0.8rem; color: var(--tinta-suave); font-weight: 600; }
+.adm-kpi > b { font-family: var(--display); font-size: 2rem; line-height: 1.1; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.adm-kpi > small { font-size: 0.72rem; color: var(--tinta-suave); }
+.adm-var { justify-self: start; font-size: 0.76rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: var(--tinta-suave); background: var(--papel); }
+.adm-var.sobe { color: #1f7a45; background: color-mix(in srgb, var(--menta) 18%, transparent); }
+.adm-var.desce { color: var(--erro); background: color-mix(in srgb, var(--erro) 12%, transparent); }
+.adm-faisca { position: absolute; right: 14px; bottom: 14px; width: 70px; height: 24px; }
+.adm-kpi-rosca { grid-template-columns: 76px 1fr; align-items: center; align-content: center; gap: 12px; }
+.adm-rosca { width: 76px; height: 76px; }
+.adm-kpi-rosca ul, .adm-legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.84rem; }
+.adm-kpi-rosca li, .adm-legenda li { display: flex; align-items: center; gap: 7px; }
+.adm-kpi-rosca li b, .adm-legenda li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.adm-kpi-rosca i, .adm-legenda i, .adm-chaves i, .adm-filtro i { width: 10px; height: 10px; border-radius: 3px; flex: none; display: inline-block; }
+
+.adm-cartoes2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.adm-cartao-graf { padding: 16px 18px; border-radius: 16px; background: var(--folha); border: 1px solid var(--linha); min-width: 0; }
+.adm-cartao-graf.adm-largo { grid-column: 1 / -1; }
+.adm-cartao-graf h3 + * { margin-top: 0; }
+.adm-cartao-graf > h3:not(:first-child) { margin-top: 20px; }
+.adm-chaves { display: inline-flex; gap: 12px; margin-left: auto; font: 500 0.76rem var(--texto); color: var(--tinta-suave); }
+.adm-chaves span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* visitas por dia */
+.adm-grafico { position: relative; height: 170px; margin: 4px 0 22px 30px; }
+.adm-grade-linhas span { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--linha); }
+.adm-grade-linhas em { position: absolute; left: -30px; top: -8px; width: 24px; text-align: right; font: normal 0.68rem var(--texto); color: var(--tinta-suave); }
+.adm-dias2 { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 4px; }
+.adm-dia { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.adm-dia i {
+  display: block; width: 100%; height: var(--h); min-height: 2px; border-radius: 4px 4px 0 0;
+  background: linear-gradient(to top, var(--menta) var(--c), #2563eb var(--c)); opacity: 0.88; transition: opacity 120ms;
+}
+.adm-dia.fim i { opacity: 0.55; }
+.adm-dia:hover i { opacity: 1; }
+.adm-dia small { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; font-size: 0.68rem; color: var(--tinta-suave); white-space: nowrap; }
+
+/* mapa da semana */
+.adm-mapa-cel.pico { outline: 2px solid var(--tinta); outline-offset: -1px; }
+.adm-mapa-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 12px; font-size: 0.78rem; color: var(--tinta-suave); }
+.adm-escala { display: inline-flex; align-items: center; gap: 3px; }
+.adm-escala i { width: 14px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--baoba) calc(var(--a) * 100%), var(--linha)); }
+.adm-faixas { display: inline-flex; gap: 14px; }
+.adm-faixas b, .adm-pico b { color: var(--tinta); }
+.adm-pico { margin-left: auto; }
+
+/* participação por aba */
+.adm-pilha { display: flex; height: 26px; border-radius: 8px; overflow: hidden; gap: 2px; margin-bottom: 12px; }
+.adm-pilha i { display: block; min-width: 3px; }
+.adm-pilha i:hover { filter: brightness(1.12); }
+.adm-legenda { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 16px; }
+
+/* ações */
+.adm-acoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.adm-acao { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 12px 6px; border-radius: 12px; background: var(--papel); }
+.adm-acao svg { width: 24px; height: 24px; fill: none; stroke: var(--baoba); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 2px; }
+.adm-acao b { font-family: var(--display); font-size: 1.3rem; color: var(--tinta); }
+.adm-acao span { font-size: 0.72rem; color: var(--tinta-suave); line-height: 1.25; }
+
+/* fluxo entre abas */
+.adm-fluxo { width: 100%; height: auto; display: block; }
+.adm-fluxo text { font: 600 15px var(--texto); fill: var(--tinta); }
+.adm-fita { fill-opacity: 0.28; transition: fill-opacity 120ms; }
+.adm-fita:hover { fill-opacity: 0.6; }
+.adm-fluxo-eixo { display: flex; justify-content: space-between; padding: 4px 0 0; font-size: 0.74rem; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* esquema da página */
+.adm-filtro { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.adm-filtro button {
+  display: inline-flex; align-items: center; gap: 5px; font: 600 0.74rem var(--texto); color: var(--tinta-suave);
+  background: transparent; border: 1px solid var(--linha); border-radius: 999px; padding: 4px 10px; cursor: pointer;
+}
+.adm-filtro button[aria-pressed="true"] { color: #fff; background: var(--tinta); border-color: var(--tinta); }
+.adm-pagina { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; }
+.adm-bloco { fill: var(--papel); stroke: var(--linha); }
+.adm-pagina text { font: 600 10px var(--texto); fill: var(--tinta); pointer-events: none; }
+.adm-pagina text.num { font: 700 11px var(--display); }
+.adm-pagina text.claro { fill: #fff; }
+.adm-pagina g:hover rect + rect { stroke: var(--tinta); stroke-width: 1.5; }
+
+/* rankings com barra por trás */
+.adm-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.adm-barras li { position: relative; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 4px 10px; border-radius: 8px; background: var(--papel); overflow: hidden; font-size: 0.84rem; }
+.adm-barras li > i { position: absolute; inset: 0 auto 0 0; opacity: 0.16; border-radius: 8px; }
+.adm-barras span { position: relative; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-barras code { font-size: 0.72rem; color: var(--tinta-suave); margin-right: 6px; }
+.adm-barras b { position: relative; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 760px) {
+  .adm-cartoes2 { grid-template-columns: minmax(0, 1fr); }
+  .adm-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .adm-kpi { padding: 12px; min-height: 0; }
+  .adm-kpi > b { font-size: 1.45rem; }
+  .adm-kpi > span { font-size: 0.72rem; }
+  .adm-kpi > small { display: none; }
+  .adm-var { font-size: 0.68rem; padding: 1px 6px; }
+  .adm-cartao-graf { padding: 14px; }
+  .adm-fluxo.estreito text { font-size: 11.5px; }
+  .adm-faisca { display: none; }
+  .adm-kpi-rosca { grid-column: 1 / -1; }
+  .adm-pico { margin-left: 0; }
+  .adm-dia small { font-size: 0.6rem; }
+  .adm-mapa { grid-template-columns: 26px repeat(24, minmax(0, 1fr)); gap: 2px; }
+  .adm-mapa-cel { height: 14px; }
+}

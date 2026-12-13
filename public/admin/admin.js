@@ -110,43 +110,224 @@ function nomeDoAlvo(alvo) {
 }
 const num = (n) => Number(n || 0).toLocaleString('pt-BR');
 
-function navegacaoHtml(itens) {
+// ---------- gráficos do painel de acessos ----------
+// cada aba tem uma cor fixa, usada em todos os gráficos
+const COR_ABA = {
+  disponiveis: '#457e51', grade: '#2563eb', buscar: '#0d9488', prerequisitos: '#7c3aed',
+  libera: '#d97706', complementares: '#db2777', sugestoes: '#5b6b82', inicio: '#94a3b8',
+};
+const corAba = (a) => COR_ABA[a] || '#94a3b8';
+const nomeAba = (a) => NOMES_ABA[a] || a;
+const pct = (v, t) => (t ? Math.round((v / t) * 100) : 0);
+const plural = (n, um, varios) => `${num(n)} ${n === 1 ? um : varios}`;
+const ICONE_ACAO = {
+  'acao:importar_historico': '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 14v5h14v-5"/>',
+  'acao:planejar': '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  'acao:baixar_mural': '<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>',
+  'acao:linkedin': '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M12 13a2 2 0 0 1 4 0v3"/>',
+  'acao:baixar_desempenho': '<path d="M12 3 20 9v6l-8 6-8-6V9z"/><path d="M12 8v8"/>',
+};
+
+// variação em relação a um período anterior: seta + porcentagem
+function variacao(agora, antes) {
+  if (!antes) return agora ? '<span class="adm-var sobe">novo</span>' : '';
+  const v = Math.round(((agora - antes) / antes) * 100);
+  if (v === 0) return '<span class="adm-var">= igual</span>';
+  return `<span class="adm-var ${v > 0 ? 'sobe' : 'desce'}">${v > 0 ? '▲' : '▼'} ${Math.abs(v)}%</span>`;
+}
+
+// barra única dividida pelas abas (participação de cada uma) + legenda
+function barraParticipacao(itens) {
+  const total = itens.reduce((s, e) => s + e.total, 0);
+  if (!total) return '<p class="adm-uso-vazio">Nada ainda.</p>';
+  return `
+    <div class="adm-pilha">${itens.map((e) => `<i style="flex:${e.total};background:${corAba(e.chave)}"
+      data-dica="${esc(nomeAba(e.chave))}: ${num(e.total)} (${pct(e.total, total)}%)"></i>`).join('')}</div>
+    <ul class="adm-legenda">${itens.map((e) => `
+      <li><i style="background:${corAba(e.chave)}"></i><span>${esc(nomeAba(e.chave))}</span><b>${pct(e.total, total)}%</b></li>`).join('')}</ul>`;
+}
+
+// rosca de aparelhos
+function rosca(celular, total) {
+  const r = 30, c = 2 * Math.PI * r, f = total ? celular / total : 0;
+  return `<svg viewBox="0 0 80 80" class="adm-rosca" aria-hidden="true">
+    <circle cx="40" cy="40" r="${r}" fill="none" stroke="#2563eb" stroke-width="12"/>
+    <circle cx="40" cy="40" r="${r}" fill="none" stroke="var(--menta)" stroke-width="12"
+      stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 40 40)"/></svg>`;
+}
+
+// visitas por dia, empilhadas por aparelho
+function graficoDias(porDia) {
+  const max = Math.max(1, ...porDia.map((x) => x.total));
+  const passo = max <= 5 ? 1 : Math.ceil(max / 4 / 5) * 5;
+  const topo = Math.ceil(max / passo) * passo;
+  const linhas = [];
+  for (let v = 0; v <= topo; v += passo) linhas.push(`<span style="bottom:${(v / topo) * 100}%"><em>${v}</em></span>`);
+  const barras = porDia.map((x, i) => {
+    const data = new Date(`${x.dia}T12:00:00`);
+    const rotulo = data.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+    const fim = [0, 6].includes(data.getDay());
+    const marca = (i % 7 === 0 && i < porDia.length - 3) || i === porDia.length - 1
+      ? `<small>${i === porDia.length - 1 ? 'hoje' : data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small>` : '';
+    return `<span class="adm-dia${fim ? ' fim' : ''}" style="--h:${(x.total / topo) * 100}%;--c:${x.total ? (x.celular / x.total) * 100 : 0}%"
+      data-dica="${esc(rotulo)}: ${plural(x.total, 'visita', 'visitas')} (${num(x.celular)} pelo celular)"><i></i>${marca}</span>`;
+  }).join('');
+  return `<div class="adm-grafico"><div class="adm-grade-linhas">${linhas.join('')}</div><div class="adm-dias2">${barras}</div></div>`;
+}
+
+// mapa dia da semana × hora com legenda e pico
+function mapaSemana(mapaDados) {
+  const grade = Array.from({ length: 7 }, () => Array(24).fill(0));
+  mapaDados.forEach((c) => { grade[c.dia_semana - 1][c.hora] += c.total; });
+  const max = Math.max(1, ...grade.flat());
+  let pico = [0, 0];
+  grade.forEach((l, i) => l.forEach((v, h) => { if (v > grade[pico[0]][pico[1]]) pico = [i, h]; }));
+  // faixas do dia: soma das 7 linhas
+  const faixas = [['Madrugada', 0, 6], ['Manhã', 6, 12], ['Tarde', 12, 18], ['Noite', 18, 24]].map(([nome, a, b]) => ({
+    nome, total: grade.reduce((s, l) => s + l.slice(a, b).reduce((x, y) => x + y, 0), 0),
+  }));
+  const totFaixas = faixas.reduce((s, f) => s + f.total, 0);
+  return `
+    <div class="adm-mapa" role="table" aria-label="Visitas por dia da semana e hora, últimos 30 dias">
+      <span></span>${Array.from({ length: 24 }, (_, h) => `<span class="adm-mapa-hora">${h % 3 === 0 ? `${h}h` : ''}</span>`).join('')}
+      ${grade.map((linha, i) => `<span class="adm-mapa-dia">${DIAS_SEMANA[i]}</span>${linha.map((v, h) =>
+        `<span class="adm-mapa-cel${i === pico[0] && h === pico[1] ? ' pico' : ''}" style="--a:${v ? 0.15 + 0.85 * (v / max) : 0}"
+          data-dica="${DIAS_SEMANA[i]}, ${h}h: ${plural(v, 'visita', 'visitas')}"></span>`).join('')}`).join('')}
+    </div>
+    <div class="adm-mapa-rodape">
+      <span class="adm-escala">menos <i style="--a:.15"></i><i style="--a:.4"></i><i style="--a:.7"></i><i style="--a:1"></i> mais</span>
+      <span class="adm-faixas">${faixas.map((f) => `<span><b>${pct(f.total, totFaixas)}%</b> ${f.nome.toLowerCase()}</span>`).join('')}</span>
+      <span class="adm-pico">pico: <b>${DIAS_SEMANA[pico[0]]}, ${pico[1]}h</b></span>
+    </div>`;
+}
+
+// fluxo entre abas: de onde vêm (esquerda) para onde vão (direita)
+function fluxoCaminhos(caminhos, largura = 920) {
+  if (!caminhos.length) return '<p class="adm-uso-vazio">Nada ainda.</p>';
+  const somar = (lado) => {
+    const m = new Map();
+    caminhos.forEach((c) => m.set(c[lado], (m.get(c[lado]) || 0) + c.total));
+    return [...m].sort((a, b) => b[1] - a[1]);
+  };
+  const esq = somar('de'), dir = somar('para');
+  const total = caminhos.reduce((s, c) => s + c.total, 0);
+  const W = Math.round(largura), estreito = W < 600;
+  const H = Math.max(estreito ? 160 : 200, Math.max(esq.length, dir.length) * (estreito ? 30 : 40)), gap = estreito ? 6 : 10;
+  const escala = (lista) => (H - gap * (lista.length - 1)) / total;
+  const posicoes = (lista) => {
+    const k = escala(lista); let y = 0; const m = new Map();
+    lista.forEach(([aba, v]) => { m.set(aba, { y, h: v * k, usado: 0 }); y += v * k + gap; });
+    return m;
+  };
+  const pe = posicoes(esq), pd = posicoes(dir), ke = escala(esq), kd = escala(dir);
+  const x1 = estreito ? Math.round(W * 0.36) : 190, x2 = W - x1;
+  const fitas = [...caminhos].sort((a, b) => b.total - a.total).map((c) => {
+    const a = pe.get(c.de), b = pd.get(c.para);
+    const ya = a.y + a.usado, yb = b.y + b.usado, ha = c.total * ke, hb = c.total * kd;
+    a.usado += ha; b.usado += hb;
+    const m = (x1 + x2) / 2;
+    return `<path d="M${x1},${ya} C${m},${ya} ${m},${yb} ${x2},${yb} L${x2},${yb + hb} C${m},${yb + hb} ${m},${ya + ha} ${x1},${ya + ha} Z"
+      fill="${corAba(c.de)}" class="adm-fita" data-dica="${esc(nomeAba(c.de))} → ${esc(nomeAba(c.para))}: ${num(c.total)}"/>`;
+  }).join('');
+  const nos = (m, x, ancora, dx) => [...m].map(([aba, p]) => `
+    <rect x="${x - 4}" y="${p.y}" width="8" height="${Math.max(2, p.h)}" rx="3" fill="${corAba(aba)}"/>
+    <text x="${x + dx}" y="${p.y + p.h / 2}" text-anchor="${ancora}" dominant-baseline="middle">${esc(nomeAba(aba))}</text>`).join('');
+  return `<svg class="adm-fluxo${estreito ? ' estreito' : ''}" viewBox="-4 -4 ${W + 8} ${H + 8}" role="img" aria-label="Caminhos entre as abas">
+    ${fitas}${nos(pe, x1, 'end', -10)}${nos(pd, x2, 'start', 10)}</svg>
+    <div class="adm-fluxo-eixo"><span>saiu de</span><span>foi para</span></div>`;
+}
+
+// esquema da página com a intensidade dos cliques em cada parte
+const BLOCOS_PAGINA = [
+  // zona, x, y, largura, altura (em uma página de 300 × 360)
+  ['topo', 0, 0, 300, 34], ['abas', 0, 40, 300, 22], ['pergunta', 0, 68, 300, 26],
+  ['extra', 0, 100, 145, 30], ['historico', 155, 100, 145, 30],
+  ['trilha', 0, 136, 145, 96], ['resposta', 155, 136, 85, 96], ['detalhe', 246, 136, 54, 96],
+  ['mural', 0, 238, 145, 70], ['desempenho', 155, 238, 145, 70],
+  ['inicio', 0, 314, 95, 20], ['lacuna', 100, 314, 95, 20], ['balao', 200, 314, 100, 20],
+  ['rodape', 0, 340, 300, 20],
+];
+const CURTO_ZONA = { trilha: 'disciplinas', detalhe: 'detalhes', extra: 'área de cima', inicio: 'tela inicial' };
+function mapaPagina(cliques) {
+  const porZona = new Map();
+  cliques.forEach((c) => porZona.set(c.zona, (porZona.get(c.zona) || 0) + c.total));
+  const total = [...porZona.values()].reduce((s, v) => s + v, 0);
+  const max = Math.max(1, ...porZona.values());
+  return `<svg class="adm-pagina" viewBox="-2 -2 304 364" role="img" aria-label="Cliques em cada parte da página">
+    ${BLOCOS_PAGINA.map(([z, x, y, w, h]) => {
+      const v = porZona.get(z) || 0, a = v ? 0.12 + 0.88 * (v / max) : 0;
+      const escuro = a > 0.55;
+      return `<g data-dica="${esc(NOMES_ZONA[z] || z)}: ${plural(v, 'clique', 'cliques')} (${pct(v, total)}%)">
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="adm-bloco"/>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#457e51" fill-opacity="${a.toFixed(2)}"/>
+        ${h > 28
+          ? `<text x="${x + w / 2}" y="${y + h / 2 - 7}" text-anchor="middle" dominant-baseline="middle" class="${escuro ? 'claro' : ''}">${esc(CURTO_ZONA[z] || NOMES_ZONA[z] || z)}</text>
+             <text x="${x + w / 2}" y="${y + h / 2 + 9}" text-anchor="middle" dominant-baseline="middle" class="num ${escuro ? 'claro' : ''}">${v ? `${pct(v, total)}%` : '—'}</text>`
+          : `<text x="${x + w / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="middle" class="${escuro ? 'claro' : ''}">${esc(CURTO_ZONA[z] || NOMES_ZONA[z] || z)}${v ? ` · ${pct(v, total)}%` : ''}</text>`}
+      </g>`;
+    }).join('')}</svg>`;
+}
+
+// ranking curto, com a barra por trás do texto
+function barras(lista, cor = 'var(--baoba)') {
+  const max = Math.max(1, ...lista.map((e) => e.total));
+  return lista.length ? `<ol class="adm-barras">${lista.map((e) => `
+    <li data-dica="${esc(e.dica || e.rotulo)}: ${num(e.total)}"><i style="width:${(e.total / max) * 100}%;background:${e.cor || cor}"></i>
+      <span>${e.codigo ? `<code>${esc(e.codigo)}</code>` : ''}${esc(e.rotulo)}</span><b>${num(e.total)}</b></li>`).join('')}</ol>`
+    : '<p class="adm-uso-vazio">Nada ainda.</p>';
+}
+
+function navegacaoHtml(itens, largura) {
   const de = (prefixo) => itens.filter((e) => e.evento.startsWith(prefixo));
-  const caminhos = de('caminho:').slice(0, 12).map((e) => {
+  const caminhos = de('caminho:').slice(0, 14).map((e) => {
     const [a, b] = e.evento.slice(8).split('>');
-    return { rotulo: `${NOMES_ABA[a] || a} → ${NOMES_ABA[b] || b}`, total: e.total };
+    return { de: a, para: b, total: e.total };
   });
-  const saidas = de('saida:').map((e) => ({ rotulo: NOMES_ABA[e.evento.slice(6)] || e.evento.slice(6), total: e.total }));
+  const saidas = de('saida:').map((e) => ({ chave: e.evento.slice(6), total: e.total }));
   const cliques = de('clique:').map((e) => {
     const [aba, zona, alvo] = e.evento.slice(7).split('|');
     return { aba, zona, alvo, total: e.total };
   });
+  const abasComClique = [...new Set(cliques.map((c) => c.aba))];
   const porDisciplina = new Map();
   cliques.filter((c) => c.alvo.startsWith('disciplina:')).forEach((c) => porDisciplina.set(c.alvo, (porDisciplina.get(c.alvo) || 0) + c.total));
-  const disciplinas = [...porDisciplina].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([alvo, total]) => ({ rotulo: nomeDoAlvo(alvo), total }));
-  const porZona = new Map();
-  cliques.forEach((c) => { const k = `${NOMES_ABA[c.aba] || c.aba} › ${NOMES_ZONA[c.zona] || c.zona}`; porZona.set(k, (porZona.get(k) || 0) + c.total); });
-  const zonas = [...porZona].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([rotulo, total]) => ({ rotulo, total }));
-  const topo = cliques.slice(0, 20).map((c) => ({
-    rotulo: `${nomeDoAlvo(c.alvo)}<small>${esc(NOMES_ABA[c.aba] || c.aba)} › ${esc(NOMES_ZONA[c.zona] || c.zona)}</small>`, total: c.total, html: true,
-  }));
-  const ranking = (lista) => {
-    const max = Math.max(1, ...lista.map((e) => e.total));
-    return lista.length ? `<ul class="adm-ranking">${lista.map((e) => `
-      <li><span>${e.html ? e.rotulo.replace(/^([^<]*)/, (m) => esc(m)) : esc(e.rotulo)}</span><span class="adm-ranking-barra"><i style="width:${(e.total / max) * 100}%"></i></span><b>${num(e.total)}</b></li>`).join('')}</ul>`
-      : '<p class="adm-uso-vazio">Nada ainda.</p>';
-  };
+  const disciplinas = [...porDisciplina].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([alvo, total]) => {
+    const [codigo, ...nome] = nomeDoAlvo(alvo).split(' ');
+    return { codigo, rotulo: nome.join(' ') || codigo, dica: nomeDoAlvo(alvo), total };
+  });
+  const botoes = new Map();
+  cliques.filter((c) => !c.alvo.startsWith('disciplina:')).forEach((c) => {
+    const k = nomeDoAlvo(c.alvo); botoes.set(k, (botoes.get(k) || 0) + c.total);
+  });
+  const topoBotoes = [...botoes].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([rotulo, total]) => ({ rotulo, total }));
+  // guarda os cliques para o filtro por aba do mapa da página
+  navegacaoHtml.cliques = cliques;
   return `
     <h2 class="adm-subtitulo">Navegação <small>últimos 30 dias</small></h2>
-    <div class="adm-colunas">
-      <div><h3>Caminhos mais comuns</h3>${ranking(caminhos)}</div>
-      <div><h3>Onde saem do site</h3>${ranking(saidas)}</div>
-    </div>
-    <div class="adm-colunas">
-      <div><h3>Onde mais clicam</h3>${ranking(zonas)}</div>
-      <div><h3>Disciplinas mais clicadas</h3>${ranking(disciplinas)}</div>
-    </div>
-    <h3>Cliques mais feitos</h3>${ranking(topo)}`;
+    <div class="adm-cartoes2">
+      <div class="adm-cartao-graf adm-largo"><h3>Caminhos entre as abas</h3>${fluxoCaminhos(caminhos, largura)}</div>
+      <div class="adm-cartao-graf">
+        <h3>Onde mais clicam</h3>
+        <div class="adm-filtro" role="group" aria-label="Filtrar por aba">
+          <button type="button" aria-pressed="true" data-aba="">Todas</button>
+          ${abasComClique.map((a) => `<button type="button" aria-pressed="false" data-aba="${esc(a)}"><i style="background:${corAba(a)}"></i>${esc(nomeAba(a))}</button>`).join('')}
+        </div>
+        <div id="mapaPagina">${mapaPagina(cliques)}</div>
+      </div>
+      <div class="adm-cartao-graf">
+        <h3>Onde saem do site</h3>${barraParticipacao(saidas)}
+        <h3>Disciplinas mais clicadas</h3>${barras(disciplinas)}
+        <h3>Botões mais usados</h3>${barras(topoBotoes, '#2563eb')}
+      </div>
+    </div>`;
+}
+
+function ligarFiltroPagina(caixa) {
+  caixa.querySelectorAll('.adm-filtro button').forEach((b) => b.addEventListener('click', () => {
+    caixa.querySelectorAll('.adm-filtro button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const aba = b.dataset.aba;
+    $('#mapaPagina').innerHTML = mapaPagina((navegacaoHtml.cliques || []).filter((c) => !aba || c.aba === aba));
+  }));
 }
 
 async function carregarUso() {
@@ -159,58 +340,41 @@ async function carregarUso() {
     }
     const t = d.totais;
     const desde = t.desde ? new Date(`${String(t.desde).slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR') : '';
-    const pctCel = t.mes ? Math.round((t.celular / t.mes) * 100) : 0;
+    const pctCel = pct(t.celular, t.mes);
+    const ult7 = d.porDia.slice(-7).map((x) => x.total);
+    const max7 = Math.max(1, ...ult7);
+    const faisca = `<svg viewBox="0 0 70 24" class="adm-faisca" aria-hidden="true"><polyline fill="none" stroke="var(--baoba)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
+      points="${ult7.map((v, i) => `${(i / 6) * 68 + 1},${22 - (v / max7) * 20}`).join(' ')}"/></svg>`;
 
-    // visitas por dia (30 dias)
-    const maxDia = Math.max(1, ...d.porDia.map((x) => x.total));
-    const barras = d.porDia.map((x) => {
-      const data = new Date(`${x.dia}T12:00:00`);
-      const rotulo = data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-      return `<span class="adm-barra-dia" style="--h:${(x.total / maxDia) * 100}%" title="${rotulo}: ${num(x.total)} ${x.total === 1 ? 'visita' : 'visitas'}"><i></i></span>`;
-    }).join('');
-    const primeiro = new Date(`${d.porDia[0].dia}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-
-    // mapa de uso: dia da semana × hora (30 dias)
-    const grade = Array.from({ length: 7 }, () => Array(24).fill(0));
-    d.mapa.forEach((c) => { grade[c.dia_semana - 1][c.hora] += c.total; });
-    const maxMapa = Math.max(1, ...grade.flat());
-    const mapa = `
-      <div class="adm-mapa" role="table" aria-label="Visitas por dia da semana e hora, últimos 30 dias">
-        <span></span>${Array.from({ length: 24 }, (_, h) => `<span class="adm-mapa-hora">${h % 3 === 0 ? `${h}h` : ''}</span>`).join('')}
-        ${grade.map((linha, i) => `<span class="adm-mapa-dia">${DIAS_SEMANA[i]}</span>${linha.map((v, h) =>
-          `<span class="adm-mapa-cel" style="--a:${v ? 0.15 + 0.85 * (v / maxMapa) : 0}" title="${DIAS_SEMANA[i]}, ${h}h: ${num(v)} ${v === 1 ? 'visita' : 'visitas'}"></span>`).join('')}`).join('')}
-      </div>`;
-
-    // abas e ações mais usadas
-    const abas = d.eventos.filter((e) => e.evento.startsWith('aba:'));
+    const abas = d.eventos.filter((e) => e.evento.startsWith('aba:')).map((e) => ({ chave: e.evento.slice(4), total: e.total }));
     const acoes = d.eventos.filter((e) => e.evento.startsWith('acao:'));
-    const lista = (itens) => {
-      const max = Math.max(1, ...itens.map((e) => e.total));
-      return itens.length ? `<ul class="adm-ranking">${itens.map((e) => `
-        <li><span>${esc(NOMES_EVENTO[e.evento] || e.evento)}</span><span class="adm-ranking-barra"><i style="width:${(e.total / max) * 100}%"></i></span><b>${num(e.total)}</b></li>`).join('')}</ul>`
-        : '<p class="adm-uso-vazio">Nada ainda.</p>';
-    };
 
     caixa.innerHTML = `
-      <h2 id="tituloUso">Acessos</h2>
-      <div class="adm-numeros">
-        <div><b>${num(t.hoje)}</b><span>hoje</span></div>
-        <div><b>${num(t.semana)}</b><span>últimos 7 dias</span></div>
-        <div><b>${num(t.mes)}</b><span>últimos 30 dias</span></div>
-        <div><b>${num(t.tudo)}</b><span>desde ${esc(desde)}</span></div>
-        <div><b>${pctCel}%</b><span>pelo celular (30 dias)</span></div>
+      <h2 id="tituloUso">Acessos <small>contando desde ${esc(desde)} · ${plural(t.tudo, 'visita', 'visitas')} no total</small></h2>
+      <div class="adm-kpis">
+        <div class="adm-kpi"><span>Hoje</span><b>${num(t.hoje)}</b>${variacao(t.hoje, t.mesmo_dia_semana_passada)}<small>vs. mesmo dia, semana passada</small></div>
+        <div class="adm-kpi"><span>Últimos 7 dias</span><b>${num(t.semana)}</b>${variacao(t.semana, t.semana_anterior)}${faisca}</div>
+        <div class="adm-kpi"><span>Últimos 30 dias</span><b>${num(t.mes)}</b><small>média de ${num(Math.round(t.mes / 30))} por dia</small></div>
+        <div class="adm-kpi adm-kpi-rosca">${rosca(t.celular, t.mes)}
+          <ul><li><i style="background:var(--menta)"></i>Celular <b>${pctCel}%</b></li><li><i style="background:#2563eb"></i>Computador <b>${100 - pctCel}%</b></li></ul></div>
       </div>
-      <h3>Visitas por dia</h3>
-      <div class="adm-dias" aria-label="Visitas por dia nos últimos 30 dias">${barras}</div>
-      <div class="adm-dias-eixo"><span>${primeiro}</span><span>hoje</span></div>
-      <h3>Mapa de uso <small>dia da semana × hora, últimos 30 dias</small></h3>
-      ${mapa}
-      <div class="adm-colunas">
-        <div><h3>Abas mais abertas</h3>${lista(abas)}</div>
-        <div><h3>O que fizeram</h3>${lista(acoes)}</div>
+      <div class="adm-cartoes2">
+        <div class="adm-cartao-graf adm-largo">
+          <h3>Visitas por dia <span class="adm-chaves"><span><i style="background:var(--menta)"></i>celular</span><span><i style="background:#2563eb"></i>computador</span></span></h3>
+          ${graficoDias(d.porDia)}
+        </div>
+        <div class="adm-cartao-graf adm-largo"><h3>Quando usam <small>dia da semana × hora</small></h3>${mapaSemana(d.mapa)}</div>
+        <div class="adm-cartao-graf"><h3>Abas mais abertas</h3>${barraParticipacao(abas)}</div>
+        <div class="adm-cartao-graf"><h3>O que fizeram</h3>
+          <div class="adm-acoes">${acoes.length ? acoes.map((e) => `
+            <div class="adm-acao" data-dica="${esc(NOMES_EVENTO[e.evento] || e.evento)}: ${num(e.total)} vezes">
+              <svg viewBox="0 0 24 24" aria-hidden="true">${ICONE_ACAO[e.evento] || '<circle cx="12" cy="12" r="7"/>'}</svg>
+              <b>${num(e.total)}</b><span>${esc(NOMES_EVENTO[e.evento] || e.evento)}</span></div>`).join('') : '<p class="adm-uso-vazio">Nada ainda.</p>'}</div>
+        </div>
       </div>
-      ${navegacaoHtml(d.navegacao || [])}
+      ${navegacaoHtml(d.navegacao || [], Math.min(920, Math.max(300, caixa.clientWidth - 40)))}
       <p class="adm-uso-nota">Contagem anônima: só dia, hora, aba, ação ou item clicado e tipo de aparelho. Uma visita por sessão do navegador. Sem IP, cookie, identificador, posição do mouse ou texto digitado.</p>`;
+    ligarFiltroPagina(caixa);
   } catch (e) {
     caixa.innerHTML = `<h2 id="tituloUso">Acessos</h2><p class="sug-status erro">${esc(e.message)}</p>`;
   }

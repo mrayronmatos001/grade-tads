@@ -54,13 +54,16 @@ async function resumo() {
     SELECT
       COALESCE(SUM(total) FILTER (WHERE dia = ${hoje}), 0)::int                       AS hoje,
       COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 7), 0)::int                   AS semana,
+      COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 14 AND dia <= ${hoje} - 7), 0)::int AS semana_anterior,
+      COALESCE(SUM(total) FILTER (WHERE dia = ${hoje} - 7), 0)::int                   AS mesmo_dia_semana_passada,
       COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 30), 0)::int                  AS mes,
       COALESCE(SUM(total), 0)::int                                                    AS tudo,
       COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 30 AND aparelho = 'celular'), 0)::int AS celular,
       MIN(dia)                                                                        AS desde
     FROM uso_contagem WHERE evento = 'visita'` });
   const porDia = await executar({ texto: `
-    SELECT to_char(d::date, 'YYYY-MM-DD') AS dia, COALESCE(SUM(u.total), 0)::int AS total
+    SELECT to_char(d::date, 'YYYY-MM-DD') AS dia, COALESCE(SUM(u.total), 0)::int AS total,
+           COALESCE(SUM(u.total) FILTER (WHERE u.aparelho = 'celular'), 0)::int AS celular
     FROM generate_series(${hoje} - 29, ${hoje}, interval '1 day') AS d
     LEFT JOIN uso_contagem u ON u.dia = d::date AND u.evento = 'visita'
     GROUP BY d ORDER BY d` });
