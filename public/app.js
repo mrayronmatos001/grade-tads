@@ -2186,9 +2186,14 @@ const somaCreditos = (dados) => dados.reduce((s, l) => s + (Number(l.creditos) |
 const gradeNaFrase = (e) => (e ? `na grade ${nomeGrade(e)}` : 'em todas as grades');
 
 // cartão de disciplina; clicável quando dá para ver os pré-requisitos dela
-function cartao({ codigo, nome, estrutura = '', extra = '', clicavel = true, classe = '' }) {
+function cartao({ codigo, nome, estrutura = '', extra = '', clicavel = true, classe = '', detalhe = '' }) {
   const conteudo = `<code class="chip-cod">${esc(codigo)}</code>
     <span class="disc-nome">${esc(bonito(nome || nomeDe(codigo)))}</span>${extra}`;
+  // detalhe: abre o painel da disciplina (ementa) em vez de levar aos pré-requisitos
+  if (detalhe) {
+    return `<button type="button" class="disc ${classe}" data-ver-detalhe="${esc(codigo)}" data-estrutura="${esc(detalhe)}"
+        data-dica="Ver ementa e detalhes">${conteudo}</button>`;
+  }
   return clicavel
     ? `<button type="button" class="disc ${classe}" data-ver-prereq="${esc(codigo)}" data-estrutura="${esc(estrutura)}"
         title="Ver os pré-requisitos desta disciplina">${conteudo}</button>`
@@ -2224,9 +2229,12 @@ function desenharResposta(tipo, dados, ctx) {
           const optativaEm = new Set((l.optativa_em || '').split(', ').filter(Boolean));
           // obrigatória em alguma grade: o clique mostra os pré-requisitos dela
           const obrigatoriaEm = grades.filter((g) => !optativaEm.has(g) && (!ctx.estrutura || g === ctx.estrutura));
+          // só optativa: o clique abre o painel com a ementa
+          const soOptativa = !obrigatoriaEm.length
+            && [...optativaEm].filter((g) => !ctx.estrutura || g === ctx.estrutura).pop();
           return cartao({
             codigo: l.codigo, nome: l.nome, estrutura: obrigatoriaEm[obrigatoriaEm.length - 1] || '',
-            clicavel: obrigatoriaEm.length > 0,
+            clicavel: obrigatoriaEm.length > 0, detalhe: soOptativa || '',
             extra: `<span class="disc-rodape"><span class="disc-cred">${plural(l.creditos, 'crédito', 'créditos')}</span>
               ${umaGrade
                 ? (optativaEm.size ? SELO_OPTATIVA : '')

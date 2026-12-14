@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.29.2
+- Buscar: tocar numa optativa abre o painel da disciplina, com ementa, pré-requisitos e o que ela libera (as obrigatórias continuam levando aos pré-requisitos).
+
 ## 2.29.1
 - Pré-requisitos e O que libera: tocar na disciplina escolhida (o cartão preenchido) abre o painel com ementa e detalhes.
 - Grade completa, optativas: ao passar o mouse, só o nome fica sublinhado (o "requer" não).
