@@ -2335,7 +2335,12 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer;
   border-radius: 8px; transition: background 140ms ease;
 }
-@media (hover: hover) { .opt-item:hover .opt-nome { color: var(--baoba); text-decoration: underline; text-underline-offset: 3px; } }
-.opt-item:focus-visible .opt-nome { color: var(--baoba); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .opt-item:hover .opt-nome-texto { color: var(--baoba); text-decoration: underline; text-underline-offset: 3px; } }
+.opt-item:focus-visible .opt-nome-texto { color: var(--baoba); text-decoration: underline; text-underline-offset: 3px; }
 .opt-item.ativo { background: color-mix(in srgb, var(--baoba) 10%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--baoba) 10%, transparent); }
-.opt-item.ativo .opt-nome { color: var(--baoba); font-weight: 650; }
+.opt-item.ativo .opt-nome-texto { color: var(--baoba); font-weight: 650; }
+
+/* disciplina escolhida (verde) em Pré-requisitos e O que libera: abre o painel */
+button.no-alvo, button.no-fonte { font: inherit; text-align: left; cursor: pointer; }
+button.no-alvo:hover, button.no-fonte:hover { border-color: var(--baoba); filter: brightness(1.08); }
+button.no-alvo:focus-visible, button.no-fonte:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }

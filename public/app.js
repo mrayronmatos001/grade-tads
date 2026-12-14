@@ -1477,7 +1477,7 @@ function desenharCadeia(ctx, dados) {
       ).join('')}</div></div>`);
   }
   colunas.push(`<div class="coluna coluna-alvo"><span class="coluna-rotulo">Sua escolha</span><div class="coluna-nos">
-    <div class="no no-alvo" data-no="alvo"><code class="chip-cod">${esc(alvo)}</code><span class="no-nome">${esc(nomeAlvo)}</span>${ehOptativa(ctx.estrutura, alvo) ? SELO_OPTATIVA : ''}</div>
+    <button type="button" class="no no-alvo" data-no="alvo" data-ver-detalhe="${esc(alvo)}" data-estrutura="${esc(ctx.estrutura)}" data-dica="Ver ementa e detalhes"><code class="chip-cod">${esc(alvo)}</code><span class="no-nome">${esc(nomeAlvo)}</span>${ehOptativa(ctx.estrutura, alvo) ? SELO_OPTATIVA : ''}</button>
   </div></div>`);
 
   return `<p class="resumo">${resumo}</p>
@@ -1485,7 +1485,7 @@ function desenharCadeia(ctx, dados) {
       <svg class="ligacoes" aria-hidden="true"></svg>
       ${diretos.length ? colunas.join('') : colunas[colunas.length - 1]}
     </div></div>
-    ${diretos.length ? '<p class="dica-clique">Toque numa disciplina para ver a cadeia dela.</p>' : ''}`;
+    <p class="dica-clique">${diretos.length ? 'Toque numa disciplina para ver a cadeia dela, ou na sua escolha (em verde) para ver a ementa.' : 'Toque na disciplina para ver a ementa.'}</p>`;
 }
 
 // ---------------------------------------------------------------------
@@ -1584,7 +1584,7 @@ function htmlOptativas(estrutura) {
             const req = textoRequisitos(o.prerequisitos);
             const asterisco = OPTATIVAS_FORA_DO_PPC.has(o.codigo) ? ' <span class="opt-asterisco" title="Criada depois do PPC: confira o pré-requisito no SIGAA">*</span>' : '';
             // tocar abre o painel da disciplina, igual aos cartões do mapa
-            return `<li><button type="button" class="opt-item" data-ver-opt="${esc(o.codigo)}" data-dica="Ver ementa e detalhes"><span class="opt-nome">${esc(bonito(o.nome))}${asterisco}${req ? `<small class="opt-req">requer ${esc(req)}</small>` : ''}</span><span class="opt-horas">${horasDe(o.creditos)} h</span></button></li>`;
+            return `<li><button type="button" class="opt-item" data-ver-opt="${esc(o.codigo)}" data-dica="Ver ementa e detalhes"><span class="opt-nome"><span class="opt-nome-texto">${esc(bonito(o.nome))}</span>${asterisco}${req ? `<small class="opt-req">requer ${esc(req)}</small>` : ''}</span><span class="opt-horas">${horasDe(o.creditos)} h</span></button></li>`;
           }).join('')}</ul>`).join('')}
         ${semInformacao ? '<p class="opt-rodape"><span class="opt-asterisco">*</span> criada depois do PPC: confira o pré-requisito no SIGAA</p>' : ''}
       </div>
@@ -1950,6 +1950,12 @@ window.abrirDetalheDisciplina = (estrutura, codigo) => {
   abrirDetalhe(null, codigo, null, estrutura);
 };
 
+// Pré-requisitos e O que libera: a disciplina escolhida (em verde) abre o painel dela
+document.addEventListener('click', (e) => {
+  const alvo = e.target.closest('[data-ver-detalhe]');
+  if (alvo) window.abrirDetalheDisciplina(alvo.dataset.estrutura, alvo.dataset.verDetalhe);
+});
+
 // grade completa: tocar numa optativa da lista abre o painel dela
 document.addEventListener('click', (e) => {
   const item = e.target.closest('[data-ver-opt]');
@@ -2056,7 +2062,7 @@ function desenharLiberacao(ctx, dados) {
     totalGeral = Math.max(totalGeral, cadeia.nos.length);
     const idCadeia = registrarCadeia(cadeia);
     const colunas = [`<div class="coluna"><span class="coluna-rotulo">Ao concluir</span><div class="coluna-nos">
-      <div class="no no-fonte" data-no="fonte"><code class="chip-cod">${esc(fonte)}</code><span class="no-nome">${esc(nomeFonte)}</span>${ehOptativa(g, fonte) ? SELO_OPTATIVA : ''}</div>
+      <button type="button" class="no no-fonte" data-no="fonte" data-ver-detalhe="${esc(fonte)}" data-estrutura="${esc(g)}" data-dica="Ver ementa e detalhes"><code class="chip-cod">${esc(fonte)}</code><span class="no-nome">${esc(nomeFonte)}</span>${ehOptativa(g, fonte) ? SELO_OPTATIVA : ''}</button>
     </div></div>`];
     for (let n = 1; n <= cadeia.niveis; n++) {
       const rotulo = n === 1 ? 'Libera diretamente' : n === cadeia.niveis ? 'Fim da cadeia' : 'Depois disso';
