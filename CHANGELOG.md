@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.29.3
+- O que libera: no lugar do selo "uma das opções" (que dava a entender que a disciplina liberada era opcional), o cartão mostra as outras disciplinas que também a liberam: "também liberada por ...". Assim fica claro que a disciplina escolhida é uma das opções.
+
 ## 2.29.2
 - Buscar: tocar numa optativa abre o painel da disciplina, com ementa, pré-requisitos e o que ela libera (as obrigatórias continuam levando aos pré-requisitos).
 

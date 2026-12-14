@@ -2344,3 +2344,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 button.no-alvo, button.no-fonte { font: inherit; text-align: left; cursor: pointer; }
 button.no-alvo:hover, button.no-fonte:hover { border-color: var(--baoba); filter: brightness(1.08); }
 button.no-alvo:focus-visible, button.no-fonte:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+
+/* O que libera: quando a disciplina é uma entre várias opções, o cartão lista as outras */
+.no-ou { display: block; margin-top: 6px; font-size: 0.74rem; line-height: 1.35; color: var(--tinta-suave); }
+.no-ou b { font-weight: 600; color: var(--neo4j); }

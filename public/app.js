@@ -2069,9 +2069,20 @@ function desenharLiberacao(ctx, dados) {
       const doNivel = cadeia.nos.filter((x) => x.nivel === n).sort((a, b) => a.codigo.localeCompare(b.codigo));
       colunas.push(`<div class="coluna"><span class="coluna-rotulo">${rotulo}</span><div class="coluna-nos">
         ${doNivel.map((x) => {
+          // liberada por "uma entre várias": mostra as outras que também liberam,
+          // para ficar claro que a disciplina de origem é uma das opções
           const soOpcao = x.entradas.every(Boolean);
-          return htmlNo(x.codigo, g, x.id).replace('</span></button>',
-            `</span>${soOpcao ? '<span class="selo selo-alt">uma das opções</span>' : ''}</button>`);
+          let ou = '';
+          if (soOpcao) {
+            const naCadeia = new Set([fonte, ...cadeia.nos.map((n) => n.codigo)]);
+            const grupo = prerequisitosNaGrade(g, x.codigo).find((gr) => gr.length > 1 && gr.some((c) => naCadeia.has(c)));
+            const outras = (grupo || []).filter((c) => !naCadeia.has(c));
+            const via = (grupo || []).filter((c) => naCadeia.has(c)).map((c) => bonito(nomeDe(c))).join(' ou ');
+            if (outras.length) {
+              ou = `<span class="no-ou" data-dica="${esc(via)} é uma das opções para cursar ${esc(bonito(nomeDe(x.codigo)))}. Também vale ${esc(outras.map((c) => bonito(nomeDe(c))).join(' ou '))}.">também liberada por ${outras.map((c) => `<b>${esc(bonito(nomeDe(c)))}</b>`).join(' ou ')}</span>`;
+            }
+          }
+          return htmlNo(x.codigo, g, x.id).replace('</span></button>', `</span>${ou}</button>`);
         }).join('')}
       </div></div>`);
     }
@@ -2090,7 +2101,7 @@ function desenharLiberacao(ctx, dados) {
   return `<p class="resumo">Ao concluir <strong>${esc(nomeFonte)}</strong>, você libera <strong>${plural(diretasTotal, 'disciplina', 'disciplinas')}</strong>${notaOpt} diretamente ${gradeNaFrase(ctx.estrutura)}.
       ${totalGeral > diretasTotal ? ' Seguindo a cadeia, ela abre caminho para ainda mais disciplinas depois delas.' : ''}</p>
     ${blocos}
-    <p class="dica-clique">Linhas tracejadas indicam que a disciplina é uma das alternativas aceitas. Toque numa disciplina para ver a cadeia dela.</p>`;
+    <p class="dica-clique">Linha tracejada: ${esc(nomeFonte)} é uma das opções aceitas, e o cartão mostra as outras ("também liberada por..."). Toque numa disciplina para ver a cadeia dela.</p>`;
 }
 
 // Linhas entre as disciplinas, com um pulso de luz correndo pelo fluxo
