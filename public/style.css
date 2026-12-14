@@ -2437,3 +2437,13 @@ button.no-alvo:focus-visible, button.no-fonte:focus-visible { outline: 2px solid
   .mural-folha .folha-faixa:has(+ .folha-nota) { display: none; }
   .folha-nota::before { content: none; }
 }
+
+/* datas do mural no modo escuro: cores mais claras para ter contraste no fundo escuro */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .mural-folha.matricula { --cor: #6cc6ff; --numero: #6cc6ff; --fundo: color-mix(in srgb, #6cc6ff 15%, var(--folha)); }
+  :root:not([data-tema="claro"]) .mural-folha.aulas { --cor: #c4adff; --numero: #d6c6ff; --fundo: color-mix(in srgb, #c4adff 15%, var(--folha)); }
+  :root:not([data-tema="claro"]) .mural-folha.rematricula { --cor: #c9cbe0; --fundo: color-mix(in srgb, #c9cbe0 12%, var(--folha)); }
+}
+:root[data-tema="escuro"] .mural-folha.matricula { --cor: #6cc6ff; --numero: #6cc6ff; --fundo: color-mix(in srgb, #6cc6ff 15%, var(--folha)); }
+:root[data-tema="escuro"] .mural-folha.aulas { --cor: #c4adff; --numero: #d6c6ff; --fundo: color-mix(in srgb, #c4adff 15%, var(--folha)); }
+:root[data-tema="escuro"] .mural-folha.rematricula { --cor: #c9cbe0; --fundo: color-mix(in srgb, #c9cbe0 12%, var(--folha)); }

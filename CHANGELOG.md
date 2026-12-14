@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.33.6
+- Mural, modo escuro: as datas usam tons mais claros de azul, cinza e roxo, para ter contraste no fundo escuro.
+
 ## 2.33.5
 - Mural: cada data virou um cartão com borda, a folhinha à esquerda (mês com fundo claro na cor do item e os dias grandes) e o nome e as datas à direita. Matrícula em azul, rematrícula em cinza e aulas em roxo.
 
