@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.29.0
+- Grade completa: tocar numa optativa da lista abre o painel da disciplina, com ementa, pré-requisitos e o que ela libera (igual aos cartões do mapa). Os chips de optativas dentro do painel também abrem o painel delas.
+
 ## 2.28.1
 - Ementas das 11 optativas que não estão no PPC, tiradas da página de cada componente no SIGAA (Línguas Inglesas, Inglês para Fins Acadêmicos, IHC, Tecnologias Emergentes, Metaheurísticas, Tópicos Especiais e Aprendizado Profundo). Agora todas as optativas da grade 2019 têm ementa.
 - O painel da disciplina mostra a fonte certa de cada ementa: PPC ou SIGAA.

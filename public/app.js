@@ -1571,7 +1571,7 @@ function htmlOptativas(estrutura) {
   ].filter(([, itens]) => itens.length);
   const semInformacao = lista.some((o) => OPTATIVAS_FORA_DO_PPC.has(o.codigo));
   return `
-    <details class="optativas" id="secao-optativas">
+    <details class="optativas" id="secao-optativas" data-estrutura="${esc(estrutura)}">
       <summary>
         <span class="opt-titulo">Optativas</span>
         <span class="opt-meta">${minimo ? `${minimo} h exigidas · ` : ''}${plural(lista.length, 'opção', 'opções')}</span>
@@ -1583,7 +1583,8 @@ function htmlOptativas(estrutura) {
           <ul class="opt-lista">${itens.map((o) => {
             const req = textoRequisitos(o.prerequisitos);
             const asterisco = OPTATIVAS_FORA_DO_PPC.has(o.codigo) ? ' <span class="opt-asterisco" title="Criada depois do PPC: confira o pré-requisito no SIGAA">*</span>' : '';
-            return `<li><span class="opt-nome">${esc(bonito(o.nome))}${asterisco}${req ? `<small class="opt-req">requer ${esc(req)}</small>` : ''}</span><span class="opt-horas">${horasDe(o.creditos)} h</span></li>`;
+            // tocar abre o painel da disciplina, igual aos cartões do mapa
+            return `<li><button type="button" class="opt-item" data-ver-opt="${esc(o.codigo)}" data-dica="Ver ementa e detalhes"><span class="opt-nome">${esc(bonito(o.nome))}${asterisco}${req ? `<small class="opt-req">requer ${esc(req)}</small>` : ''}</span><span class="opt-horas">${horasDe(o.creditos)} h</span></button></li>`;
           }).join('')}</ul>`).join('')}
         ${semInformacao ? '<p class="opt-rodape"><span class="opt-asterisco">*</span> criada depois do PPC: confira o pré-requisito no SIGAA</p>' : ''}
       </div>
@@ -1949,10 +1950,23 @@ window.abrirDetalheDisciplina = (estrutura, codigo) => {
   abrirDetalhe(null, codigo, null, estrutura);
 };
 
+// grade completa: tocar numa optativa da lista abre o painel dela
+document.addEventListener('click', (e) => {
+  const item = e.target.closest('[data-ver-opt]');
+  if (!item) return;
+  const secao = item.closest('#secao-optativas');
+  document.querySelectorAll('.opt-item.ativo').forEach((b) => b.classList.remove('ativo'));
+  item.classList.add('ativo');
+  window.abrirDetalheDisciplina(secao.dataset.estrutura, item.dataset.verOpt);
+  // no celular o painel cobre o rodapé da tela: traz o item para o meio
+  if (ehCelular()) item.scrollIntoView({ block: 'center', behavior: semAnimacao() ? 'auto' : 'smooth' });
+});
+
 function fecharDetalhe() {
   const painel = $('#detalhe');
   if (painel) painel.hidden = true;
   document.body.classList.remove('com-detalhe');
+  document.querySelectorAll('.opt-item.ativo').forEach((b) => b.classList.remove('ativo'));
   mapaDoDetalhe = null;
 }
 
@@ -1982,13 +1996,8 @@ function prepararDetalhe() {
       // aberto pelo mural: o chip troca o painel para a outra disciplina
       abrirDetalhe(null, ir.dataset.ir, null, estruturaDoDetalhe);
     } else if (ir && mapaDoDetalhe && ehOptativa(mapaDoDetalhe.dataset.estrutura, ir.dataset.ir)) {
-      // optativa não está no mapa: abre a lista de optativas embaixo dele
-      const secao = document.getElementById('secao-optativas');
-      if (secao) {
-        soltarMapa(mapaDoDetalhe);
-        secao.open = true;
-        secao.scrollIntoView({ block: 'start', behavior: semAnimacao() ? 'auto' : 'smooth' });
-      }
+      // optativa não está no mapa: abre o painel dela direto
+      window.abrirDetalheDisciplina(mapaDoDetalhe.dataset.estrutura, ir.dataset.ir);
     }
   });
   document.addEventListener('keydown', (e) => {

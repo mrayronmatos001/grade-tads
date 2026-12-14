@@ -2328,3 +2328,14 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 
 /* painel: logo do Grades (o ícone já tem o próprio fundo arredondado) */
 .marca img.marca-grades { padding: 0; background: none; border: 0; border-radius: 22%; }
+
+/* grade completa: cada optativa abre o painel da disciplina */
+.opt-item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%;
+  font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer;
+  border-radius: 8px; transition: background 140ms ease;
+}
+@media (hover: hover) { .opt-item:hover .opt-nome { color: var(--baoba); text-decoration: underline; text-underline-offset: 3px; } }
+.opt-item:focus-visible .opt-nome { color: var(--baoba); text-decoration: underline; text-underline-offset: 3px; }
+.opt-item.ativo { background: color-mix(in srgb, var(--baoba) 10%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--baoba) 10%, transparent); }
+.opt-item.ativo .opt-nome { color: var(--baoba); font-weight: 650; }
