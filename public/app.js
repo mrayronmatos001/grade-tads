@@ -1913,7 +1913,9 @@ function abrirDetalhe(mapa, codigo, sentido, estrutura = mapa?.dataset.estrutura
       <h3>Ementa</h3>
       ${ementa
         ? `${htmlEmenta(ementa)}<p class="detalhe-fonte">Fonte: Projeto Pedagógico do Curso (PPC) do TADS.</p>`
-        : '<p class="detalhe-vazio">Ementa não disponível. Esta disciplina é da estrutura antiga e não consta no PPC atual.</p>'}
+        : `<p class="detalhe-vazio">${ehOptativa(estrutura, codigo)
+          ? 'Ementa não disponível. Esta optativa foi criada depois do PPC do curso e ainda não tem ementa publicada nele.'
+          : 'Ementa não disponível. Esta disciplina é da estrutura antiga e não consta no PPC atual.'}</p>`}
     </section>`;
   painel.hidden = false;
   painel.scrollTop = 0;

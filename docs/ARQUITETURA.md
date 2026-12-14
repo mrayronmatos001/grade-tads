@@ -93,6 +93,8 @@ banco diretamente com o usuário do PostgreSQL.
 | `sql/banco_completo.sql` | Criação e carga completa do banco |
 | `sql/atualizacao_sugestoes.sql` | Atualização de um banco existente: tabela de sugestões |
 | `sql/atualizacao_ementas.sql` | Atualização de um banco existente: ementas e correção de créditos |
+| `sql/atualizacao_ementas_optativas.sql` | Atualização de um banco existente: ementas das optativas (fichas do PPC) |
+| `ementas_optativas.json` | As mesmas ementas das optativas; o servidor usa enquanto o banco não tiver o texto (o banco vale quando tiver) |
 | `sql/atualizacao_optativas.sql` | Atualização de um banco existente: optativas da grade TADS 2019 |
 | `sql/atualizacao_prerequisitos_optativas.sql` | Atualização de um banco existente: pré-requisitos das optativas (PPC) |
 | `sql/atualizacao_solicitacoes.sql` | Atualização de um banco existente: aceita pedidos de novo curso (tipo NOVO_CURSO) |

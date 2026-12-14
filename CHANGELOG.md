@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.28.0
+- Ementas de 19 optativas, tiradas das fichas do PPC do TADS (e das alterações aprovadas depois, para Competições de Programação e Leitura e Produção de Textos Acadêmicos).
+- As ementas ficam em `ementas_optativas.json`, que o servidor usa enquanto o banco não tiver o texto; `sql/atualizacao_ementas_optativas.sql` grava no banco.
+- Optativas que não constam no PPC (criadas depois dele) mostram um aviso próprio no lugar da ementa.
+
 ## 2.27.1
 - Painel administrativo: logo do Grades no cabeçalho, no lugar do logotipo do TADS.
 

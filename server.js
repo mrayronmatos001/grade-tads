@@ -9,6 +9,7 @@ const config = require('./config');
 const consultas = require('./consultas');
 const { executar, status } = require('./db');
 const admin = require('./admin');
+const EMENTAS_OPTATIVAS = require('./ementas_optativas.json');
 
 const app = express();
 app.use(express.json({ limit: '20kb' }));
@@ -64,7 +65,9 @@ async function montarOpcoes() {
   const [grades, ementas, optativas] = await Promise.all([
     Promise.all(estruturas.map((estrutura) => executar(consultas.grade.sql({ estrutura, filtro: 'todos' })))),
     // ementas: se a coluna ainda não existir no banco, a página funciona sem elas
-    executar(consultas.ementas.sql()).then((l) => consultas.ementas.normalizar(l)).catch(() => ({})),
+    // o texto do banco vale; ementas_optativas.json cobre as optativas ainda sem ementa no banco
+    executar(consultas.ementas.sql()).then((l) => ({ ...EMENTAS_OPTATIVAS, ...consultas.ementas.normalizar(l) }))
+      .catch(() => ({ ...EMENTAS_OPTATIVAS })),
     executar(consultas.optativas.sql()).then((l) => consultas.optativas.normalizar(l)),
   ]);
   const componentes = {};
