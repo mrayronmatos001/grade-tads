@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.33.4
+- Mural: as folhinhas de calendário ficam numa faixa própria entre o título e o quadro, em três colunas iguais (Matrícula, Rematrícula e Aulas), com as folhinhas do mesmo tamanho. No celular, as três ficam lado a lado com o nome embaixo.
+
 ## 2.33.3
 - Mural: as datas viraram folhinhas de calendário embaixo do título, com o mês no topo e os dias grandes. A matrícula fica em azul, com quanto falta; as aulas ao lado.
 
