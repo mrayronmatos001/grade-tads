@@ -271,20 +271,22 @@
         if (hoje <= fim) return { classe: 'aberta', texto: `aberta até ${curto(b)}` };
         return { classe: 'passou', texto: 'encerrada' };
       };
-      // uma frase, como alguém diria: quando é a matrícula e quando são as aulas
-      const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-      const extenso = ([a, b]) => {
-        const [, ma, da] = a.split('-').map(Number), [, mb, db] = b.split('-').map(Number);
-        return ma === mb ? `${da} a ${db} de ${MESES[mb - 1]}` : `${da} de ${MESES[ma - 1]} a ${db} de ${MESES[mb - 1]}`;
+      // folhinhas de calendário: o mês no topo e os dias grandes, como numa agenda
+      const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+      const folha = (rotulo, datas, principal) => {
+        if (!datas) return '';
+        const [, ma, da] = datas[0].split('-').map(Number), [, mb, db] = datas[1].split('-').map(Number);
+        const st = situacao(datas);
+        const mes = ma === mb ? M[ma - 1] : `${M[ma - 1]} – ${M[mb - 1]}`;
+        const dias = ma === mb ? `${da}–${db}` : `${da} → ${db}`;
+        const nota = st.classe === 'aberta' ? 'aberta agora' : st.classe === 'passou' ? 'encerrada' : st.texto;
+        return `<div class="mural-folha ${principal ? 'principal' : ''} ${st.classe}">
+          <div class="folha-cal" aria-hidden="true"><span>${mes}</span><b>${dias}</b></div>
+          <div class="folha-texto"><strong>${rotulo}</strong><span>${faixa(datas)}${nota ? ` · ${nota}` : ''}</span></div>
+        </div>`;
       };
-      const partes = [];
-      if (cal.matricula) {
-        const s = situacao(cal.matricula);
-        const quando = s.classe === 'aberta' ? ', aberta agora' : s.classe === 'passou' ? ' (já encerrada)' : s.texto ? `, ${s.texto.replace('abre ', '')}` : '';
-        partes.push(`Matrícula de <b>${extenso(cal.matricula)}</b>${quando.replace(', em ', ', daqui a ')}`);
-      }
-      if (cal.letivo) partes.push(`aulas de ${extenso(cal.letivo)}`);
-      return partes.length ? `<p class="mural-datas">${partes.join('; ')}.</p>` : '';
+      const html = folha('Matrícula', cal.matricula, true) + folha('Aulas', cal.letivo, false);
+      return html ? `<div class="mural-datas" aria-label="Datas de ${per} no calendário da UFRN">${html}</div>` : '';
     }
 
     function desenharMural() {

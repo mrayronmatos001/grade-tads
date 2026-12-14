@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.33.3
+- Mural: as datas viraram folhinhas de calendário embaixo do título, com o mês no topo e os dias grandes. A matrícula fica em azul, com quanto falta; as aulas ao lado.
+
 ## 2.33.2
 - Mural: as datas viraram uma frase embaixo do título: "Matrícula de 11 a 18 de janeiro, daqui a 28 dias; aulas de 22 de fevereiro a 10 de julho."
 
