@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.31.0
+- Desempenho: disciplina aproveitada de outro curso (TRANS, DISP, INCORP, CUMP) conta como 7,0, já que é aprovada mas o TADS não deu nota. Aparece com o selo "aproveitada" e a nota pode ser trocada à mão. O "i" do desempenho explica a regra.
+
 ## 2.30.2
 - Desempenho: importar um histórico novo substitui as notas anteriores, em vez de somar com elas (antes, trocar de histórico deixava notas de disciplinas que a pessoa não cursou). "Limpar e importar outro" também apaga as notas.
 

@@ -2390,3 +2390,6 @@ button.no-alvo:focus-visible, button.no-fonte:focus-visible { outline: 2px solid
 }
 
 .detalhe-numeros div { display: flex; flex-direction: column; justify-content: space-between; }
+
+/* desempenho: disciplina aproveitada de outro curso (vale 7,0) */
+.des-aprov { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; color: var(--tinta-suave); background: var(--papel); border: 1px solid var(--linha); vertical-align: 1px; cursor: help; }

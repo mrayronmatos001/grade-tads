@@ -885,6 +885,10 @@ function atualizarDependentes() {
 // ---------------------------------------------------------------------
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
 const APROVADO = ['APR', 'APRN', 'TRANS', 'DISP', 'INCORP', 'CUMP'];
+// aproveitada de outro curso (transferida, dispensada, incorporada, cumprida):
+// aprovada, mas sem nota dada pelo TADS; no desempenho conta como 7,0
+const APROVEITAMENTO = ['TRANS', 'DISP', 'INCORP', 'CUMP'];
+const NOTA_APROVEITAMENTO = 7;
 const SITUACOES = 'APRN|APR|TRANS|DISP|INCORP|CUMP|REPMF|REPNF|REPF|REPN|REP|MATR|TRANC|CANC|REC';
 let historico = null;      // resultado da última importação
 let trilhaAtual = null;    // funções da linha do tempo em uso
@@ -938,13 +942,17 @@ function analisarHistorico(linhas) {
     });
   }
   // nota de cada disciplina: a da tentativa mais recente com média
-  // (o histórico vem em ordem cronológica; quem refez, sobrescreve)
+  // (o histórico vem em ordem cronológica; quem refez, sobrescreve).
+  // Aproveitamento de outro curso vale 7,0, já que o curso não deu nota.
   const notas = {};
   for (const [codigo, regs] of Object.entries(registros)) {
-    const comNota = regs.filter((r) => r.media !== null);
-    if (comNota.length) {
-      const ultima = comNota[comNota.length - 1];
-      notas[codigo] = { media: ultima.media, ch: ultima.ch, periodo: ultima.periodo, situacao: ultima.situacao };
+    let ultima = null;
+    regs.forEach((r) => {
+      if (APROVEITAMENTO.includes(r.situacao)) ultima = { ...r, media: NOTA_APROVEITAMENTO, aproveitada: true };
+      else if (r.media !== null) ultima = r;
+    });
+    if (ultima) {
+      notas[codigo] = { media: ultima.media, ch: ultima.ch, periodo: ultima.periodo, situacao: ultima.situacao, aproveitada: !!ultima.aproveitada };
     }
   }
   const mc = texto.match(/\bMC:\s*([\d.]+)/);

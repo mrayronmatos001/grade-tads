@@ -422,8 +422,11 @@
   function importarNotas(notas, mc) {
     // um histórico novo substitui as notas anteriores (pode ser de outra pessoa);
     // dentro dele, a tentativa mais recente de cada disciplina já vem por último
-    const atual = { notas: {}, mc: mc ?? null };
-    Object.entries(notas || {}).forEach(([c, n]) => { atual.notas[c] = n.media; });
+    const atual = { notas: {}, mc: mc ?? null, aproveitadas: [] };
+    Object.entries(notas || {}).forEach(([c, n]) => {
+      atual.notas[c] = n.media;
+      if (n.aproveitada) atual.aproveitadas.push(c);
+    });
     guardado.gravar(CHAVE_NOTAS, atual);
   }
   function limparNotas() {
@@ -605,7 +608,8 @@
     const caixa = document.getElementById('desempenho');
     if (!caixa) return;
     ultimo = { estrutura, feitas };
-    const { notas } = lerNotas();
+    const { notas, aproveitadas: listaAprov = [] } = lerNotas();
+    const aproveitadas = new Set(listaAprov);
     const todas = [...(opcoes.componentes[estrutura] || []), ...((opcoes.optativas || {})[estrutura] || [])];
     const naGrade = new Map(todas.map((c) => [c.codigo, c]));
 
@@ -631,7 +635,7 @@
     caixa.innerHTML = `
       <div class="mural-topo">
         <h3>Desempenho <button type="button" class="info-botao" aria-label="Como a média é calculada"
-          data-dica="Notas de 0 a 10, com peso pela carga horária. Disciplina refeita vale a nota mais recente.">i</button></h3>
+          data-dica="Notas de 0 a 10, com peso pela carga horária. Disciplina refeita vale a nota mais recente. Disciplina aproveitada de outro curso (sem nota do TADS) conta como 7,0.">i</button></h3>
         ${pesoG ? '<button type="button" class="botao-linkedin" id="compartilharDesempenho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></svg>Publicar no LinkedIn</button>' : ''}
       </div>
       <p class="aviso-linkedin" id="avisoLinkedin" role="status" hidden>O LinkedIn abriu com o link do seu desempenho, e o banner aparece como capa. Escreva um texto e publique. O link mostra só as médias por área, sem disciplinas nem notas. Prefere postar como foto? <button type="button" class="link" id="baixarDesempenho">Baixar a imagem</button></p>
@@ -648,7 +652,7 @@
                 <strong>${medias[a] == null ? '—' : fmt(medias[a])}</strong>
               </summary>
               ${v.itens.length ? `<ul>${v.itens.map((c) => `
-                <li><label for="nota-${c}">${esc(nomeCurto(c))}</label>
+                <li><label for="nota-${c}">${esc(nomeCurto(c))}${aproveitadas.has(c) ? ' <span class="des-aprov" data-dica="Aproveitada de outro curso: sem nota do TADS, conta como 7,0. Pode trocar a nota se quiser.">aproveitada</span>' : ''}</label>
                   <input id="nota-${c}" type="text" inputmode="decimal" maxlength="4" data-codigo="${c}"
                     value="${Number.isFinite(notas[c]) ? fmt(notas[c]).replace(',0', '') : ''}" placeholder="—"></li>`).join('')}</ul>`
                 : '<p class="des-sem">Nenhuma disciplina concluída nesta área.</p>'}
@@ -683,6 +687,8 @@
       const atual = lerNotas();
       const texto = ent.value.trim().replace(',', '.');
       const v = texto === '' ? null : Number(texto);
+      // nota digitada à mão deixa de ser a do aproveitamento
+      atual.aproveitadas = (atual.aproveitadas || []).filter((c) => c !== ent.dataset.codigo);
       if (v === null) delete atual.notas[ent.dataset.codigo];
       else if (Number.isFinite(v) && v >= 0 && v <= 10) atual.notas[ent.dataset.codigo] = Math.round(v * 10) / 10;
       else { ent.value = ''; return; }
