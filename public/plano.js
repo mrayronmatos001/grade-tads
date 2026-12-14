@@ -280,12 +280,12 @@
         const mes = ma === mb ? M[ma - 1] : `${M[ma - 1]} – ${M[mb - 1]}`;
         const dias = ma === mb ? `${da}–${db}` : `${da} → ${db}`;
         const nota = st.classe === 'aberta' ? 'aberta agora' : st.classe === 'passou' ? 'encerrada' : st.texto;
-        return `<div class="mural-folha ${principal ? 'principal' : ''} ${st.classe}">
+        return `<div class="mural-folha ${principal} ${st.classe}">
           <div class="folha-cal" aria-hidden="true"><span>${mes}</span><b>${dias}</b></div>
           <div class="folha-texto"><strong>${rotulo}</strong><span><i class="folha-faixa">${faixa(datas)}</i>${nota ? `<i class="folha-nota">${nota}</i>` : ''}</span></div>
         </div>`;
       };
-      const html = folha('Matrícula', cal.matricula, true) + folha('Rematrícula', cal.rematricula, false) + folha('Aulas', cal.letivo, false);
+      const html = folha('Matrícula', cal.matricula, 'matricula') + folha('Rematrícula', cal.rematricula, 'rematricula') + folha('Aulas', cal.letivo, 'aulas');
       return html ? `<div class="mural-datas" aria-label="Datas de ${per} no calendário da UFRN">${html}</div>` : '';
     }
 

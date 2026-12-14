@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.33.5
+- Mural: cada data virou um cartão com borda, a folhinha à esquerda (mês com fundo claro na cor do item e os dias grandes) e o nome e as datas à direita. Matrícula em azul, rematrícula em cinza e aulas em roxo.
+
 ## 2.33.4
 - Mural: as folhinhas de calendário ficam numa faixa própria entre o título e o quadro, em três colunas iguais (Matrícula, Rematrícula e Aulas), com as folhinhas do mesmo tamanho. No celular, as três ficam lado a lado com o nome embaixo.
 

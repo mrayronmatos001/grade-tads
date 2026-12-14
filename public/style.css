@@ -2394,36 +2394,44 @@ button.no-alvo:focus-visible, button.no-fonte:focus-visible { outline: 2px solid
 /* desempenho: disciplina aproveitada de outro curso (vale 7,0) */
 .des-aprov { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; color: var(--tinta-suave); background: var(--papel); border: 1px solid var(--linha); vertical-align: 1px; cursor: help; }
 
-/* mural: datas como folhinhas de calendário (matrícula em azul) */
+/* mural: datas em cartões com folhinha de calendário (cada uma com sua cor) */
 .mural-datas {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
-  margin: 4px 0 20px; padding: 14px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  margin: 6px 0 22px; padding: 18px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha);
 }
-.mural-folha { display: flex; align-items: center; gap: 12px; }
+.mural-folha {
+  --cor: var(--tinta-suave); --fundo: color-mix(in srgb, var(--tinta-suave) 9%, var(--folha)); --numero: var(--tinta);
+  display: flex; align-items: stretch; min-width: 0;
+  border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; background: var(--folha);
+}
+.mural-folha.matricula { --cor: var(--azul-ufrn); --fundo: color-mix(in srgb, var(--azul-ufrn) 10%, var(--folha)); --numero: var(--azul-ufrn); }
+.mural-folha.aulas { --cor: #7c3aed; --fundo: color-mix(in srgb, #7c3aed 10%, var(--folha)); --numero: #3b1d8f; }
 .folha-cal {
-  display: grid; grid-template-rows: auto 1fr; flex: none; width: 92px; border-radius: 10px; overflow: hidden;
-  border: 1.5px solid var(--linha); background: var(--folha); text-align: center;
+  display: grid; grid-template-rows: auto 1fr; flex: none; width: 108px; text-align: center;
+  border-right: 1px solid var(--linha);
 }
 .folha-cal span {
-  padding: 3px 4px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-  color: #fff; background: var(--tinta-suave);
+  padding: 5px 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--cor); background: var(--fundo); border-bottom: 1px solid var(--linha);
 }
-.folha-cal b { padding: 6px 4px 7px; font-family: var(--display); font-size: 1.15rem; font-weight: 800; color: var(--tinta); white-space: nowrap; }
-.folha-texto { display: grid; gap: 1px; line-height: 1.3; }
-.folha-texto strong { font-family: var(--display); font-size: 1rem; color: var(--tinta); }
+.folha-cal b {
+  display: grid; place-items: center; padding: 8px 4px 10px;
+  font-family: var(--display); font-size: 1.3rem; font-weight: 800; color: var(--numero); white-space: nowrap;
+}
+.folha-texto { display: grid; align-content: center; gap: 2px; padding: 10px 16px; min-width: 0; line-height: 1.3; }
+.folha-texto strong { font-family: var(--display); font-size: 1.05rem; color: var(--tinta); }
 .folha-texto span { font-size: 0.84rem; color: var(--tinta-suave); }
 .folha-texto i { font-style: normal; }
 .folha-nota::before { content: " · "; }
-.mural-folha.principal .folha-cal { border-color: var(--azul-ufrn); }
-.mural-folha.principal .folha-cal span { background: var(--azul-ufrn); }
-.mural-folha.principal .folha-cal b { color: var(--azul-ufrn); }
-.mural-folha.principal.aberta .folha-texto span { color: #1f7a45; font-weight: 600; }
+.mural-folha.matricula.aberta .folha-nota { color: #1f7a45; font-weight: 600; }
 .mural-folha.passou { opacity: 0.55; }
 @media (max-width: 560px) {
   .mural-datas { margin-top: 8px; gap: 8px; }
-  .mural-folha { flex-direction: column; align-items: center; text-align: center; gap: 6px; }
-  .folha-cal { width: 100%; max-width: 104px; }
-  .folha-cal b { font-size: 1.05rem; }
+  .mural-datas { padding: 14px 0; }
+  .mural-folha { flex-direction: column; text-align: center; }
+  .folha-cal { width: 100%; border-right: 0; border-bottom: 1px solid var(--linha); }
+  .folha-cal b { font-size: 1.05rem; padding: 6px 2px 8px; }
+  .folha-texto { padding: 8px 4px; }
   .folha-texto strong { font-size: 0.86rem; }
   .folha-texto span { font-size: 0.74rem; }
   .mural-folha .folha-faixa:has(+ .folha-nota) { display: none; }
