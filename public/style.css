@@ -2348,3 +2348,45 @@ button.no-alvo:focus-visible, button.no-fonte:focus-visible { outline: 2px solid
 /* O que libera: quando a disciplina é uma entre várias opções, o cartão lista as outras */
 .no-ou { display: block; margin-top: 6px; font-size: 0.74rem; line-height: 1.35; color: var(--tinta-suave); }
 .no-ou b { font-weight: 600; color: var(--neo4j); }
+
+/* ===== painel da disciplina com ícones (2.30) ===== */
+.detalhe-topo { align-items: flex-start; gap: 12px; }
+.detalhe-cabeca { flex: 1; min-width: 0; }
+.detalhe-area-icone {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  color: var(--cor-area); background: color-mix(in srgb, var(--cor-area) 14%, var(--folha));
+  border: 1px solid color-mix(in srgb, var(--cor-area) 28%, transparent);
+}
+.detalhe-area-icone svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.detalhe-area { margin: 2px 0 0; font-size: 0.8rem; font-weight: 600; color: var(--cor-area); }
+.detalhe-numeros div { position: relative; }
+.detalhe-numeros dt { display: flex; align-items: center; gap: 5px; }
+.detalhe-numeros dt .detalhe-ic { width: 14px; height: 14px; flex: none; opacity: 0.8; }
+.detalhe-numeros .destaque .detalhe-ic { color: var(--baoba); opacity: 1; }
+.detalhe-ic { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.detalhe h3 { display: flex; align-items: center; gap: 8px; }
+.detalhe h3 small { font-family: var(--texto); font-size: 0.74rem; font-weight: 700; color: var(--tinta-suave); background: var(--papel); border-radius: 999px; padding: 1px 8px; }
+.detalhe-h-ic {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
+  color: var(--baoba); background: color-mix(in srgb, var(--menta) 16%, transparent);
+}
+.detalhe-h-ic .detalhe-ic { width: 16px; height: 16px; }
+.detalhe section.ativo-libera .detalhe-h-ic { color: var(--ciano); background: color-mix(in srgb, var(--ciano) 14%, transparent); }
+.detalhe-chip { align-items: center; }
+.detalhe-chip-icone {
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px;
+  color: var(--cor); background: color-mix(in srgb, var(--cor) 13%, transparent);
+}
+.detalhe-chip-icone svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* abas com ícone também no computador */
+@media (min-width: 721px) {
+  #tipos { gap: 5px; }
+  #tipos .tipo { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px 8px 10px; font-size: 0.87rem; }
+  #tipos .tipo-icone {
+    display: block; width: 16px; height: 16px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+  }
+}
+
+.detalhe-numeros div { display: flex; flex-direction: column; justify-content: space-between; }

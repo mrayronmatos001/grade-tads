@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.30.0
+- Painel da disciplina com ícones: ícone e cor da área ao lado do nome (e o nome da área embaixo), ícones nos números (créditos, carga, faltas) e nos títulos (pré-requisitos, libera, ementa), com a quantidade ao lado. Cada disciplina citada leva o ícone da área dela.
+- Abas com ícone também no computador (antes só no celular).
+
 ## 2.29.3
 - O que libera: no lugar do selo "uma das opções" (que dava a entender que a disciplina liberada era opcional), o cartão mostra as outras disciplinas que também a liberam: "também liberada por ...". Assim fica claro que a disciplina escolhida é uma das opções.
 

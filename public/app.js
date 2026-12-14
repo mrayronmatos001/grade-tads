@@ -1866,9 +1866,22 @@ function chipsDetalhe(lista, vazio, estrutura) {
     : chipDisc(g[0], estrutura))).join('')}</div>`;
 }
 function chipDisc(codigo, estrutura) {
-  return `<button type="button" class="detalhe-chip" data-ir="${esc(codigo)}">
+  // cada chip leva o ícone e a cor da área da disciplina
+  const area = Plano.areaDe(codigo);
+  return `<button type="button" class="detalhe-chip" data-ir="${esc(codigo)}" style="--cor:${Plano.VISUAL[area].cor}">
+    <span class="detalhe-chip-icone" data-dica="${esc(area)}">${Plano.icone(area)}</span>
     <code>${esc(codigo)}</code><span>${esc(bonito(nomeDe(codigo)))}</span>${ehOptativa(estrutura, codigo) ? SELO_OPTATIVA : ''}</button>`;
 }
+// ícones do painel da disciplina
+const ICONES_DETALHE = {
+  creditos: '<rect x="4" y="5" width="16" height="4" rx="1.5"/><rect x="4" y="10" width="16" height="4" rx="1.5"/><rect x="4" y="15" width="16" height="4" rx="1.5"/>',
+  horas: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  faltas: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M10 13.5l4 4M14 13.5l-4 4"/>',
+  requer: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M4 12h11M11 8l4 4-4 4"/>',
+  libera: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/><path d="M12 15v2"/>',
+  ementa: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+};
+const iconeDetalhe = (nome) => `<svg class="detalhe-ic" viewBox="0 0 24 24" aria-hidden="true">${ICONES_DETALHE[nome]}</svg>`;
 
 // mapa: a grade completa de onde veio o clique (ou null, quando vem do mural)
 function abrirDetalhe(mapa, codigo, sentido, estrutura = mapa?.dataset.estrutura) {
@@ -1882,19 +1895,23 @@ function abrirDetalhe(mapa, codigo, sentido, estrutura = mapa?.dataset.estrutura
   const requisitos = prerequisitosNaGrade(estrutura, codigo);
   const libera = dependentesNaGrade(estrutura, codigo).map((d) => [d.codigo]);
   const painel = $('#detalhe');
+  const area = Plano.areaDe(codigo);
+  painel.style.setProperty('--cor-area', Plano.VISUAL[area].cor);
   painel.innerHTML = `
     <div class="detalhe-topo">
-      <div>
+      <span class="detalhe-area-icone" data-dica="${esc(area)}">${Plano.icone(area)}</span>
+      <div class="detalhe-cabeca">
         <p class="detalhe-meta"><code class="chip-cod">${esc(codigo)}</code>
           ${disc.periodo ? `${disc.periodo}º período · ` : ''}${esc(nomeGrade(estrutura))}</p>
         <h2 id="detalheTitulo">${esc(bonito(disc.nome))}</h2>
+        <p class="detalhe-area">${esc(area)}${ehOptativa(estrutura, codigo) ? ' · optativa' : ''}</p>
       </div>
       <button type="button" class="detalhe-fechar" aria-label="Fechar detalhes">×</button>
     </div>
     <dl class="detalhe-numeros">
-      <div><dt>Créditos</dt><dd>${creditos}</dd></div>
-      <div><dt>Carga horária</dt><dd>${horasDe(creditos)} h</dd></div>
-      <div class="destaque"><dt>Limite de faltas</dt><dd>${limiteFaltas(creditos)}</dd></div>
+      <div><dt>${iconeDetalhe('creditos')}Créditos</dt><dd>${creditos}</dd></div>
+      <div><dt>${iconeDetalhe('horas')}Carga</dt><dd>${horasDe(creditos)} h</dd></div>
+      <div class="destaque"><dt>${iconeDetalhe('faltas')}Faltas</dt><dd>${limiteFaltas(creditos)}</dd></div>
     </dl>
     <div class="detalhe-linha-curta">
       <p class="detalhe-resumo"><b>${creditos}</b> créditos · <b>${horasDe(creditos)} h</b> · até <b>${limiteFaltas(creditos)}</b> faltas</p>
@@ -1903,15 +1920,15 @@ function abrirDetalhe(mapa, codigo, sentido, estrutura = mapa?.dataset.estrutura
     <p class="detalhe-nota">Máximo de faltas para não reprovar por frequência: a UFRN exige 75% de presença,
       com aulas de 50 minutos. Atividades de orientação, como o TCC, podem seguir regras próprias.</p>
     <section class="${sentido === 'requer' ? 'ativo-requer' : ''}">
-      <h3>Pré-requisitos</h3>
+      <h3><span class="detalhe-h-ic">${iconeDetalhe('requer')}</span>Pré-requisitos${requisitos.length ? ` <small>${requisitos.length}</small>` : ''}</h3>
       ${chipsDetalhe(requisitos, 'Nenhum. Pode ser cursada a qualquer momento.', estrutura)}
     </section>
     <section class="${sentido === 'libera' ? 'ativo-libera' : ''}">
-      <h3>Libera</h3>
+      <h3><span class="detalhe-h-ic">${iconeDetalhe('libera')}</span>Libera${libera.length ? ` <small>${libera.length}</small>` : ''}</h3>
       ${chipsDetalhe(libera, 'Nenhuma disciplina depende desta.', estrutura)}
     </section>
     <section>
-      <h3>Ementa</h3>
+      <h3><span class="detalhe-h-ic">${iconeDetalhe('ementa')}</span>Ementa</h3>
       ${ementa
         ? `${htmlEmenta(ementa)}<p class="detalhe-fonte">Fonte: ${(opcoes.fonteEmenta || {})[codigo] === 'SIGAA'
           ? 'página do componente curricular no SIGAA.' : 'Projeto Pedagógico do Curso (PPC) do TADS.'}</p>`
