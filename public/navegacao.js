@@ -16,13 +16,18 @@
     ['.inicio-caixa', 'inicio'], ['.balao', 'balao'], ['.escolha-painel', 'lacuna'],
     ['#plano', 'mural'], ['#desempenho', 'desempenho'], ['#etiquetas', 'trilha'],
     ['#zonaHistorico, #avisoHistorico', 'historico'], ['.detalhe', 'detalhe'],
-    ['#frase', 'pergunta'], ['#extra', 'extra'], ['#resultado', 'resposta'],
+    ['#frase', 'pergunta'], ['#extra', 'extra'],
+    // dentro do resultado: lista de optativas da grade e a disciplina escolhida (verde/azul)
+    ['#secao-optativas', 'optativas'], ['.no-alvo, .no-fonte', 'escolhida'], ['#resultado', 'resposta'],
     ['#tipos', 'abas'], ['.topo', 'topo'], ['.rodape', 'rodape'],
   ];
   const zonaDe = (el) => (ZONAS.find(([sel]) => el.closest(sel)) || [null, 'pagina'])[1];
 
   // o que foi clicado, em poucas palavras e sem nada que a pessoa digitou
   function alvoDe(el) {
+    // o que abre o painel da disciplina (ementa): mural, optativas, Buscar, escolhida, chips do painel
+    const ementa = el.closest('[data-ver], [data-ver-opt], [data-ver-detalhe], .detalhe [data-ir]');
+    if (ementa) return `ementa:${slug(ementa.dataset.ver || ementa.dataset.verOpt || ementa.dataset.verDetalhe || ementa.dataset.ir)}`;
     const cod = el.closest('[data-codigo], [data-cod], [data-ver-prereq]');
     if (cod) return `disciplina:${slug(cod.dataset.codigo || cod.dataset.cod || cod.dataset.verPrereq)}`;
     const escolha = el.closest('.escolha[data-nome]');
@@ -31,6 +36,12 @@
     if (opcao) return 'opcao_da_lacuna';
     const area = el.closest('[data-area]');
     if (area) return `area:${slug(area.dataset.area)}`;
+    // seções que abrem e fecham (optativas da grade, áreas do desempenho...)
+    const resumo = el.closest('summary');
+    if (resumo) {
+      const det = resumo.closest('details');
+      return `abrir:${slug(det?.id || det?.dataset.area || resumo.querySelector('span')?.textContent || resumo.textContent)}`;
+    }
     const chip = el.closest('.carga');
     if (chip) return `chip:${slug(chip.dataset.progresso || chip.dataset.ir || 'grade')}`;
     const comId = el.closest('[id]:is(button, a, label, input, select, summary)');
@@ -70,6 +81,7 @@
   const abaDaPagina = () => document.querySelector('#tipos [aria-selected="true"]')?.dataset.tipo || null;
 
   document.addEventListener('click', (e) => {
+    if (!e.isTrusted) return;   // cliques que o próprio site dispara não contam
     const el = e.target;
     if (!(el instanceof Element)) return;
     const tab = el.closest('#tipos [role="tab"], .barra-celular [data-tipo]');

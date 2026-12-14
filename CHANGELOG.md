@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 2.32.0
+- Contagem de cliques acompanha as mudanças recentes:
+  - Abrir o painel da disciplina (pelo mural, pela lista de optativas, pelo Buscar, pela disciplina escolhida ou pelos chips do painel) vira "ementa:<código>".
+  - Novas partes da página: "lista de optativas" (grade completa) e "disciplina escolhida" (Pré-requisitos e O que libera).
+  - Abrir uma seção (como a lista de optativas) tem nome próprio, sem o texto do resumo.
+  - Cliques que o próprio site dispara não contam mais (evitava contar em dobro).
+- Painel do administrador:
+  - "Onde mais clicam" tem desenho próprio para Grade completa (mapa, lista de optativas e painel) e para Pré-requisitos/O que libera (cadeia, disciplina escolhida e painel), e as descrições de cada parte foram atualizadas.
+  - Novo ranking "Ementas mais abertas"; "Disciplinas mais tocadas" passa a contar só marcar, fluxo e pré-requisitos.
+
 ## 2.31.0
 - Desempenho: disciplina aproveitada de outro curso (TRANS, DISP, INCORP, CUMP) conta como 7,0, já que é aprovada mas o TADS não deu nota. Aparece com o selo "aproveitada" e a nota pode ser trocada à mão. O "i" do desempenho explica a regra.
 

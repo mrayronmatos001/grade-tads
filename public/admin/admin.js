@@ -71,6 +71,7 @@ const NOMES_ABA = {
 };
 const NOMES_ZONA = {
   inicio: 'tela inicial', mural: 'mural', desempenho: 'desempenho', trilha: 'lista de disciplinas',
+  optativas: 'lista de optativas', escolhida: 'disciplina escolhida',
   historico: 'histórico', detalhe: 'painel de detalhes', pergunta: 'frase', extra: 'área de cima', resposta: 'resposta',
   abas: 'abas', topo: 'cabeçalho', rodape: 'rodapé', lacuna: 'seletor', pagina: 'página', balao: 'balão',
 };
@@ -97,13 +98,14 @@ const textoSlug = (t) => t.replace(/_/g, ' ');
 function nomeDoAlvo(alvo) {
   const [tipo, ...resto] = alvo.split(':');
   const valor = resto.join(':');
-  if (tipo === 'disciplina') return `${valor.toUpperCase()} ${nomesDisciplinas[valor] ? bonito(nomesDisciplinas[valor]) : ''}`.trim();
+  if (tipo === 'disciplina' || tipo === 'ementa') return `${valor.toUpperCase()} ${nomesDisciplinas[valor] ? bonito(nomesDisciplinas[valor]) : ''}`.trim();
   if (tipo === 'lacuna') return `seletor "${textoSlug(valor)}"`;
   if (tipo === 'area') return `área ${textoSlug(valor)}`;
   if (tipo === 'chip') return `chip ${textoSlug(valor)}`;
   if (tipo === 'link') return `link /${textoSlug(valor)}`;
   if (tipo === 'link_externo') return `link externo (${valor.replace(/_/g, '.')})`;
   if (tipo === 'botao') return `botão "${textoSlug(valor)}"`;
+  if (tipo === 'abrir') return valor === 'secao_optativas' ? 'abrir a lista de optativas' : `abrir "${textoSlug(valor)}"`;
   if (alvo === 'opcao_da_lacuna') return 'opção do seletor';
   if (alvo.startsWith('#')) return NOMES_ID[alvo.slice(1)] || alvo;
   return textoSlug(alvo);
@@ -245,23 +247,25 @@ const PARTES = {
   pergunta: ['Frase de cima', 'a frase "Quero ver..." e as palavras que dá para trocar'],
   lacuna: ['Frase de cima', 'a frase "Quero ver..." e as palavras que dá para trocar'],
   historico: ['Importar histórico', 'a caixa de importar o PDF do SIGAA'],
-  trilha: ['Cartões das disciplinas', 'os cartões que a pessoa toca para marcar "vou cursar" ou "concluída"'],
-  extra: ['Botões e legenda', 'legenda, "Ver mais" das optativas e botões de limpar'],
-  mural: ['Mural da matrícula', 'o quadro de horários do próximo semestre'],
-  desempenho: ['Desempenho', 'o hexágono das notas e o botão do LinkedIn'],
+  trilha: ['Cartões das disciplinas', 'os cartões por período: 1 toque = vou cursar, 2 toques = concluída; inclui as optativas'],
+  extra: ['Botões e legenda', 'legenda, setas dos períodos concluídos, "Ver mais" das optativas e botões de limpar'],
+  mural: ['Mural da matrícula', 'o quadro de horários; tocar numa aula abre o painel da disciplina, e o ícone baixa a imagem'],
+  desempenho: ['Desempenho', 'o hexágono das notas, as notas por área e o botão do LinkedIn'],
   resposta: ['Resultado', 'o que a aba mostra depois de escolher na frase'],
-  detalhe: ['Painel da disciplina', 'o painel que abre ao clicar numa disciplina (ementa e pré-requisitos)'],
+  optativas: ['Lista de optativas', 'a lista embaixo do mapa; tocar numa optativa abre o painel dela'],
+  escolhida: ['Disciplina escolhida', 'o cartão preenchido da disciplina da frase; tocar abre o painel dela'],
+  detalhe: ['Painel da disciplina', 'o painel com ementa, créditos, faltas, pré-requisitos e o que libera'],
   rodape: ['Rodapé', 'links de termos e privacidade'],
   inicio: ['Tela de boas-vindas', 'a tela que aparece ao abrir o site pela primeira vez'],
   balao: ['Balão de dica', 'o balão que aparece ao passar o mouse ou tocar em algo'],
 };
 const NOME_RESULTADO = {
-  grade: 'Mapa da grade', buscar: 'Lista de disciplinas', prerequisitos: 'Lista de pré-requisitos',
-  libera: 'O que ela libera', complementares: 'Lista de atividades', sugestoes: 'Formulário de sugestão',
+  grade: 'Mapa da grade', buscar: 'Lista de disciplinas', prerequisitos: 'Cadeia de pré-requisitos',
+  libera: 'Cadeia do que libera', complementares: 'Lista de atividades', sugestoes: 'Formulário de sugestão',
 };
 const DESC_RESULTADO = {
-  grade: 'o mapa com todas as disciplinas por período', buscar: 'as disciplinas encontradas na busca',
-  prerequisitos: 'a lista do que a disciplina exige antes', libera: 'as disciplinas que ela libera depois',
+  grade: 'o mapa por período; passar o mouse acende o que libera, tocar fixa o fluxo e abre o painel', buscar: 'as disciplinas encontradas; obrigatória leva aos pré-requisitos, optativa abre o painel',
+  prerequisitos: 'as disciplinas que ela exige antes; tocar numa mostra a cadeia dela', libera: 'as disciplinas que ela libera depois; tocar numa mostra a cadeia dela',
   complementares: 'as atividades complementares e suas horas', sugestoes: 'o formulário para mandar sugestão ou erro',
 };
 // [parte, x, y, largura, altura] numa página de 300 de largura
@@ -270,6 +274,18 @@ const LAYOUT_CURSAR = [
   ['historico', 0, 96, 300, 30], ['trilha', 0, 132, 214, 104], ['detalhe', 220, 132, 80, 172],
   ['extra', 0, 242, 214, 26], ['mural', 0, 310, 147, 70], ['desempenho', 153, 310, 147, 70],
   ['rodape', 0, 386, 300, 22],
+];
+// grade completa: mapa por período e, embaixo, a lista de optativas
+const LAYOUT_GRADE = [
+  ['topo', 0, 0, 300, 30], ['abas', 0, 36, 300, 22], ['pergunta', 0, 64, 300, 26],
+  ['resposta', 0, 96, 214, 140], ['detalhe', 220, 96, 80, 186], ['optativas', 0, 242, 214, 40],
+  ['rodape', 0, 288, 300, 22],
+];
+// pré-requisitos e o que libera: a cadeia e, na ponta, a disciplina escolhida
+const LAYOUT_CADEIA = [
+  ['topo', 0, 0, 300, 30], ['abas', 0, 36, 300, 22], ['pergunta', 0, 64, 300, 26],
+  ['resposta', 0, 96, 150, 170], ['escolhida', 156, 96, 58, 170], ['detalhe', 220, 96, 80, 170],
+  ['rodape', 0, 272, 300, 22],
 ];
 const LAYOUT_OUTRAS = [
   ['topo', 0, 0, 300, 30], ['abas', 0, 36, 300, 22], ['pergunta', 0, 64, 300, 26],
@@ -281,7 +297,7 @@ function mapaPagina(cliques, aba) {
     const z = c.zona === 'lacuna' ? 'pergunta' : c.zona;   // o seletor faz parte da frase
     porZona.set(z, (porZona.get(z) || 0) + c.total);
   });
-  const layout = aba === 'disponiveis' ? LAYOUT_CURSAR : LAYOUT_OUTRAS;
+  const layout = { disponiveis: LAYOUT_CURSAR, grade: LAYOUT_GRADE, prerequisitos: LAYOUT_CADEIA, libera: LAYOUT_CADEIA }[aba] || LAYOUT_OUTRAS;
   // a porcentagem conta só as partes que existem nesta aba (mais boas-vindas e balão)
   const total = [...layout.map(([z]) => z), 'inicio', 'balao'].reduce((s, z) => s + (porZona.get(z) || 0), 0) || 1;
   const altura = Math.max(...layout.map((b) => b[2] + b[4]));
@@ -341,8 +357,15 @@ function navegacaoHtml(itens, largura) {
     const [codigo, ...nome] = nomeDoAlvo(alvo).split(' ');
     return { codigo, rotulo: nome.join(' ') || codigo, dica: nomeDoAlvo(alvo), total };
   });
+  // painéis de disciplina abertos (ementa), venham de onde vierem
+  const porEmenta = new Map();
+  cliques.filter((c) => c.alvo.startsWith('ementa:')).forEach((c) => porEmenta.set(c.alvo, (porEmenta.get(c.alvo) || 0) + c.total));
+  const ementas = [...porEmenta].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([alvo, total]) => {
+    const [codigo, ...nome] = nomeDoAlvo(alvo).split(' ');
+    return { codigo, rotulo: nome.join(' ') || codigo, dica: `Painel aberto: ${nomeDoAlvo(alvo)}`, total };
+  });
   const botoes = new Map();
-  cliques.filter((c) => !c.alvo.startsWith('disciplina:')).forEach((c) => {
+  cliques.filter((c) => !c.alvo.startsWith('disciplina:') && !c.alvo.startsWith('ementa:')).forEach((c) => {
     const k = nomeDoAlvo(c.alvo); botoes.set(k, (botoes.get(k) || 0) + c.total);
   });
   const topoBotoes = [...botoes].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([rotulo, total]) => ({ rotulo, total }));
@@ -361,7 +384,8 @@ function navegacaoHtml(itens, largura) {
       </div>
       <div class="adm-cartao-graf">
         <h3>Onde saem do site</h3>${barraParticipacao(saidas)}
-        <h3>Disciplinas mais clicadas</h3>${barras(disciplinas)}
+        <h3>Disciplinas mais tocadas <small>marcar, fluxo e pré-requisitos</small></h3>${barras(disciplinas)}
+        <h3>Ementas mais abertas <small>painel da disciplina</small></h3>${barras(ementas, '#7c3aed')}
         <h3>Botões mais usados</h3>${barras(topoBotoes, '#2563eb')}
       </div>
     </div>`;
