@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 2.34.1
+- Modo escuro com mais contraste em tudo:
+  - Texto cinza mais claro e linhas divisórias mais visíveis.
+  - Ícones das áreas (desempenho, painel e listas) em tom claro sobre fundo mais forte.
+  - Painel da disciplina: ícones das seções, quadro de faltas e botão Recolher (verde vivo com texto escuro).
+  - O que posso cursar: "vou cursar" em azul mais forte e "concluída" em verde mais forte, com contorno claro.
+  - Códigos das disciplinas em verde mais claro.
+  - Cabeçalho: o preenchimento das horas cursadas aparece mais.
+
 ## 2.34.0
 - Revisão de contraste do modo escuro, medindo cada texto das telas:
   - O que posso cursar: disciplinas bloqueadas e códigos dos cartões mais legíveis.
