@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 2.34.0
+- Revisão de contraste do modo escuro, medindo cada texto das telas:
+  - O que posso cursar: disciplinas bloqueadas e códigos dos cartões mais legíveis.
+  - Grade completa: as disciplinas esmaecidas durante o fluxo ficam menos apagadas (a em destaque continua igual).
+  - Desempenho e painel da disciplina: nome da área em tom claro da cor da área; rótulos do radar sem dados e linha da média mais visíveis.
+  - Painel do administrador: botão de aba escolhido no "Onde mais clicam", variação ▲/▼, selo "Novo curso" e contadores.
+- Mural (nos dois temas): o fundo das aulas escurece um pouco para o texto branco ter contraste, sobretudo nas áreas laranja e rosa.
+
 ## 2.33.6
 - Mural, modo escuro: as datas usam tons mais claros de azul, cinza e roxo, para ter contraste no fundo escuro.
 

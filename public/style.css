@@ -2447,3 +2447,47 @@ button.no-alvo:focus-visible, button.no-fonte:focus-visible { outline: 2px solid
 :root[data-tema="escuro"] .mural-folha.matricula { --cor: #6cc6ff; --numero: #6cc6ff; --fundo: color-mix(in srgb, #6cc6ff 15%, var(--folha)); }
 :root[data-tema="escuro"] .mural-folha.aulas { --cor: #c4adff; --numero: #d6c6ff; --fundo: color-mix(in srgb, #c4adff 15%, var(--folha)); }
 :root[data-tema="escuro"] .mural-folha.rematricula { --cor: #c9cbe0; --fundo: color-mix(in srgb, #c9cbe0 12%, var(--folha)); }
+
+/* ===== revisão de contraste do modo escuro (2.34) ===== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .trilha .etiqueta code { opacity: 1; }
+  :root:not([data-tema="claro"]) .trilha .etiqueta.bloqueada b, :root:not([data-tema="claro"]) .trilha .etiqueta.bloqueada code { opacity: 0.82; }
+  :root:not([data-tema="claro"]) .trilha .etiqueta.bloqueada:hover b { opacity: 1; }
+  :root:not([data-tema="claro"]) .mapa.focando .mapa-disc { opacity: 0.55; }
+  :root:not([data-tema="claro"]) .mapa.focando .fio { opacity: 0.4; }
+  :root:not([data-tema="claro"]) .radar-rotulo.sem { opacity: 0.8; }
+  :root:not([data-tema="claro"]) .radar-geral { opacity: 0.85; }
+  :root:not([data-tema="claro"]) .des-areas details[open] summary .des-nome { color: color-mix(in srgb, var(--cor) 55%, #fff); }
+  :root:not([data-tema="claro"]) .detalhe-area { color: color-mix(in srgb, var(--cor-area) 55%, #fff); }
+  :root:not([data-tema="claro"]) .adm-var.sobe { color: #5be39a; }
+  :root:not([data-tema="claro"]) .adm-var.desce { color: #ff8a8a; }
+  :root:not([data-tema="claro"]) .adm-filtro button[aria-pressed="true"] { color: #0f0b2e; background: var(--menta); border-color: var(--menta); }
+  :root:not([data-tema="claro"]) .adm-tipo-novo_curso { color: #6cc6ff; }
+}
+  :root[data-tema="escuro"] .trilha .etiqueta code { opacity: 1; }
+  :root[data-tema="escuro"] .trilha .etiqueta.bloqueada b, :root[data-tema="escuro"] .trilha .etiqueta.bloqueada code { opacity: 0.82; }
+  :root[data-tema="escuro"] .trilha .etiqueta.bloqueada:hover b { opacity: 1; }
+  :root[data-tema="escuro"] .mapa.focando .mapa-disc { opacity: 0.55; }
+  :root[data-tema="escuro"] .mapa.focando .fio { opacity: 0.4; }
+  :root[data-tema="escuro"] .radar-rotulo.sem { opacity: 0.8; }
+  :root[data-tema="escuro"] .radar-geral { opacity: 0.85; }
+  :root[data-tema="escuro"] .des-areas details[open] summary .des-nome { color: color-mix(in srgb, var(--cor) 55%, #fff); }
+  :root[data-tema="escuro"] .detalhe-area { color: color-mix(in srgb, var(--cor-area) 55%, #fff); }
+  :root[data-tema="escuro"] .adm-var.sobe { color: #5be39a; }
+  :root[data-tema="escuro"] .adm-var.desce { color: #ff8a8a; }
+  :root[data-tema="escuro"] .adm-filtro button[aria-pressed="true"] { color: #0f0b2e; background: var(--menta); border-color: var(--menta); }
+  :root[data-tema="escuro"] .adm-tipo-novo_curso { color: #6cc6ff; }
+
+/* aulas do mural: o fundo de cada área escurece um pouco para o texto branco ter contraste (nos dois temas) */
+.mural-bloco { background: color-mix(in srgb, var(--cor) 78%, #000); }
+.mural-bloco small { opacity: 1; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .adm-num { background: rgba(0, 0, 0, 0.28); } }
+:root[data-tema="escuro"] .adm-num { background: rgba(0, 0, 0, 0.28); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .mapa.focando .mapa-disc.fonte-ativa,
+  :root:not([data-tema="claro"]) .mapa.focando .mapa-disc.alcancado,
+  :root:not([data-tema="claro"]) .mapa.focando .mapa-disc.emissor { opacity: 1; }
+}
+:root[data-tema="escuro"] .mapa.focando .mapa-disc.fonte-ativa,
+:root[data-tema="escuro"] .mapa.focando .mapa-disc.alcancado,
+:root[data-tema="escuro"] .mapa.focando .mapa-disc.emissor { opacity: 1; }
