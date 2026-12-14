@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.30.2
+- Desempenho: importar um histórico novo substitui as notas anteriores, em vez de somar com elas (antes, trocar de histórico deixava notas de disciplinas que a pessoa não cursou). "Limpar e importar outro" também apaga as notas.
+
 ## 2.30.1
 - Grade completa: o mapa não fica mais esmaecido depois do hover. O destaque some quando o mouse sai do cartão (para o vazio ou para fora do mapa), e clicar fora do mapa solta o que estava fixado e fecha o painel.
 

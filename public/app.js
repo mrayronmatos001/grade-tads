@@ -1009,6 +1009,8 @@ function lerHistoricoGuardado() {
 function limparHistorico() {
   historico = null;
   guardarHistorico();
+  // as notas vieram do histórico: saem junto com ele
+  Desempenho.limpar();
   $('#zonaHistorico')?.classList.remove('importado');
   const aviso = $('#avisoHistorico');
   if (aviso) { aviso.className = 'historico-aviso'; aviso.innerHTML = ''; }

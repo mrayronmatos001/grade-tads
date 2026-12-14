@@ -420,11 +420,14 @@
   const lerNotas = () => guardado.ler(CHAVE_NOTAS, { notas: {}, mc: null });
 
   function importarNotas(notas, mc) {
-    const atual = lerNotas();
-    // o histórico manda: a tentativa mais recente de cada disciplina sobrescreve
+    // um histórico novo substitui as notas anteriores (pode ser de outra pessoa);
+    // dentro dele, a tentativa mais recente de cada disciplina já vem por último
+    const atual = { notas: {}, mc: mc ?? null };
     Object.entries(notas || {}).forEach(([c, n]) => { atual.notas[c] = n.media; });
-    if (mc != null) atual.mc = mc;
     guardado.gravar(CHAVE_NOTAS, atual);
+  }
+  function limparNotas() {
+    guardado.gravar(CHAVE_NOTAS, { notas: {}, mc: null });
   }
 
   function radar(medias, geral) {
@@ -689,5 +692,5 @@
   }
 
   window.Plano = { criar, proximaMatricula, horariosDe, guardado, areaDe, icone, VISUAL };
-  window.Desempenho = { desenhar: desenharDesempenho, importar: importarNotas };
+  window.Desempenho = { desenhar: desenharDesempenho, importar: importarNotas, limpar: limparNotas };
 })();
