@@ -1810,6 +1810,22 @@ function prepararMapas() {
     };
     mapa.addEventListener('pointerover', aoPassar);
     mapa.addEventListener('focusin', aoPassar);
+    // saiu de cima da disciplina (para o vazio ou para fora do mapa): apaga o destaque.
+    // A espera curta evita piscar quando o mouse passa de um cartão direto para outro.
+    let saida = null;
+    const aoSair = (e) => {
+      if (mapa._fixo || semMouse() || (e.pointerType && e.pointerType !== 'mouse')) return;
+      if (e.relatedTarget?.closest?.('.mapa-disc') && mapa.contains(e.relatedTarget)) return;
+      clearTimeout(saida);
+      saida = setTimeout(() => {
+        if (!mapa._fixo && !mapa.querySelector('.mapa-disc:hover')) limparFluxo(mapa);
+      }, 60);
+    };
+    mapa.addEventListener('pointerout', aoSair);
+    mapa.addEventListener('pointerleave', aoSair);
+    mapa.addEventListener('focusout', (e) => {
+      if (!mapa._fixo && !mapa.contains(e.relatedTarget)) limparFluxo(mapa);
+    });
     // clique fixa o fluxo completo; clique em outra troca; clique na mesma solta
     mapa.addEventListener('click', (e) => {
       const disc = e.target.closest('.mapa-disc');
@@ -1971,6 +1987,15 @@ window.abrirDetalheDisciplina = (estrutura, codigo) => {
 document.addEventListener('click', (e) => {
   const alvo = e.target.closest('[data-ver-detalhe]');
   if (alvo) window.abrirDetalheDisciplina(alvo.dataset.estrutura, alvo.dataset.verDetalhe);
+});
+
+// clique fora do mapa (e fora do painel da disciplina) apaga o destaque e solta o que estava fixado
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.mapa, #detalhe, [data-ver-opt], [data-ver-detalhe], .balao')) return;
+  document.querySelectorAll('.mapa[data-mapa]').forEach((mapa) => {
+    if (mapa._fixo) soltarMapa(mapa);
+    else if (mapa.classList.contains('focando')) limparFluxo(mapa);
+  });
 });
 
 // grade completa: tocar numa optativa da lista abre o painel dela

@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.30.1
+- Grade completa: o mapa não fica mais esmaecido depois do hover. O destaque some quando o mouse sai do cartão (para o vazio ou para fora do mapa), e clicar fora do mapa solta o que estava fixado e fecha o painel.
+
 ## 2.30.0
 - Painel da disciplina com ícones: ícone e cor da área ao lado do nome (e o nome da área embaixo), ícones nos números (créditos, carga, faltas) e nos títulos (pré-requisitos, libera, ementa), com a quantidade ao lado. Cada disciplina citada leva o ícone da área dela.
 - Abas com ícone também no computador (antes só no celular).
