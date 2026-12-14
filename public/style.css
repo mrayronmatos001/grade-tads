@@ -2394,10 +2394,7 @@ button.no-alvo:focus-visible, button.no-fonte:focus-visible { outline: 2px solid
 /* desempenho: disciplina aproveitada de outro curso (vale 7,0) */
 .des-aprov { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; color: var(--tinta-suave); background: var(--papel); border: 1px solid var(--linha); vertical-align: 1px; cursor: help; }
 
-/* mural: datas do calendário, numa linha de texto discreta */
-.mural-datas { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: -6px 0 14px; font-size: 0.84rem; color: var(--tinta-suave); }
-.mural-data b { font-weight: 600; color: var(--tinta); }
-.mural-data.destaque b { color: var(--azul-ufrn); font-weight: 700; }
-.mural-data em { font-style: normal; }
-.mural-data.passou b { color: var(--tinta-suave); font-weight: 500; }
-@media (max-width: 560px) { .mural-datas { margin-top: 4px; } }
+/* mural: quando é a matrícula e as aulas, numa frase */
+.mural-datas { margin: -6px 0 16px; font-size: 0.9rem; line-height: 1.45; color: var(--tinta-suave); }
+.mural-datas b { font-weight: 650; color: var(--tinta); }
+@media (max-width: 560px) { .mural-datas { margin-top: 2px; } }

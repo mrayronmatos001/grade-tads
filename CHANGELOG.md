@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.33.2
+- Mural: as datas viraram uma frase embaixo do título: "Matrícula de 11 a 18 de janeiro, daqui a 28 dias; aulas de 22 de fevereiro a 10 de julho."
+
 ## 2.33.1
 - Mural: as datas do calendário viraram uma linha de texto simples embaixo do título ("Matrícula 11 a 18 jan (abre em 28 dias) · Rematrícula 23 a 24 fev · Aulas 22 fev a 10 jul"), só com a data da matrícula em azul. Saíram os cartões com ícones.
 

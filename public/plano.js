@@ -271,15 +271,20 @@
         if (hoje <= fim) return { classe: 'aberta', texto: `aberta até ${curto(b)}` };
         return { classe: 'passou', texto: 'encerrada' };
       };
-      // uma linha de texto simples: só a matrícula ganha cor
-      const item = (rotulo, datas, destaque) => {
-        if (!datas) return '';
-        const s = situacao(datas);
-        return `<span class="mural-data${destaque ? ' destaque' : ''} ${s.classe}">${rotulo} <b>${faixa(datas)}</b>${destaque && s.texto ? ` <em>(${s.texto})</em>` : ''}</span>`;
+      // uma frase, como alguém diria: quando é a matrícula e quando são as aulas
+      const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+      const extenso = ([a, b]) => {
+        const [, ma, da] = a.split('-').map(Number), [, mb, db] = b.split('-').map(Number);
+        return ma === mb ? `${da} a ${db} de ${MESES[mb - 1]}` : `${da} de ${MESES[ma - 1]} a ${db} de ${MESES[mb - 1]}`;
       };
-      return `<p class="mural-datas" aria-label="Datas de ${per} no calendário da UFRN">
-        ${item('Matrícula', cal.matricula, true)}${item('Rematrícula', cal.rematricula)}${item('Aulas', cal.letivo)}
-      </p>`;
+      const partes = [];
+      if (cal.matricula) {
+        const s = situacao(cal.matricula);
+        const quando = s.classe === 'aberta' ? ', aberta agora' : s.classe === 'passou' ? ' (já encerrada)' : s.texto ? `, ${s.texto.replace('abre ', '')}` : '';
+        partes.push(`Matrícula de <b>${extenso(cal.matricula)}</b>${quando.replace(', em ', ', daqui a ')}`);
+      }
+      if (cal.letivo) partes.push(`aulas de ${extenso(cal.letivo)}`);
+      return partes.length ? `<p class="mural-datas">${partes.join('; ')}.</p>` : '';
     }
 
     function desenharMural() {
