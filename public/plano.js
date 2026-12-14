@@ -247,6 +247,47 @@
       return horasDe((todas.find((c) => c.codigo === codigo) || {}).creditos);
     }
 
+    // '2027-01-11'..'2027-01-18' -> '11 a 18 jan'; meses diferentes -> '22 fev a 10 jul'
+    function faixaDatas([a, b]) {
+      const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+      const [, ma, da] = a.split('-').map(Number), [, mb, db] = b.split('-').map(Number);
+      if (a === b) return `${da} ${M[ma - 1]}`;
+      return ma === mb ? `${da} a ${db} ${M[mb - 1]}` : `${da} ${M[ma - 1]} a ${db} ${M[mb - 1]}`;
+    }
+    // datas do calendário acadêmico do período: matrícula em destaque, com quanto falta
+    function datasDoPeriodo(per) {
+      const cal = (P.CALENDARIO || {})[per];
+      if (!cal) return '';
+      const dia = (t) => new Date(`${t}T12:00:00`);
+      const curto = (t) => faixaDatas([t, t]).split(' a ')[0];
+      const faixa = faixaDatas;
+      const hoje = new Date(); hoje.setHours(12, 0, 0, 0);
+      const situacao = ([a, b]) => {
+        const ini = dia(a), fim = dia(b);
+        if (hoje < ini) {
+          const n = Math.round((ini - hoje) / 864e5);
+          return { classe: 'futura', texto: n === 1 ? 'abre amanhã' : n <= 60 ? `abre em ${n} dias` : '' };
+        }
+        if (hoje <= fim) return { classe: 'aberta', texto: `aberta até ${curto(b)}` };
+        return { classe: 'passou', texto: 'encerrada' };
+      };
+      const item = (rotulo, faixaDatas, icone, destaque) => {
+        if (!faixaDatas) return '';
+        const s = situacao(faixaDatas);
+        return `<li class="mural-data ${destaque ? 'destaque' : ''} ${s.classe}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">${icone}</svg>
+          <span><small>${rotulo}</small><b>${faixa(faixaDatas)}</b>${s.texto ? `<em>${s.texto}</em>` : ''}</span></li>`;
+      };
+      const CAL = '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>';
+      const LIVRO = '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>';
+      const AJUSTE = '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>';
+      return `<ul class="mural-datas" aria-label="Datas de ${per} no calendário da UFRN">
+        ${item('Matrícula', cal.matricula, CAL, true)}
+        ${item('Rematrícula', cal.rematricula, AJUSTE, false)}
+        ${item('Período letivo', cal.letivo, LIVRO, false)}
+      </ul>`;
+    }
+
     function desenharMural() {
       const caixa = document.getElementById('plano');
       if (!caixa) return;
@@ -278,6 +319,7 @@
           ${planejadas.size ? `<span class="mural-lado"><span class="mural-total">${planejadas.size === 1 ? '1 disciplina' : `${planejadas.size} disciplinas`} · ${horasTotal} h</span>
             <button type="button" class="icone-baixar" id="baixarMural" aria-label="Baixar imagem do mural" data-dica="Baixar imagem do mural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg></button></span>` : ''}
         </div>
+        ${datasDoPeriodo(periodo)}
         ${P.OFERTAS[periodo] ? '' : `<p class="mural-aviso">As turmas de ${periodo} ainda não foram cadastradas.</p>`}
         ${aviso ? `<p class="mural-aviso" role="status">${esc(aviso)}</p>` : ''}
         ${planejadas.size ? '' : '<p class="mural-vazio">Toque numa disciplina liberada para colocá-la aqui. As que não couberem no horário ficam em vermelho.</p>'}
@@ -336,6 +378,14 @@
       g.fillStyle = '#5a5f80'; g.font = fonte(500, 16);
       const horasTotal = itens.reduce((s, c) => s + horasDisc(c), 0);
       g.fillText(`${itens.length} ${itens.length === 1 ? 'disciplina' : 'disciplinas'} · ${horasTotal} h`, margem, 86);
+      // datas do calendário no canto direito do topo
+      const cal = (P.CALENDARIO || {})[periodo];
+      if (cal) {
+        g.textAlign = 'right';
+        if (cal.matricula) { g.fillStyle = '#0f62ac'; g.font = fonte(700, 16); g.fillText(`Matrícula: ${faixaDatas(cal.matricula)}`, W - margem, 58); }
+        if (cal.letivo) { g.fillStyle = '#5a5f80'; g.font = fonte(500, 15); g.fillText(`Aulas: ${faixaDatas(cal.letivo)}`, W - margem, 86); }
+        g.textAlign = 'left';
+      }
 
       const x0 = margem + colHora, y0 = topoGrade;
       if (linhas.length) {

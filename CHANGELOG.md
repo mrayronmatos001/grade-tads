@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.33.0
+- Mural: datas do calendário acadêmico do período no topo. A matrícula fica em destaque, com quanto falta ("abre em 28 dias", "aberta até 18 jan" ou "encerrada"); ao lado, rematrícula e período letivo. A imagem baixada do mural também traz a matrícula e as aulas.
+- Calendário de 2027.1 em `public/planejamento.js` (CALENDARIO), tirado do SIGAA.
+
 ## 2.32.0
 - Contagem de cliques acompanha as mudanças recentes:
   - Abrir o painel da disciplina (pelo mural, pela lista de optativas, pelo Buscar, pela disciplina escolhida ou pelos chips do painel) vira "ementa:<código>".

@@ -38,6 +38,17 @@ window.PLANEJAMENTO = {
     },
   },
 
+  // CALENDARIO: datas do calendário acadêmico da UFRN (SIGAA > Calendário
+  // Acadêmico) de cada semestre, mostradas no topo do mural. Datas em AAAA-MM-DD.
+  CALENDARIO: {
+    '2027.1': {
+      matricula: ['2027-01-11', '2027-01-18'],
+      rematricula: ['2027-02-23', '2027-02-24'],
+      letivo: ['2027-02-22', '2027-07-10'],
+      extraordinaria: ['2027-03-01', '2027-03-19'],
+    },
+  },
+
   // cursadas sem horário fixo (orientação): entram no plano, fora da grade do mural
   SEM_HORARIO: ['TAD0205', 'TAD0140', 'TAD0040'],
 
