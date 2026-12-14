@@ -271,21 +271,15 @@
         if (hoje <= fim) return { classe: 'aberta', texto: `aberta até ${curto(b)}` };
         return { classe: 'passou', texto: 'encerrada' };
       };
-      const item = (rotulo, faixaDatas, icone, destaque) => {
-        if (!faixaDatas) return '';
-        const s = situacao(faixaDatas);
-        return `<li class="mural-data ${destaque ? 'destaque' : ''} ${s.classe}">
-          <svg viewBox="0 0 24 24" aria-hidden="true">${icone}</svg>
-          <span><small>${rotulo}</small><b>${faixa(faixaDatas)}</b>${s.texto ? `<em>${s.texto}</em>` : ''}</span></li>`;
+      // uma linha de texto simples: só a matrícula ganha cor
+      const item = (rotulo, datas, destaque) => {
+        if (!datas) return '';
+        const s = situacao(datas);
+        return `<span class="mural-data${destaque ? ' destaque' : ''} ${s.classe}">${rotulo} <b>${faixa(datas)}</b>${destaque && s.texto ? ` <em>(${s.texto})</em>` : ''}</span>`;
       };
-      const CAL = '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>';
-      const LIVRO = '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>';
-      const AJUSTE = '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>';
-      return `<ul class="mural-datas" aria-label="Datas de ${per} no calendário da UFRN">
-        ${item('Matrícula', cal.matricula, CAL, true)}
-        ${item('Rematrícula', cal.rematricula, AJUSTE, false)}
-        ${item('Período letivo', cal.letivo, LIVRO, false)}
-      </ul>`;
+      return `<p class="mural-datas" aria-label="Datas de ${per} no calendário da UFRN">
+        ${item('Matrícula', cal.matricula, true)}${item('Rematrícula', cal.rematricula)}${item('Aulas', cal.letivo)}
+      </p>`;
     }
 
     function desenharMural() {

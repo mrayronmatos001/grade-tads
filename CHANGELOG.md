@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.33.1
+- Mural: as datas do calendário viraram uma linha de texto simples embaixo do título ("Matrícula 11 a 18 jan (abre em 28 dias) · Rematrícula 23 a 24 fev · Aulas 22 fev a 10 jul"), só com a data da matrícula em azul. Saíram os cartões com ícones.
+
 ## 2.33.0
 - Mural: datas do calendário acadêmico do período no topo. A matrícula fica em destaque, com quanto falta ("abre em 28 dias", "aberta até 18 jan" ou "encerrada"); ao lado, rematrícula e período letivo. A imagem baixada do mural também traz a matrícula e as aulas.
 - Calendário de 2027.1 em `public/planejamento.js` (CALENDARIO), tirado do SIGAA.

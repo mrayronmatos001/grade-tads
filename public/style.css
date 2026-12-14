@@ -2394,24 +2394,10 @@ button.no-alvo:focus-visible, button.no-fonte:focus-visible { outline: 2px solid
 /* desempenho: disciplina aproveitada de outro curso (vale 7,0) */
 .des-aprov { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; color: var(--tinta-suave); background: var(--papel); border: 1px solid var(--linha); vertical-align: 1px; cursor: help; }
 
-/* mural: datas do calendário acadêmico (matrícula em destaque) */
-.mural-datas { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; }
-.mural-data {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
-  background: var(--papel); border: 1px solid var(--linha); min-width: 0;
-}
-.mural-data svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--tinta-suave); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.mural-data span { display: grid; min-width: 0; line-height: 1.25; }
-.mural-data small { font-size: 0.72rem; font-weight: 600; color: var(--tinta-suave); }
-.mural-data b { font-family: var(--display); font-size: 0.98rem; color: var(--tinta); white-space: nowrap; }
-.mural-data em { font-style: normal; font-size: 0.72rem; font-weight: 700; color: var(--tinta-suave); }
-.mural-data.destaque { background: color-mix(in srgb, var(--azul-ufrn) 9%, var(--folha)); border-color: color-mix(in srgb, var(--azul-ufrn) 40%, transparent); }
-.mural-data.destaque svg { stroke: var(--azul-ufrn); }
-.mural-data.destaque b { color: var(--azul-ufrn); font-size: 1.08rem; }
-.mural-data.aberta em { color: #1f7a45; }
-.mural-data.destaque.futura em { color: var(--azul-ufrn); }
-.mural-data.passou { opacity: 0.6; }
-@media (max-width: 560px) {
-  .mural-datas { grid-template-columns: 1fr 1fr; }
-  .mural-data.destaque { grid-column: 1 / -1; }
-}
+/* mural: datas do calendário, numa linha de texto discreta */
+.mural-datas { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: -6px 0 14px; font-size: 0.84rem; color: var(--tinta-suave); }
+.mural-data b { font-weight: 600; color: var(--tinta); }
+.mural-data.destaque b { color: var(--azul-ufrn); font-weight: 700; }
+.mural-data em { font-style: normal; }
+.mural-data.passou b { color: var(--tinta-suave); font-weight: 500; }
+@media (max-width: 560px) { .mural-datas { margin-top: 4px; } }
