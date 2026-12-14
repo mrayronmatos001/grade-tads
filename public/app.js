@@ -1912,9 +1912,10 @@ function abrirDetalhe(mapa, codigo, sentido, estrutura = mapa?.dataset.estrutura
     <section>
       <h3>Ementa</h3>
       ${ementa
-        ? `${htmlEmenta(ementa)}<p class="detalhe-fonte">Fonte: Projeto Pedagógico do Curso (PPC) do TADS.</p>`
+        ? `${htmlEmenta(ementa)}<p class="detalhe-fonte">Fonte: ${(opcoes.fonteEmenta || {})[codigo] === 'SIGAA'
+          ? 'página do componente curricular no SIGAA.' : 'Projeto Pedagógico do Curso (PPC) do TADS.'}</p>`
         : `<p class="detalhe-vazio">${ehOptativa(estrutura, codigo)
-          ? 'Ementa não disponível. Esta optativa foi criada depois do PPC do curso e ainda não tem ementa publicada nele.'
+          ? 'Ementa não disponível.'
           : 'Ementa não disponível. Esta disciplina é da estrutura antiga e não consta no PPC atual.'}</p>`}
     </section>`;
   painel.hidden = false;

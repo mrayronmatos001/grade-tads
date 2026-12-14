@@ -3,14 +3,12 @@
 -- Rode UMA vez no banco que já existe (Supabase: SQL Editor > Run).
 -- Pode rodar de novo sem problema.
 --
--- Fonte: Projeto Pedagógico do Curso (PPC) do TADS/UFRN, fichas de
--- caracterização dos componentes optativos (estrutura 2019) e alterações
--- aprovadas depois (Competições de Programação; Leitura e Produção de
--- Textos Acadêmicos). As mesmas ementas estão em ementas_optativas.json,
--- que o servidor usa enquanto o banco não tiver o texto.
---
--- Sem ementa no PPC (criadas depois dele): CCA0405, CCA0406, CCA0407,
--- CCA0408, TAD0066, TAD0067, TAD0068, TAD0069, TAD0070, TAD0072, TAD0473.
+-- Fontes: Projeto Pedagógico do Curso (PPC) do TADS/UFRN, fichas dos
+-- componentes optativos (estrutura 2019) e alterações aprovadas depois;
+-- para as optativas criadas depois do PPC (CCA0405 a CCA0408, TAD0066 a
+-- TAD0070, TAD0072 e TAD0473), a ementa cadastrada no SIGAA.
+-- As mesmas ementas estão em ementas_optativas.json, que o servidor usa
+-- enquanto o banco não tiver o texto.
 -- =====================================================================
 
 ALTER TABLE componente ADD COLUMN IF NOT EXISTS ementa TEXT;
@@ -21,6 +19,10 @@ SET ementa = v.ementa,
 FROM (VALUES
     ('CCA0403', $em$Visa-se, ao longo do curso, promover o contato do aluno com diferentes gêneros discursivos de língua espanhola, como músicas, jornais, entrevistas, literários, entre outros. Ao fim, que o aluno seja capaz de expressar-se sobre si e o seu entorno, usando vocabulário e frases simples, a partir dos tempos presente e futuro. Espera-se ainda que ele possa ter uma amostra cultural significativa do universo hispânico, entendendo as variedades linguísticas e a diversidade social, cultural, política e econômica que caracteriza individualmente os países falantes do espanhol, ao mesmo tempo em que consiga identificar uma identidade e unidade compartilhada entre eles. Isso feito a partir da exploração das diferentes habilidades de produção oral e escrita e compreensão auditiva e leitora.$em$),
     ('CCA0404', $em$Visa-se, ao longo do curso, promover o contato do aluno com diferentes gêneros discursivos de língua espanhola, como músicas, jornais, entrevistas, literários, científicos, entre outros. Ao fim, que o aluno seja capaz de expressar-se sobre si e o seu entorno, usando vocabulários e frases já com alguma complexidade, a partir dos tempos passado, presente e futuro. Espera-se ainda que ele possa ter acesso a conhecimentos históricos, políticos, sociais e culturais específicos do universo hispânico, de modo a entender a multiculturalidade que constitui a língua espanhola como um espaço híbrido, composto por identidades diversas. Isso feito a partir da exploração das diferentes habilidades de produção oral e escrita e compreensão auditiva e leitora.$em$),
+    ('CCA0405', $em$Estudo comunicativo da língua inglesa em nível básico. Prática comunicativa de textos orais e escritos específicos da área, visando habilitar o aluno à compreensão e utilização das estruturas básicas do idioma, através do contato com diferentes gêneros discursivos e da exploração das diferentes habilidades de produção oral / escrita e compreensão auditiva / leitora.$em$),
+    ('CCA0406', $em$Estudo comunicativo da língua inglesa em nível intermediário. Prática comunicativa de textos orais e escritos específicos da área, visando habilitar o aluno à compreensão e utilização das estruturas intermediárias do idioma, através do contato com diferentes gêneros discursivos e da exploração das diferentes habilidades de produção oral / escrita e compreensão auditiva / leitora.$em$),
+    ('CCA0407', $em$Estudo de estratégias de leitura e de estruturas da Língua Inglesa em nível básico, instrumentalizando o aluno no uso e adequação de ferramentas que possam propiciar o reconhecimento e compreensão de diferentes gêneros textuais, distinguindo seus traços prototípicos. Prática de leitura de textos escritos, habilitando o aluno a compreender e a produzir diferentes gêneros textuais.$em$),
+    ('CCA0408', $em$Estudo de estratégias de leitura e de estruturas da Língua Inglesa em nível intermediário, instrumentalizando o aluno no uso e adequação de ferramentas que possam propiciar o reconhecimento e compreensão de diferentes gêneros textuais, distinguindo seus traços prototípicos. Prática de leitura de textos escritos, habilitando o aluno a compreender e a produzir diferentes gêneros textuais.$em$),
     ('DAN0024', $em$Etnocentrismo, Discriminação, Preconceito e Relativismo cultural. Diversidade, Alteridade e Processos identitários, Etnicidade, Relações étnico-raciais (povos indígenas, quilombolas, ciganos, grupos étnicos, etc.) e de gênero/sexualidade. Cidadania, Justiça e Protagonismo social. Antropologia e Direitos Humanos. Educação e Práticas inclusivas.$em$),
     ('LET0568', $em$Línguas de Sinais e minoria linguística; as diferentes línguas de sinais; status da língua de sinais no Brasil; legislação referente à pessoa surda no Brasil; Legislação, formação e atuação referente ao tradutor-intérprete de Libras; introdução à gramática da Libras; organização linguística da LIBRAS para usos formais, informais e cotidianos; vocabulário específico da área do curso.$em$),
     ('TAD0034', $em$Ementa livre dependendo do tipo de assunto proposto para a disciplina de tópicos especiais, incluindo-se redes de sensores para monitoramento e controle e sistemas distribuídos.$em$),
@@ -37,7 +39,14 @@ FROM (VALUES
     ('TAD0062', $em$Evolução dos paradigmas computacionais (Computação móvel e Computação Pervasiva); Sensibilidade ao Contexto; Redes de sensores sem fio; Representação de contexto, coleta e atuação; Plataformas de Redes de sensores sem fio; Middleware; Serviços; Internet das Coisas.$em$),
     ('TAD0064', $em$Considerações sobre Qualidade de Serviço e Redes Convergentes; Conceitos de fibras ópticas; Cabos ópticos; Redes de acesso; FTTX; REDES PON; Emenda óptica: Mecânica e por fusão; Como decapar um cabo de fibra óptica; Montagem do DGO/DIO; Montagem da Caixa de Emenda Óptica (CEO) e da Caixa de Terminação Óptica (CTO); DGOI, CDOI e PTO – Montagem; Ferragens para sustentação de cabos ópticos e acessórios; Lançamento dos cabos ópticos nos postes das concessionárias; Instalação do cabo Drop; Testes em link óptico; Padrão Metroethernet; Configurando uma Rede na prática.$em$),
     ('TAD0065', $em$Preparação dos dados; Modelos preditivos; Modelos descritivos; Seleção/Extração de características e redução de dimensionalidade.$em$),
-    ('TAD0073', $em$Estudo dos gêneros discursivos acadêmicos: resenha, artigo científico e projeto de pesquisa. Instrumentalização para a identificação e o desenvolvimento das estratégias de leitura e de produção desses gêneros discursivos. Estudo e análise dos recursos linguísticos e estilísticos utilizados em sua produção e adequação à norma culta da língua.$em$)
+    ('TAD0066', $em$Conceitos básicos: sistema computacional, interação, interface, usabilidade, experiência de usuário, comunicabilidade, acessibilidade e respeito às diferenças culturais e sociais; Atividade de design; Processo de design de IHC; Espaço de problema e solução de IHC: contexto, usuário, objetivo, domínio, interação, interface e sistema; Representações e ferramentas de design de IHC; Estilos e padrões de interfaces de usuário; Princípios, diretrizes e normas de design; Avaliação de interfaces; Sistemas de ajuda.$em$),
+    ('TAD0067', $em$Revolução 4.0; Redes sociais; Impressão 3D; Robótica; Computação nas nuvens; Mobilidade; Inteligência Artificial; Eletrodomésticos inteligentes; Assistentes Digitais; Internet das coisas; Convergência e integração das Tecnologias Emergentes; Blockchain; Criptomoedas; Fintechs; Escala de soluções; Crescimentos linear e exponencial; Mercados globais; Regulamentação de mercados.$em$),
+    ('TAD0068', $em$Introdução aos problemas de decisão e otimização; Busca estocástica; Visão panorâmica de heurísticas e metaheurísticas; Inteligência de Enxame (swarm intelligence); Algoritmos baseados em populações, de inspiração biológica e natural; Desenvolvimento de sistemas com incorporação de metaheurísticas.$em$),
+    ('TAD0069', $em$Conteúdos flexíveis, definidos pelo professor, considerando a especificidade e o contexto temporal em que a disciplina será oferecida.$em$),
+    ('TAD0070', $em$Conteúdos flexíveis, definidos pelo professor, considerando a especificidade e o contexto temporal em que a disciplina será oferecida.$em$),
+    ('TAD0072', $em$Conteúdos flexíveis, definidos pelo professor, considerando a especificidade e o contexto temporal em que a disciplina será oferecida.$em$),
+    ('TAD0073', $em$Estudo dos gêneros discursivos acadêmicos: resenha, artigo científico e projeto de pesquisa. Instrumentalização para a identificação e o desenvolvimento das estratégias de leitura e de produção desses gêneros discursivos. Estudo e análise dos recursos linguísticos e estilísticos utilizados em sua produção e adequação à norma culta da língua.$em$),
+    ('TAD0473', $em$Aprendizado com redes neurais artificiais; Arquiteturas de redes neurais artificiais; Redes neurais artificiais profundas; Aplicações de redes neurais artificiais profundas.$em$)
 ) AS v(codigo, ementa)
 WHERE c.codigo = v.codigo;
 

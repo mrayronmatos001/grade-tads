@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.28.1
+- Ementas das 11 optativas que não estão no PPC, tiradas da página de cada componente no SIGAA (Línguas Inglesas, Inglês para Fins Acadêmicos, IHC, Tecnologias Emergentes, Metaheurísticas, Tópicos Especiais e Aprendizado Profundo). Agora todas as optativas da grade 2019 têm ementa.
+- O painel da disciplina mostra a fonte certa de cada ementa: PPC ou SIGAA.
+
 ## 2.28.0
 - Ementas de 19 optativas, tiradas das fichas do PPC do TADS (e das alterações aprovadas depois, para Competições de Programação e Leitura e Produção de Textos Acadêmicos).
 - As ementas ficam em `ementas_optativas.json`, que o servidor usa enquanto o banco não tiver o texto; `sql/atualizacao_ementas_optativas.sql` grava no banco.

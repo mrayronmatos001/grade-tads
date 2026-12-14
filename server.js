@@ -9,7 +9,10 @@ const config = require('./config');
 const consultas = require('./consultas');
 const { executar, status } = require('./db');
 const admin = require('./admin');
-const EMENTAS_OPTATIVAS = require('./ementas_optativas.json');
+// ementas das optativas: do PPC e, para as criadas depois dele, do SIGAA
+const { PPC: EMENTAS_PPC, SIGAA: EMENTAS_SIGAA } = require('./ementas_optativas.json');
+const EMENTAS_OPTATIVAS = { ...EMENTAS_PPC, ...EMENTAS_SIGAA };
+const FONTE_EMENTA = Object.fromEntries(Object.keys(EMENTAS_SIGAA).map((c) => [c, 'SIGAA']));
 
 const app = express();
 app.use(express.json({ limit: '20kb' }));
@@ -76,7 +79,7 @@ async function montarOpcoes() {
       codigo: l.codigo, nome: l.nome, creditos: l.creditos, periodo: l.periodo, prerequisitos: l.prerequisitos,
     }));
   });
-  return { estruturas, componentes, optativas, detalhes, ementas };
+  return { estruturas, componentes, optativas, detalhes, ementas, fonteEmenta: FONTE_EMENTA };
 }
 
 app.get('/api/opcoes', async (req, res) => {
