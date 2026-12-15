@@ -334,8 +334,12 @@
     const fora = !naBarraFixa && (r.bottom < 8 || r.top > baixo);
     mostrarBotaoMostrar(fora, r.bottom < 8);
     if (fora || atrasDoBalao(r)) { ponto.classList.remove('visivel'); foco.classList.remove('visivel'); return; }
+    // painel da disciplina aberto (e o alvo fora dele): sem escurecer a tela,
+    // senão o painel fica apagado por baixo do foco
+    const painel = q('#detalhe');
+    const painelPorCima = painel && !painel.hidden && !painel.contains(alvoPonto);
     // o foco só aparece com o balão aberto; quando a pessoa vai fazer, ele sai
-    if (!cartao.classList.contains('compacto') && cartao.classList.contains('visivel')) {
+    if (!painelPorCima && !cartao.classList.contains('compacto') && cartao.classList.contains('visivel')) {
       const folga = 6;
       const raio = parseFloat(getComputedStyle(alvoPonto.matches('.etiqueta') ? alvoPonto.querySelector('span') || alvoPonto : alvoPonto).borderTopLeftRadius) || 10;
       Object.assign(foco.style, {
@@ -344,8 +348,14 @@
       });
       foco.classList.add('visivel');
     } else foco.classList.remove('visivel');
-    ponto.style.left = `${Math.min(r.right - 5, innerWidth - 10)}px`;
-    ponto.style.top = `${Math.max(r.top + 5, 6)}px`;
+    // o ponto vai num canto do alvo que esteja à vista: nada (painel, balão,
+    // broto) pode estar por cima dele; nenhum canto livre, ponto escondido
+    const cantos = [[r.right - 5, r.top + 5], [r.left + 5, r.top + 5], [r.right - 5, r.bottom - 5], [r.left + 5, r.bottom - 5]];
+    const livre = cantos.map(([x, y]) => [Math.min(Math.max(x, 6), innerWidth - 10), Math.max(y, 6)])
+      .find(([x, y]) => { const el = document.elementFromPoint(x, y); return el && (alvoPonto === el || alvoPonto.contains(el)); });
+    if (!livre) { ponto.classList.remove('visivel'); return; }
+    ponto.style.left = `${livre[0]}px`;
+    ponto.style.top = `${livre[1]}px`;
     ponto.classList.add('visivel');
   }
   function mostrarBotaoMostrar(sim, acima = false) {
