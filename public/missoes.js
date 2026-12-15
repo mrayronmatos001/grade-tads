@@ -16,6 +16,8 @@
     const todos = [...document.querySelectorAll(sel)].filter(visivel);
     return todos.find((el) => { const r = el.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight - 90; }) || todos[0];
   };
+  // liberada, com turma no semestre e sem choque: dá para pôr no mural
+  const PLANEJAVEL = '#etiquetas .etiqueta.liberada:not(.planejada):not(.sem-turma):not(.conflito)';
   const NOME_ABA = { prerequisitos: 'Pré-requisitos', libera: 'O que libera', grade: 'Grade completa', disponiveis: 'O que posso cursar' };
 
   // cada missão: onde acontece e, conforme a tela, a dica e o lugar do ponto
@@ -45,14 +47,14 @@
       texto: 'escolha o que vai cursar no próximo semestre.',
       onde: () => (!temHistorico() && !q('#etiquetas .etiqueta.concluida')
         ? { alvo: q('#zonaHistorico .historico-botao'), dica: 'Importe o histórico primeiro: assim o site sabe exatamente o que está liberado para você. Depois, toque uma vez numa disciplina liberada.' }
-        : { alvo: naTela('#etiquetas .etiqueta.liberada:not(.planejada)'), dica: 'Toque uma vez numa disciplina liberada para colocá-la no mural.' }),
+        : { alvo: naTela(PLANEJAVEL), dica: 'Toque uma vez numa disciplina liberada para colocá-la no mural.' }),
     },
     {
       id: 'mural', aba: 'disponiveis', nome: 'mural',
       texto: 'baixe a imagem do seu mural da matrícula.',
       onde: () => (q('#baixarMural')
         ? { alvo: q('#baixarMural'), dica: 'Toque no botão de baixar, no canto de cima do mural.' }
-        : { alvo: naTela('#etiquetas .etiqueta.liberada'), dica: 'O mural aparece quando você escolhe o que vai cursar: toque uma vez numa disciplina liberada.' }),
+        : { alvo: naTela(PLANEJAVEL), dica: 'O mural aparece quando você escolhe o que vai cursar: toque uma vez numa disciplina liberada.' }),
     },
   ];
   const TOTAL = MISSOES.length;
@@ -119,6 +121,7 @@
       else { recolher(true); esconderCartao(); }
     });
     cartao.addEventListener('click', (e) => {
+      if (cartao.classList.contains('compacto') && !e.target.closest('.missao-fechar')) { compactar(false); return; }
       if (e.target.closest('.missao-fechar')) { recolher(true); esconderCartao(); broto.focus(); }
       if (e.target.closest('.missao-mostrar')) mostrarOnde();
       if (e.target.closest('.missao-guardar')) desligar();
@@ -184,6 +187,7 @@
     const ordem = MISSOES.indexOf(m) + 1;
     cartao.className = 'missao-cartao';
     cartao.innerHTML = `
+      <p class="missao-linha" aria-hidden="true"><b>Missão ${esc(m.nome)}</b><span>toque para ver a dica</span></p>
       <div class="missao-cabeca">
         <span class="missao-rotulo">Primeiros passos · ${ordem} de ${TOTAL}</span>
         <button type="button" class="missao-fechar" aria-label="Recolher a missão" data-dica="Recolher">
@@ -196,6 +200,11 @@
     abrirCartao();
     atualizarDica();
     acompanhar();
+  }
+
+  function compactar(sim) {
+    if (!cartao) return;
+    cartao.classList.toggle('compacto', sim);
   }
 
   function abrirCartao() {
@@ -224,7 +233,16 @@
     }
   }
 
+  // contorno suave no próprio alvo, além do ponto
+  let alvoMarcado = null;
+  function marcarAlvo(el) {
+    if (alvoMarcado === el) return;
+    alvoMarcado?.classList.remove('missao-alvo');
+    alvoMarcado = el;
+    el?.classList.add('missao-alvo');
+  }
   function posicionarPonto() {
+    marcarAlvo(alvoPonto && alvoPonto.isConnected && visivel(alvoPonto) ? alvoPonto : null);
     if (!alvoPonto || !alvoPonto.isConnected || !visivel(alvoPonto)) { ponto.classList.remove('visivel'); mostrarBotaoMostrar(false); return; }
     const r = alvoPonto.getBoundingClientRect();
     const fora = r.bottom < 8 || r.top > innerHeight - 8;
@@ -238,7 +256,7 @@
     const b = cartao?.querySelector('.missao-mostrar');
     if (b && b.hidden === sim) b.hidden = !sim;
   }
-  function esconderPonto() { alvoPonto = null; ponto?.classList.remove('visivel'); cancelAnimationFrame(quadro); }
+  function esconderPonto() { alvoPonto = null; marcarAlvo(null); ponto?.classList.remove('visivel'); cancelAnimationFrame(quadro); }
 
   // o ponto acompanha a rolagem; a dica é revista de tempos em tempos
   let ultimaRevisao = 0;
@@ -276,29 +294,38 @@
       virarArvore();
       return;
     }
-    crescer(n);
-    broto.classList.remove('cresceu'); void broto.offsetWidth; broto.classList.add('cresceu');
-    setTimeout(() => faiscas(5, false), 380);
+    // o broto vem para perto, cresce em destaque e volta para o canto
+    broto.classList.remove('celebra'); void broto.offsetWidth; broto.classList.add('celebra');
+    setTimeout(() => { crescer(n); faiscas(8, true); }, 450);
+    setTimeout(() => broto.classList.remove('celebra'), 2300);
     const m = MISSOES.find((x) => x.id === id);
+    // o cartão sai da frente enquanto o broto comemora; volta com o "cumprida"
+    esconderCartao();
+    proximaTempo = setTimeout(() => cumprida(m, n), 1900);
+  }
+
+  function cumprida(m, n) {
     missaoNoCartao = null;
     cartao.className = 'missao-cartao feito';
     cartao.innerHTML = `
       <div class="missao-cabeca"><span class="missao-rotulo">Missão cumprida · ${n} de ${TOTAL}</span></div>
-      <p class="missao-titulo"><b>Missão ${esc(m.nome)}</b> concluída. O broto cresceu.</p>`;
+      <p class="missao-titulo missao-feita"><svg class="missao-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.4 3 3 6-6.4"/></svg>
+        <span><b>Missão ${esc(m.nome)}</b> concluída. O broto cresceu!</span></p>`;
     abrirCartao();
-    proximaTempo = setTimeout(() => { if (!recolhido) mostrarMissao(); else esconderCartao(); }, 2800);
+    proximaTempo = setTimeout(() => { if (!recolhido) mostrarMissao(); else esconderCartao(); }, 2600);
   }
 
   // a virada: o broto se estica, brilha, recolhe na terra e a árvore sobe
   function virarArvore() {
     esconderCartao();
     if (semAnimacao()) { crescer(TOTAL); mostrarFim(); return; }
-    broto.classList.add('virando');
+    broto.classList.add('virando', 'celebra-grande');
     crescer(5);
     broto.querySelector('.broto-anel-cheio').style.strokeDasharray = '100 100';
     setTimeout(() => { faiscas(12, true); broto.classList.add('brilha'); }, 650);
     setTimeout(() => { crescer(TOTAL); }, 900);
-    setTimeout(() => { broto.classList.remove('virando', 'brilha'); mostrarFim(); }, 2300);
+    setTimeout(() => { broto.classList.remove('virando', 'brilha'); }, 2300);
+    setTimeout(() => { broto.classList.remove('celebra-grande'); mostrarFim(); }, 3400);
   }
 
   function mostrarFim() {
@@ -340,7 +367,12 @@
   // as respostas só contam depois que a pessoa mexe na página (a primeira
   // tela abre sozinha e não vale); tocar no broto e no cartão não conta
   let interagiu = false;
-  const marcar = (e) => { if (e.isTrusted && !e.target.closest?.('.broto-area')) interagiu = true; };
+  const marcar = (e) => {
+    if (!e.isTrusted || e.target.closest?.('.broto-area')) return;
+    interagiu = true;
+    // a pessoa foi fazer: o cartão encolhe para uma linha e não cobre a tela
+    if (missaoNoCartao) compactar(true);
+  };
   document.addEventListener('pointerdown', marcar, true);
   document.addEventListener('keydown', marcar, true);
 

@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 2.37.0
+- Primeiros passos:
+  - O cartão da missão não bloqueia mais a tela: assim que a pessoa toca na página, ele encolhe para uma linha ("Missão mural · toque para ver a dica"); tocar nele abre de novo.
+  - A dica de onde tocar ficou mais visível: além do ponto (maior), o lugar certo ganha um contorno verde que respira.
+  - Missão cumprida em destaque: o cartão sai da frente, o broto sai do canto, cresce grande no meio do caminho, solta folhinhas e um anel de luz, e volta ao canto; depois aparece "Missão cumprida" com um visto animado. Na última missão, a árvore nasce ainda maior.
+  - As missões do mural só apontam para disciplinas que dá para pôr no mural (com turma no semestre e sem choque de horário); antes podiam apontar para uma sem turma, que não aceita o toque.
+
 ## 2.36.1
 - Frase de cima: quando o nome da disciplina quebra de linha (como "Trabalho de Conclusão de Curso II" no celular), o marca-texto verde agora pinta todas as linhas; antes só a última ("II") ficava marcada. Também sumiu uma linha fina que aparecia em cima do nome.
 

@@ -1,6 +1,6 @@
 {
   "name": "grade-tads",
-  "version": "2.36.1",
+  "version": "2.37.0",
   "private": true,
   "description": "Consultas à grade curricular do TADS/UFRN em PostgreSQL",
   "author": "Ayron Matos",

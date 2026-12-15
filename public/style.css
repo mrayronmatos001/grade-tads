@@ -2754,3 +2754,58 @@ body.com-detalhe .broto-area { right: calc(min(400px, 100vw - 32px) + 32px); }
 }
 @media print { .broto-area, .missao-ponto { display: none; } }
 .broto[data-n="0"] .broto-anel-cheio { opacity: 0; }
+
+/* ---- 2.37: cartão compacto, destaque do alvo e comemoração em destaque ---- */
+.missao-linha { display: none; }
+.missao-cartao.compacto { padding: 9px 14px; cursor: pointer; width: auto; max-width: min(300px, calc(100vw - 32px)); }
+.missao-cartao.compacto .missao-linha { display: flex; flex-direction: column; gap: 1px; margin: 0; font-size: 0.9rem; line-height: 1.3; }
+.missao-cartao.compacto .missao-linha b { font-family: var(--display); }
+.missao-cartao.compacto .missao-linha span { font-size: 0.78rem; color: var(--tinta-suave); }
+.missao-cartao.compacto > :not(.missao-linha) { display: none; }
+.missao-cartao.compacto:hover { border-color: color-mix(in srgb, var(--broto-cor) 50%, var(--linha)); }
+
+/* o lugar onde tocar: contorno verde que respira, além do ponto */
+.missao-alvo:not(.etiqueta), .etiqueta.missao-alvo > span {
+  outline: 2px solid var(--menta) !important; outline-offset: 3px;
+  animation: missao-alvo-brilho 1.8s ease-in-out infinite;
+}
+@keyframes missao-alvo-brilho {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--menta) 0%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--menta) 28%, transparent); }
+}
+.missao-ponto { width: 14px; height: 14px; margin: -7px 0 0 -7px; box-shadow: 0 0 0 3px var(--folha), 0 2px 6px rgba(20, 14, 70, 0.3); }
+
+/* missão cumprida: o broto sai do canto, cresce grande e volta */
+.broto { z-index: 1; transform-origin: 100% 100%; }
+.broto.celebra { animation: broto-celebra 2.3s cubic-bezier(.34, 1.3, .5, 1); }
+@keyframes broto-celebra {
+  0% { translate: 0 0; scale: 1; box-shadow: 0 10px 28px -12px rgba(20, 14, 70, 0.45); }
+  18% { translate: -24px -36px; scale: 2.1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--broto-cor) 45%, transparent), 0 20px 50px -14px rgba(20, 14, 70, 0.5); }
+  45% { box-shadow: 0 0 0 22px color-mix(in srgb, var(--broto-cor) 0%, transparent), 0 20px 50px -14px rgba(20, 14, 70, 0.5); }
+  78% { translate: -24px -36px; scale: 2.1; }
+  100% { translate: 0 0; scale: 1; }
+}
+.broto.celebra-grande { animation: broto-celebra-grande 3.4s cubic-bezier(.34, 1.3, .5, 1); }
+@keyframes broto-celebra-grande {
+  0% { translate: 0 0; scale: 1; }
+  15% { translate: -40px -60px; scale: 2.7; box-shadow: 0 0 0 0 color-mix(in srgb, var(--broto-cor) 45%, transparent), 0 24px 60px -16px rgba(20, 14, 70, 0.55); }
+  40% { box-shadow: 0 0 0 26px color-mix(in srgb, var(--broto-cor) 0%, transparent), 0 24px 60px -16px rgba(20, 14, 70, 0.55); }
+  85% { translate: -40px -60px; scale: 2.7; }
+  100% { translate: 0 0; scale: 1; }
+}
+.broto.celebra-grande.virando { animation: broto-celebra-grande 3.4s cubic-bezier(.34, 1.3, .5, 1), broto-tremor 0.65s ease-in-out 0.55s; }
+.missao-feita { display: flex; align-items: flex-start; gap: 10px; }
+.missao-check { flex: none; width: 26px; height: 26px; margin-top: -1px; }
+.missao-check circle { fill: var(--broto-cor); transform-origin: center; animation: missao-check-cresce 0.45s cubic-bezier(.34, 1.56, .64, 1); }
+.missao-check path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; animation: missao-check-traco 0.4s ease-out 0.3s forwards; }
+:root[data-tema="escuro"] .missao-check path { stroke: #0f0b2e; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .missao-check path { stroke: #0f0b2e; } }
+@keyframes missao-check-cresce { from { transform: scale(0); } }
+@keyframes missao-check-traco { to { stroke-dashoffset: 0; } }
+@media (max-width: 720px) {
+  @keyframes broto-celebra { 0% { translate: 0 0; scale: 1; } 18% { translate: -16px -30px; scale: 1.9; } 78% { translate: -16px -30px; scale: 1.9; } 100% { translate: 0 0; scale: 1; } }
+  @keyframes broto-celebra-grande { 0% { translate: 0 0; scale: 1; } 15% { translate: -30px -50px; scale: 2.4; } 85% { translate: -30px -50px; scale: 2.4; } 100% { translate: 0 0; scale: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .broto.celebra, .broto.celebra-grande, .missao-alvo:not(.etiqueta), .etiqueta.missao-alvo > span { animation: none; }
+}
