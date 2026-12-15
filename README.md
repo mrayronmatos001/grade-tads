@@ -21,7 +21,7 @@ de Sistemas da UFRN (estruturas 2015 e 2019).
   fluxo (azul) e abre os detalhes com a ementa, e o segundo mostra os pré-requisitos (verde).
   Embaixo ficam as optativas e as horas complementares (o que conta e quanto vale, com busca).
 - **O que posso cursar:** marcação das disciplinas concluídas ou importação do
-  histórico do SIGAA em PDF, lido no próprio navegador.
+  histórico do SIGAA em PDF, lido no próprio navegador; tocar no ponto de um período marca (ou desmarca) o período inteiro.
 - **Mural da matrícula:** um toque numa disciplina liberada a coloca no
   mural do próximo semestre (azul), e o segundo a marca como concluída. As turmas mostram os horários; as que chocam
   com o mural ficam em vermelho. O mural pode ser baixado como imagem.

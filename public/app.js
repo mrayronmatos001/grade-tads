@@ -1245,7 +1245,9 @@ function desenharTrilha(caixa, estrutura) {
   caixa.className = 'trilha';
   caixa.innerHTML = Array.from({ length: total }, (_, i) => i + 1).map((n) => `
     <section class="etapa" data-etapa="${n}">
-      <div class="etapa-marco${porPeriodo ? ' ponto' : ''}" aria-hidden="true"><span>${porPeriodo ? '' : n}</span></div>
+      ${porPeriodo
+        ? `<button type="button" class="etapa-marco ponto" data-marcar-etapa="${n}" aria-label="Marcar ou desmarcar o ${n}º período inteiro como concluído" data-dica="Marcar o período inteiro como concluído"><span></span></button>`
+        : `<div class="etapa-marco" aria-hidden="true"><span>${n}</span></div>`}
       <div class="etapa-corpo">
         <h4>${titulo(n)} <small${dicaLegenda(n)}>${legenda(n)}</small>
           <button type="button" class="etapa-alternar" aria-expanded="true" aria-label="Mostrar ou esconder as disciplinas do período" hidden></button></h4>
@@ -1402,6 +1404,26 @@ function desenharTrilha(caixa, estrutura) {
     if (alternar) {
       alternar.closest('.etapa').classList.toggle('recolhida');
       alternar.setAttribute('aria-expanded', String(!alternar.closest('.etapa').classList.contains('recolhida')));
+      return;
+    }
+    // o ponto do período marca (ou desmarca) todas as disciplinas dele
+    const marco = e.target.closest('[data-marcar-etapa]');
+    if (marco) {
+      const sec = marco.closest('.etapa');
+      const entradas = [...sec.querySelectorAll('.etiqueta:not(.etiqueta-opt) input')];
+      const todas = entradas.length && entradas.every((i) => i.checked);
+      if (todas) {
+        entradas.forEach((i) => { i.checked = false; });
+        desmarcarDependentes();
+      } else {
+        entradas.forEach((i) => {
+          if (plano.tem(i.value)) plano.remover(i.value);
+          i.checked = true;
+          marcarExigidas(i.value);
+        });
+      }
+      marco.dataset.dica = todas ? 'Marcar o período inteiro como concluído' : 'Desmarcar o período inteiro';
+      atualizar();
       return;
     }
     const etiqueta = e.target.closest('.etiqueta');

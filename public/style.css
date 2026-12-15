@@ -2930,3 +2930,20 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 /* horas complementares dentro da grade completa */
 .comp-secao { margin-top: 16px; }
 .comp-secao .comp-busca { margin-bottom: 10px; }
+
+/* o ponto do período é um botão: toque marca/desmarca o período inteiro */
+.trilha button.etapa-marco {
+  padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer;
+  align-self: stretch; -webkit-tap-highlight-color: transparent;
+}
+.trilha button.etapa-marco span { transition: width 200ms ease, height 200ms ease, margin 200ms ease, transform 0.15s, box-shadow 0.2s; }
+.trilha button.etapa-marco:hover span { transform: scale(1.18); box-shadow: 0 0 0 6px color-mix(in srgb, var(--menta) 28%, transparent); }
+.trilha button.etapa-marco:active span { transform: scale(0.92); }
+.trilha button.etapa-marco:focus-visible { outline: none; }
+.trilha button.etapa-marco:focus-visible span { outline: 3px solid var(--foco); outline-offset: 3px; }
+@media (max-width: 720px) { .trilha button.etapa-marco { min-width: 30px; } }
+
+/* "Libera depois" escolhido: sublinhado azul, a cor do que é liberado */
+.modo-cadeia button[aria-checked="true"][data-modo="libera"] { border-bottom-color: var(--azul-ufrn); }
+:root[data-tema="escuro"] .modo-cadeia button[aria-checked="true"][data-modo="libera"] { border-bottom-color: #4fb3ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .modo-cadeia button[aria-checked="true"][data-modo="libera"] { border-bottom-color: #4fb3ff; } }

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.40.3
+- O que posso cursar: tocar no ponto verde de um período marca todas as disciplinas dele como concluídas (e o que elas exigem); tocar de novo desmarca o período inteiro.
+- Pré-requisitos: com "Libera depois" escolhido, o sublinhado fica azul (a cor do que é liberado); "Precisa antes" continua verde.
+
 ## 2.40.2
 - Primeiros passos: o ponto da dica não aparece mais por cima do painel da disciplina nem do balão da missão. Ele vai para um canto do lugar certo que esteja de fato à vista (direito, esquerdo, em cima ou embaixo); se todos estiverem cobertos, fica escondido. Com o painel da disciplina aberto, a tela não escurece por cima dele.
 
