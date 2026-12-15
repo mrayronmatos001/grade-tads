@@ -64,6 +64,11 @@ const NOMES_EVENTO = {
   'acao:baixar_mural': 'Baixou o mural', 'acao:linkedin': 'Publicar no LinkedIn',
   'acao:baixar_desempenho': 'Baixou a imagem do desempenho',
 };
+// primeiros passos: quantos navegadores fizeram cada missão
+const MISSOES_ADMIN = [
+  ['prerequisitos', 'Viu pré-requisitos'], ['libera', 'Viu o que libera'], ['ementa', 'Abriu uma ementa'],
+  ['cursadas', 'Marcou o que cursou'], ['planejar', 'Planejou o semestre'], ['mural', 'Baixou o mural'], ['todas', 'Fez todas'],
+];
 const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const NOMES_ABA = {
   inicio: 'Entrada', buscar: 'Buscar', prerequisitos: 'Pré-requisitos', libera: 'O que libera',
@@ -73,7 +78,7 @@ const NOMES_ZONA = {
   inicio: 'tela inicial', mural: 'mural', desempenho: 'desempenho', trilha: 'lista de disciplinas',
   optativas: 'lista de optativas', escolhida: 'disciplina escolhida',
   historico: 'histórico', detalhe: 'painel de detalhes', pergunta: 'frase', extra: 'área de cima', resposta: 'resposta',
-  abas: 'abas', topo: 'cabeçalho', rodape: 'rodapé', lacuna: 'seletor', pagina: 'página', balao: 'balão',
+  abas: 'abas', topo: 'cabeçalho', rodape: 'rodapé', lacuna: 'seletor', pagina: 'página', balao: 'balão', missoes: 'primeiros passos',
 };
 const NOMES_ID = {
   baixarmural: 'Baixar imagem do mural', limparmural: 'Limpar mural', compartilhardesempenho: 'Publicar no LinkedIn',
@@ -258,6 +263,7 @@ const PARTES = {
   rodape: ['Rodapé', 'links de termos e privacidade'],
   inicio: ['Tela de boas-vindas', 'a tela que aparece ao abrir o site pela primeira vez'],
   balao: ['Balão de dica', 'o balão que aparece ao passar o mouse ou tocar em algo'],
+  missoes: ['Primeiros passos', 'a faixa de missões no alto da página'],
 };
 const NOME_RESULTADO = {
   grade: 'Mapa da grade', buscar: 'Lista de disciplinas', prerequisitos: 'Cadeia de pré-requisitos',
@@ -299,7 +305,7 @@ function mapaPagina(cliques, aba) {
   });
   const layout = { disponiveis: LAYOUT_CURSAR, grade: LAYOUT_GRADE, prerequisitos: LAYOUT_CADEIA, libera: LAYOUT_CADEIA }[aba] || LAYOUT_OUTRAS;
   // a porcentagem conta só as partes que existem nesta aba (mais boas-vindas e balão)
-  const total = [...layout.map(([z]) => z), 'inicio', 'balao'].reduce((s, z) => s + (porZona.get(z) || 0), 0) || 1;
+  const total = [...layout.map(([z]) => z), 'inicio', 'balao', 'missoes'].reduce((s, z) => s + (porZona.get(z) || 0), 0) || 1;
   const altura = Math.max(...layout.map((b) => b[2] + b[4]));
   const max = Math.max(1, ...layout.map(([z]) => porZona.get(z) || 0));
   const nome = (z) => (z === 'resposta' ? NOME_RESULTADO[aba] || PARTES.resposta[0] : PARTES[z][0]);
@@ -321,7 +327,7 @@ function mapaPagina(cliques, aba) {
     </g>`;
   }).join('');
   // o que não é parte fixa da página vai numa linha à parte
-  const fora = ['inicio', 'balao'].filter((z) => porZona.get(z));
+  const fora = ['inicio', 'balao', 'missoes'].filter((z) => porZona.get(z));
   return `<svg class="adm-pagina" viewBox="-2 -2 304 ${altura + 4}" role="img" aria-label="Cliques em cada parte da aba ${esc(nomeAba(aba))}">${blocos}</svg>
     <p class="adm-pagina-nota">Mais escuro = mais cliques. Passe o mouse ou toque num bloco para ver o que ele é.
     ${fora.length ? `<br>Fora da página: ${fora.map((z) => `${esc(PARTES[z][0])} ${pct(porZona.get(z), total)}%`).join(' · ')}` : ''}</p>`;
@@ -416,7 +422,9 @@ async function carregarUso() {
       points="${ult7.map((v, i) => `${(i / 6) * 68 + 1},${22 - (v / max7) * 20}`).join(' ')}"/></svg>`;
 
     const abas = d.eventos.filter((e) => e.evento.startsWith('aba:')).map((e) => ({ chave: e.evento.slice(4), total: e.total }));
-    const acoes = d.eventos.filter((e) => e.evento.startsWith('acao:'));
+    const acoes = d.eventos.filter((e) => e.evento.startsWith('acao:') && !e.evento.startsWith('acao:missao'));
+    const totalMissao = (id) => d.eventos.find((e) => e.evento === (id === 'todas' ? 'acao:missoes_todas' : `acao:missao_${id}`))?.total || 0;
+    const missoes = MISSOES_ADMIN.map(([id, rotulo]) => ({ rotulo, total: totalMissao(id), dica: `${rotulo} (primeiros passos)` }));
 
     caixa.innerHTML = `
       <h2 id="tituloUso">Acessos <small>contando desde ${esc(desde)} · ${plural(t.tudo, 'visita', 'visitas')} no total</small></h2>
@@ -434,6 +442,8 @@ async function carregarUso() {
         </div>
         <div class="adm-cartao-graf adm-largo"><h3>Quando usam <small>dia da semana × hora</small></h3>${mapaSemana(d.mapa)}</div>
         <div class="adm-cartao-graf"><h3>Abas mais abertas</h3>${barraParticipacao(abas)}</div>
+        <div class="adm-cartao-graf"><h3>Primeiros passos <small>quantas pessoas fizeram cada missão</small></h3>
+          ${missoes.some((m) => m.total) ? barras(missoes, 'var(--menta)').replace('<ol class="adm-barras">', '<ol class="adm-barras adm-funil">') : '<p class="adm-uso-vazio">Ninguém fez uma missão ainda.</p>'}</div>
         <div class="adm-cartao-graf"><h3>O que fizeram</h3>
           <div class="adm-acoes">${acoes.length ? acoes.map((e) => `
             <div class="adm-acao" data-dica="${esc(NOMES_EVENTO[e.evento] || e.evento)}: ${num(e.total)} vezes">

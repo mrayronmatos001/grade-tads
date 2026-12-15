@@ -13,7 +13,7 @@
     .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
 
   const ZONAS = [
-    ['.inicio-caixa', 'inicio'], ['.balao', 'balao'], ['.escolha-painel', 'lacuna'],
+    ['.inicio-caixa', 'inicio'], ['.balao', 'balao'], ['.missoes', 'missoes'], ['.escolha-painel', 'lacuna'],
     ['#plano', 'mural'], ['#desempenho', 'desempenho'], ['#etiquetas', 'trilha'],
     ['#zonaHistorico, #avisoHistorico', 'historico'], ['.detalhe', 'detalhe'],
     ['#frase', 'pergunta'], ['#extra', 'extra'],
@@ -25,6 +25,8 @@
 
   // o que foi clicado, em poucas palavras e sem nada que a pessoa digitou
   function alvoDe(el) {
+    const missao = el.closest('[data-missao]');
+    if (missao) return `missao:${slug(missao.dataset.missao)}`;
     // o que abre o painel da disciplina (ementa): mural, optativas, Buscar, escolhida, chips do painel
     const ementa = el.closest('[data-ver], [data-ver-opt], [data-ver-detalhe], .detalhe [data-ir]');
     if (ementa) return `ementa:${slug(ementa.dataset.ver || ementa.dataset.verOpt || ementa.dataset.verDetalhe || ementa.dataset.ir)}`;

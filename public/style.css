@@ -2527,3 +2527,83 @@ button.no-alvo:focus-visible, button.no-fonte:focus-visible { outline: 2px solid
 :where(:root[data-tema="escuro"]) .carga { border-color: color-mix(in srgb, var(--menta) 30%, var(--linha)); }
 :where(:root[data-tema="escuro"]) .carga-fill { background: color-mix(in srgb, var(--menta) 50%, transparent); }
 :where(:root[data-tema="escuro"]) .carga i { color: #8ff0bd; }
+
+/* ===== primeiros passos (missões) ===== */
+.missoes {
+  background: var(--folha);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  margin: 0 0 14px;
+  overflow: hidden;
+}
+.missoes[hidden] { display: none; }
+.missoes-barra { display: flex; align-items: stretch; }
+.missoes-resumo {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 6px 11px 18px;
+  background: none; border: 0; color: var(--tinta); font: inherit; text-align: left; cursor: pointer;
+}
+.missoes-titulo { font-family: var(--display); font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+.missoes-progresso {
+  flex: none; width: 84px; height: 6px; border-radius: 99px;
+  background: color-mix(in srgb, var(--tinta) 12%, transparent); overflow: hidden;
+}
+.missoes-progresso i { display: block; height: 100%; border-radius: inherit; background: var(--menta); transition: width 0.5s ease; }
+.missoes-conta { flex: none; font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.missoes-linha {
+  flex: 1; min-width: 0; color: var(--tinta-suave); font-size: 0.88rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.missoes-linha b { color: var(--tinta); font-weight: 600; }
+.missoes-seta { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--tinta-suave); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+.missoes-resumo[aria-expanded="true"] .missoes-seta { transform: rotate(180deg); }
+.missoes-fechar {
+  flex: none; width: 44px; display: grid; place-items: center;
+  background: none; border: 0; color: var(--tinta-suave); cursor: pointer;
+}
+.missoes-fechar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.missoes-fechar:hover, .missoes-resumo:hover .missoes-seta { color: var(--tinta); stroke: var(--tinta); }
+
+.missoes-lista {
+  list-style: none; margin: 0; padding: 4px 10px 12px;
+  border-top: 1px solid var(--linha);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px;
+}
+.missoes-lista[hidden] { display: none; }
+.missao {
+  width: 100%; display: flex; align-items: flex-start; gap: 11px;
+  padding: 10px 8px; border: 0; border-radius: 10px;
+  background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer;
+}
+.missao:hover { background: color-mix(in srgb, var(--tinta) 6%, transparent); }
+.missao-marca {
+  flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--tinta) 30%, transparent);
+  display: grid; place-items: center;
+}
+.missao-marca svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.missao.feita .missao-marca { background: var(--baoba); border-color: var(--baoba); }
+.missao.feita .missao-marca svg { opacity: 1; }
+.missao-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.missao-texto b { font-weight: 600; font-size: 0.92rem; line-height: 1.3; }
+.missao-texto small { color: var(--tinta-suave); font-size: 0.8rem; line-height: 1.35; }
+.missao.feita .missao-texto b { color: var(--tinta-suave); font-weight: 500; }
+
+.missoes.pronto { border-color: color-mix(in srgb, var(--menta) 55%, var(--linha)); }
+.missoes.comemora .missoes-progresso i { animation: missao-brilho 1.2s ease; }
+@keyframes missao-brilho { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--menta) 35%, transparent); } }
+
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 900px) { .missoes-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .missoes { border-radius: 14px; margin-bottom: 12px; }
+  .missoes-resumo { flex-wrap: wrap; gap: 6px 10px; padding: 10px 4px 10px 14px; }
+  .missoes-progresso { flex: 1; width: auto; min-width: 50px; }
+  .missoes-linha { order: 5; flex-basis: 100%; font-size: 0.84rem; }
+  .missoes-lista { grid-template-columns: 1fr; padding: 2px 6px 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .missoes-progresso i, .missoes-seta { transition: none; } .missoes.comemora .missoes-progresso i { animation: none; } }
+.rodape-link { margin-left: 12px; padding: 0; background: none; border: 0; font: inherit; color: var(--tinta-suave); text-decoration: underline; cursor: pointer; }
+.rodape-link:hover { color: var(--tinta); }

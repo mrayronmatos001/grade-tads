@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 2.35.0
+- Primeiros passos: uma faixa no alto da página com seis missões para aprender a usar o site.
+  - Ver os pré-requisitos de uma disciplina, ver o que ela libera, abrir uma ementa, marcar o que já cursou, escolher o que vai cursar e baixar o mural.
+  - Cada missão se completa sozinha quando a pessoa faz a ação (as telas que abrem sozinhas não contam). Tocar numa missão leva até o lugar dela.
+  - Dá para esconder no "×"; depois de tudo feito a faixa some, e o link "Primeiros passos" no rodapé traz de volta.
+  - O progresso fica só no navegador.
+- Painel do administrador: novo quadro "Primeiros passos" com quantas pessoas fizeram cada missão; cliques na faixa entram no mapa de cliques.
+
 ## 2.34.2
 - Modo escuro: as disciplinas marcadas como "vou cursar" voltaram a ter contorno azul (estavam com o contorno verde das liberadas).
 

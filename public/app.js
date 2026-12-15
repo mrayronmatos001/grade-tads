@@ -1388,6 +1388,8 @@ function mostrar(dados) {
     ${desenharResposta(tipoAtual, dados, ultimoContexto)}</section>`;
   prepararLigacoes();
   prepararMapas();
+  // as missões de "primeiros passos" escutam isto
+  document.dispatchEvent(new CustomEvent('grade:resposta', { detail: { tipo: tipoAtual } }));
   if (ancoraPendente) {
     const alvo = document.getElementById(ancoraPendente);
     ancoraPendente = null;
