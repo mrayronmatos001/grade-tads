@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.37.1
+- O que posso cursar: tocar numa disciplina liberada que não tem turma no semestre (cartão tracejado) ou que choca horário não fazia nada, porque ela não entra no mural, e a pessoa ficava sem conseguir marcá-la. Agora o toque segue o ciclo e marca como concluída, com o aviso "não tem turma em 2027.1: marcada como concluída. Toque de novo para desmarcar." A legenda ganhou "1 toque conclui" no item sem turma.
+
 ## 2.37.0
 - Primeiros passos:
   - O cartão da missão não bloqueia mais a tela: assim que a pessoa toca na página, ele encolhe para uma linha ("Missão mural · toque para ver a dica"); tocar nele abre de novo.

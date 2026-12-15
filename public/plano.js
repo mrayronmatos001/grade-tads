@@ -122,6 +122,8 @@
         window.registrarUso?.('acao:planejar');
         return true;
       },
+      // não coube no mural (sem turma ou choque): o toque marca como concluída
+      foiConcluida() { if (aviso) aviso = `${aviso.replace(/\.$/, '')}: marcada como concluída. Toque de novo para desmarcar.`; },
       remover(codigo) { planejadas.delete(codigo); aviso = ''; },
       limpar() { planejadas.clear(); aviso = ''; },
       estado: () => ({ periodo, planejadas: Object.fromEntries(planejadas) }),

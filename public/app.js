@@ -604,7 +604,7 @@ function montarFrase() {
         <li><span class="leg-cartao conc"></span>concluída <small>2 toques</small></li>
         <li><span class="leg-cartao lib"></span>liberada</li>
         <li><span class="leg-cartao bloq"></span>bloqueada</li>
-        <li><span class="leg-cartao sem"></span>sem turma no semestre</li>
+        <li><span class="leg-cartao sem"></span>sem turma no semestre <small>1 toque conclui</small></li>
         <li><small>3 toques desmarca</small></li>
       </ul>
       <div class="etiquetas" id="etiquetas"></div>
@@ -1258,7 +1258,13 @@ function desenharTrilha(caixa, estrutura) {
       entrada.checked = false;
       desmarcarDependentes();
     } else if (satisfeita(codigo, marcadas())) {
-      plano.adicionar(codigo);
+      // sem turma no semestre ou chocando horário, não entra no mural:
+      // o toque segue o ciclo e marca como concluída (antes não fazia nada)
+      if (!plano.adicionar(codigo)) {
+        entrada.checked = true;
+        marcarExigidas(codigo);
+        plano.foiConcluida();
+      }
     } else {
       entrada.checked = true;
       marcarExigidas(codigo);
