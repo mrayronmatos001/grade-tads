@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.37.3
+- Última missão (baixar o mural): a janela de download do celular cobria a tela bem na hora em que o broto virava a árvore do TADS. Agora a transformação espera a pessoa voltar para a página (o foco volta, a página reaparece ou ela toca na tela; no máximo 8 s) e só então acontece.
+
 ## 2.37.2
 - Missão da ementa: agora só conta quando a ementa aparece de verdade no painel. Com o painel compacto, o destaque vai no "Ver mais"; depois, na seção Ementa ("Role o painel até a ementa"). Vale abrir a disciplina de qualquer aba.
 - Recompensa no tempo certo: se a missão é cumprida com o painel aberto no celular (que esconde o broto), a animação do broto crescendo espera o painel fechar.

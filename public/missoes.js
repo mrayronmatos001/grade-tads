@@ -302,7 +302,7 @@
   // Missão cumprida: o broto cresce e a próxima aparece
   // -------------------------------------------------------------------
   let proximaTempo = null;
-  function completar(id) {
+  function completar(id, { depoisDoDownload = false } = {}) {
     if (estado.fechado || feita(id) || !MISSOES.some((m) => m.id === id)) return;
     estado.feitas.push(id);
     gravar();
@@ -310,9 +310,40 @@
     const n = feitas();
     esconderPonto();
     clearTimeout(proximaTempo);
+    // baixar o mural abre a janela de download do navegador por cima da
+    // página: a festa espera a pessoa voltar para a página
+    if (depoisDoDownload) { esperarVolta(id); return; }
     // painel aberto no celular esconde o broto: a recompensa espera ele fechar
     if (!brotoAVista()) { comemoracaoPendente = id; esperarBroto(); return; }
     comemorar(id, n);
+  }
+
+  // volta da janela de download: foco de novo, página visível de novo ou um
+  // toque na página (no mínimo 1,5 s depois); sem nada disso, em 8 s
+  function esperarVolta(id) {
+    esconderCartao();
+    const inicio = Date.now();
+    let feito = false;
+    const limpar = () => {
+      removeEventListener('focus', aoVoltar);
+      document.removeEventListener('visibilitychange', aoVoltar);
+      document.removeEventListener('pointerdown', aoVoltar, true);
+      clearTimeout(limite);
+    };
+    function aoVoltar() {
+      if (feito || document.visibilityState === 'hidden') return;
+      const falta = 1500 - (Date.now() - inicio);
+      if (falta > 0) { setTimeout(aoVoltar, falta); return; }
+      feito = true; limpar();
+      setTimeout(() => {
+        if (!brotoAVista()) { comemoracaoPendente = id; esperarBroto(); return; }
+        comemorar(id, feitas());
+      }, 500);
+    }
+    addEventListener('focus', aoVoltar);
+    document.addEventListener('visibilitychange', aoVoltar);
+    document.addEventListener('pointerdown', aoVoltar, true);
+    const limite = setTimeout(aoVoltar, 8000);
   }
 
   // o broto está na tela (no celular, some enquanto o painel da disciplina está aberto)
@@ -433,7 +464,7 @@
   const conferirDepois = () => { clearTimeout(espera); espera = setTimeout(conferirTela, 400); };
   document.addEventListener('click', (e) => {
     if (!e.isTrusted) return;
-    if (e.target.closest?.('#baixarMural')) completar('mural');
+    if (e.target.closest?.('#baixarMural')) completar('mural', { depoisDoDownload: true });
     conferirDepois();
   }, true);
   document.addEventListener('change', conferirDepois, true);
