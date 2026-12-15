@@ -2810,32 +2810,29 @@ body.com-detalhe .broto-area { right: calc(min(400px, 100vw - 32px) + 32px); }
   .broto.celebra, .broto.celebra-grande, .missao-alvo:not(.etiqueta), .etiqueta.missao-alvo > span { animation: none; }
 }
 
-/* aviso no meio da tela (ex.: disciplina sem turma no semestre) */
+/* aviso no meio da tela (ex.: disciplina sem turma no semestre): pequeno, some sozinho */
 .aviso-central {
   position: fixed; z-index: 70; left: 50%; top: 50%;
-  width: min(360px, calc(100vw - 40px));
-  padding: 20px 20px 16px; text-align: center;
-  background: var(--folha); color: var(--tinta);
-  border: 1px solid var(--linha); border-radius: 18px;
-  box-shadow: 0 0 0 100vmax rgba(15, 10, 45, 0.28), 0 24px 60px -20px rgba(15, 10, 45, 0.55);
-  opacity: 0; visibility: hidden; transform: translate(-50%, -46%) scale(0.95);
-  transition: opacity 0.2s, transform 0.28s cubic-bezier(.34, 1.4, .64, 1), visibility 0s 0.28s;
+  width: max-content; max-width: min(300px, calc(100vw - 48px));
+  padding: 11px 16px 12px; text-align: center;
+  background: #1c1645; color: #f4f3ff;
+  border-radius: 14px;
+  box-shadow: 0 16px 40px -14px rgba(15, 10, 45, 0.55);
+  opacity: 0; visibility: hidden; transform: translate(-50%, -44%) scale(0.96);
+  transition: opacity 0.18s, transform 0.25s cubic-bezier(.34, 1.4, .64, 1), visibility 0s 0.25s;
   cursor: pointer;
 }
-.aviso-central.visivel { opacity: 1; visibility: visible; transform: translate(-50%, -50%); transition: opacity 0.2s, transform 0.28s cubic-bezier(.34, 1.4, .64, 1); }
-.aviso-central-ic {
-  width: 40px; height: 40px; padding: 8px; margin: 0 auto 10px; display: block; border-radius: 12px;
-  fill: none; stroke: var(--baoba-texto, var(--baoba)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-  background: color-mix(in srgb, var(--menta) 18%, transparent);
+.aviso-central.visivel { opacity: 1; visibility: visible; transform: translate(-50%, -50%); transition: opacity 0.18s, transform 0.25s cubic-bezier(.34, 1.4, .64, 1); }
+.aviso-central p { margin: 0; font-size: 0.84rem; line-height: 1.45; color: rgba(244, 243, 255, 0.8); }
+.aviso-central p b { display: block; margin-bottom: 2px; font-size: 0.92rem; font-weight: 700; color: #fff; }
+:root[data-tema="escuro"] .aviso-central { background: #f4f3ff; color: #1c1645; }
+:root[data-tema="escuro"] .aviso-central p { color: rgba(28, 22, 69, 0.78); }
+:root[data-tema="escuro"] .aviso-central p b { color: #1c1645; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .aviso-central { background: #f4f3ff; color: #1c1645; }
+  :root:not([data-tema="claro"]) .aviso-central p { color: rgba(28, 22, 69, 0.78); }
+  :root:not([data-tema="claro"]) .aviso-central p b { color: #1c1645; }
 }
-.aviso-central p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: var(--tinta-suave); }
-.aviso-central p b { display: block; margin-bottom: 4px; font-family: var(--display); font-size: 1.05rem; line-height: 1.35; color: var(--tinta); }
-.aviso-central-ok {
-  margin-top: 14px; padding: 8px 22px; border: 0; border-radius: 99px;
-  background: var(--baoba); color: #fff; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer;
-}
-:root[data-tema="escuro"] .aviso-central-ok { background: var(--menta); color: #0f0b2e; }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .aviso-central-ok { background: var(--menta); color: #0f0b2e; } }
 @media (prefers-reduced-motion: reduce) { .aviso-central { transition: none; } }
 
 /* indica rolar a tela até o lugar da missão */
@@ -2884,3 +2881,16 @@ body.com-detalhe .broto-area { right: calc(min(400px, 100vw - 32px) + 32px); }
 }
 .missao-cartao.feito .missao-titulo { margin-bottom: 2px; }
 @media (prefers-reduced-motion: reduce) { .missao-cartao.feito { animation: none; background: var(--broto-cor); } }
+
+/* foco da dica: a tela escurece e só o lugar certo fica aceso */
+.missao-foco {
+  position: fixed; z-index: 43; pointer-events: none;
+  box-shadow: 0 0 0 200vmax rgba(14, 10, 40, 0.5);
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.3s, visibility 0s 0.3s, left 0.35s cubic-bezier(.3, .8, .3, 1), top 0.35s cubic-bezier(.3, .8, .3, 1), width 0.35s cubic-bezier(.3, .8, .3, 1), height 0.35s cubic-bezier(.3, .8, .3, 1);
+}
+.missao-foco.visivel { opacity: 1; visibility: visible; transition: opacity 0.3s, left 0.35s cubic-bezier(.3, .8, .3, 1), top 0.35s cubic-bezier(.3, .8, .3, 1), width 0.35s cubic-bezier(.3, .8, .3, 1), height 0.35s cubic-bezier(.3, .8, .3, 1); }
+:root[data-tema="escuro"] .missao-foco { box-shadow: 0 0 0 200vmax rgba(5, 3, 18, 0.62); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .missao-foco { box-shadow: 0 0 0 200vmax rgba(5, 3, 18, 0.62); } }
+.missao-ponto { z-index: 47; }
+@media (prefers-reduced-motion: reduce) { .missao-foco { transition: opacity 0.2s; } }

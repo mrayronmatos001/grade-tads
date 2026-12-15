@@ -291,6 +291,11 @@ async function enviarPedido(e) {
   }
 }
 
+// toques em disciplinas que não vão para o mural (valem a visita toda)
+const toquesSemMural = {};
+let avisouSemMural = false;
+let primeiraSemMural = null;
+
 // aviso no meio da tela, curto, que some sozinho (ou ao tocar)
 let avisoCentralTempo = null;
 function avisoCentral(titulo, texto) {
@@ -303,15 +308,12 @@ function avisoCentral(titulo, texto) {
     caixa.addEventListener('click', () => esconderAvisoCentral());
     document.body.append(caixa);
   }
-  caixa.innerHTML = `
-    <svg class="aviso-central-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M9.5 14.5l5 3M14.5 14.5l-5 3"/></svg>
-    <p><b>${esc(titulo)}</b>${esc(texto)}</p>
-    <button type="button" class="aviso-central-ok">Entendi</button>`;
+  caixa.innerHTML = `<p><b>${esc(titulo)}</b>${esc(texto)}</p>`;
   caixa.classList.remove('visivel');
   void caixa.offsetWidth;
   caixa.classList.add('visivel');
   clearTimeout(avisoCentralTempo);
-  avisoCentralTempo = setTimeout(esconderAvisoCentral, 7000);
+  avisoCentralTempo = setTimeout(esconderAvisoCentral, 5000);
 }
 // um toque fora fecha o aviso
 document.addEventListener('pointerdown', (e) => {
@@ -1277,19 +1279,22 @@ function desenharTrilha(caixa, estrutura) {
     mostrarDisponiveis(estrutura, feitas);
   };
 
-  const toquesSemMural = {};
   // ciclo de toques: nada -> cursar no próximo semestre (azul) -> concluída -> nada
   // (a que ainda não está liberada vai direto para concluída)
   const tocar = (codigo) => {
     const entrada = caixaDe(codigo);
     if (!entrada) return;
     // liberada que não pode ir para o mural (sem turma ou choque): explica o
-    // motivo no 1º toque e de novo a cada 3 toques nela (4º, 7º...)
+    // motivo no primeiro toque desse tipo; depois, só a cada 3 toques na mesma
+    let motivo = null;
     if (!plano.tem(codigo) && satisfeita(codigo, marcadas())) {
-      const motivo = plano.porQueNao(codigo);
-      if (motivo) {
+      const porque = plano.porQueNao(codigo);
+      if (porque) {
         toquesSemMural[codigo] = (toquesSemMural[codigo] || 0) + 1;
-        if (toquesSemMural[codigo] % 3 === 1) avisoCentral(motivo.titulo, motivo.texto);
+        // a do primeiro aviso conta de 3 em 3 a partir dele (1º, 4º, 7º...);
+        // as outras, a partir do zero (3º, 6º, 9º...)
+        if (!avisouSemMural) { avisouSemMural = true; primeiraSemMural = codigo; motivo = porque; }
+        else if ((toquesSemMural[codigo] - (codigo === primeiraSemMural ? 1 : 0)) % 3 === 0) motivo = porque;
       }
     }
     if (plano.tem(codigo)) {
@@ -1312,6 +1317,7 @@ function desenharTrilha(caixa, estrutura) {
       marcarExigidas(codigo);
     }
     atualizar();
+    if (motivo) avisoCentral(motivo.titulo, `${motivo.texto} ${entrada.checked ? 'Ficou como concluída; toque de novo para desmarcar.' : 'Toque de novo para marcar como concluída.'}`);
   };
   caixa.onchange = null;
   // recolhe os períodos já completos (depois de importar o histórico ou ao reabrir a página)

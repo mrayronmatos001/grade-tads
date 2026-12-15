@@ -103,7 +103,7 @@
     <span class="broto-arvore" aria-hidden="true"></span>
     <span class="broto-brilho" aria-hidden="true"></span>`;
 
-  let area = null, broto = null, cartao = null, ponto = null, rolar = null;
+  let area = null, broto = null, cartao = null, ponto = null, rolar = null, foco = null;
 
   function montar() {
     area = document.createElement('div');
@@ -126,7 +126,11 @@
     rolar.className = 'missao-rolar';
     rolar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></svg><span></span>';
     rolar.addEventListener('click', mostrarOnde);
-    document.body.append(ponto, rolar);
+    // a tela escurece e só o lugar da dica fica aceso (não bloqueia o toque)
+    foco = document.createElement('div');
+    foco.className = 'missao-foco';
+    foco.setAttribute('aria-hidden', 'true');
+    document.body.append(foco, ponto, rolar);
 
     broto.addEventListener('click', () => {
       if (feitas() === TOTAL) { if (cartao.hidden) mostrarFim(); else esconderCartao(); return; }
@@ -270,7 +274,7 @@
   }
   function posicionarPonto() {
     marcarAlvo(alvoPonto && alvoPonto.isConnected && visivel(alvoPonto) ? alvoPonto : null);
-    if (!alvoPonto || !alvoPonto.isConnected || !visivel(alvoPonto)) { ponto.classList.remove('visivel'); mostrarBotaoMostrar(false); return; }
+    if (!alvoPonto || !alvoPonto.isConnected || !visivel(alvoPonto)) { ponto.classList.remove('visivel'); foco?.classList.remove('visivel'); mostrarBotaoMostrar(false); return; }
     const r = alvoPonto.getBoundingClientRect();
     // a barra de abas do celular fica fixa embaixo: a aba está sempre à vista
     const naBarraFixa = !!alvoPonto.closest('#tipos') && getComputedStyle(q('#tipos')).position === 'fixed';
@@ -278,7 +282,17 @@
     const baixo = innerHeight - (innerWidth <= 720 ? 80 : 8);
     const fora = !naBarraFixa && (r.bottom < 8 || r.top > baixo);
     mostrarBotaoMostrar(fora, r.bottom < 8);
-    if (fora) { ponto.classList.remove('visivel'); return; }
+    if (fora) { ponto.classList.remove('visivel'); foco.classList.remove('visivel'); return; }
+    // o foco só aparece com o balão aberto; quando a pessoa vai fazer, ele sai
+    if (!cartao.classList.contains('compacto') && cartao.classList.contains('visivel')) {
+      const folga = 6;
+      const raio = parseFloat(getComputedStyle(alvoPonto.matches('.etiqueta') ? alvoPonto.querySelector('span') || alvoPonto : alvoPonto).borderTopLeftRadius) || 10;
+      Object.assign(foco.style, {
+        left: `${r.left - folga}px`, top: `${r.top - folga}px`,
+        width: `${r.width + folga * 2}px`, height: `${r.height + folga * 2}px`, borderRadius: `${raio + folga}px`,
+      });
+      foco.classList.add('visivel');
+    } else foco.classList.remove('visivel');
     ponto.style.left = `${Math.min(r.right - 5, innerWidth - 10)}px`;
     ponto.style.top = `${Math.max(r.top + 5, 6)}px`;
     ponto.classList.add('visivel');
@@ -292,7 +306,7 @@
     rolar.classList.toggle('acima', acima);
     rolar.classList.toggle('visivel', sim && brotoAVista());
   }
-  function esconderPonto() { alvoPonto = null; marcarAlvo(null); ponto?.classList.remove('visivel'); rolar?.classList.remove('visivel'); cancelAnimationFrame(quadro); }
+  function esconderPonto() { alvoPonto = null; marcarAlvo(null); ponto?.classList.remove('visivel'); rolar?.classList.remove('visivel'); foco?.classList.remove('visivel'); cancelAnimationFrame(quadro); }
 
   // o ponto acompanha a rolagem; a dica é revista de tempos em tempos
   let ultimaRevisao = 0;
