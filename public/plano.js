@@ -125,8 +125,8 @@
       // por que a disciplina não pode ir para o mural (ou '' se pode)
       porQueNao(codigo) {
         const r = encaixe(codigo);
-        if (r.semTurma) return { titulo: `${nomeCurto(codigo)} não tem turma em ${periodo}`, texto: 'É de outro semestre, por isso não vai para o mural.' };
-        if (r.choques) return { titulo: `${nomeCurto(codigo)} choca com ${r.choques.map(nomeCurto).join(' e ')}`, texto: 'Tire a outra do mural para colocar esta.' };
+        if (r.semTurma) return { titulo: `Sem turma em ${periodo}`, texto: '“Vou cursar” indisponível' };
+        if (r.choques) return { titulo: `Choca com ${r.choques.map(nomeCurto).join(' e ')}`, texto: '“Vou cursar” indisponível' };
         return null;
       },
       // não coube no mural (sem turma ou choque): o toque marca como concluída

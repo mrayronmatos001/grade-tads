@@ -308,12 +308,14 @@ function avisoCentral(titulo, texto) {
     caixa.addEventListener('click', () => esconderAvisoCentral());
     document.body.append(caixa);
   }
-  caixa.innerHTML = `<p><b>${esc(titulo)}</b>${esc(texto)}</p>`;
+  caixa.innerHTML = `
+    <svg class="aviso-central-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M9.5 13.5l5 4.5M14.5 13.5l-5 4.5"/></svg>
+    <p><b>${esc(titulo)}</b>${esc(texto)}</p>`;
   caixa.classList.remove('visivel');
   void caixa.offsetWidth;
   caixa.classList.add('visivel');
   clearTimeout(avisoCentralTempo);
-  avisoCentralTempo = setTimeout(esconderAvisoCentral, 5000);
+  avisoCentralTempo = setTimeout(esconderAvisoCentral, 3200);
 }
 // um toque fora fecha o aviso
 document.addEventListener('pointerdown', (e) => {
@@ -1317,7 +1319,7 @@ function desenharTrilha(caixa, estrutura) {
       marcarExigidas(codigo);
     }
     atualizar();
-    if (motivo) avisoCentral(motivo.titulo, `${motivo.texto} ${entrada.checked ? 'Ficou como concluída; toque de novo para desmarcar.' : 'Toque de novo para marcar como concluída.'}`);
+    if (motivo) avisoCentral(motivo.titulo, motivo.texto);
   };
   caixa.onchange = null;
   // recolhe os períodos já completos (depois de importar o histórico ou ao reabrir a página)

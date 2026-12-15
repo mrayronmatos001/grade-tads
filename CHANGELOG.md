@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.39.1
+- Aviso de disciplina sem turma: verde e de bater o olho, com o ícone de calendário riscado, "Sem turma em 2027.1" e "“Vou cursar” indisponível" (no choque: "Choca com X"). Some em 3 s ou ao tocar.
+
 ## 2.39.0
 - Primeiros passos: com o balão da missão aberto, a tela escurece e só o lugar da dica fica aceso, como um holofote que acompanha a rolagem e muda de lugar com animação. O toque passa direto para o lugar aceso; ao tocar na página, o balão encolhe e a tela volta ao normal.
 - Aviso de disciplina sem turma: menor e mais discreto (um balão escuro e curto no meio da tela, sem fundo escurecido e sem botão; some em 5 s ou ao tocar). Aparece na primeira vez que a pessoa toca numa disciplina assim; depois, só a cada 3 toques na mesma (a do primeiro aviso, no 4º, 7º…; as outras, no 3º, 6º…). O texto diz se ela ficou como concluída ou foi desmarcada.
