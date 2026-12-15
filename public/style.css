@@ -2861,3 +2861,26 @@ body.com-detalhe .broto-area { right: calc(min(400px, 100vw - 32px) + 32px); }
 }
 @media (prefers-reduced-motion: reduce) { .missao-rolar svg { animation: none; } }
 @media print { .missao-rolar, .aviso-central { display: none; } }
+
+/* missão cumprida: o balão se enche de verde da esquerda para a direita */
+.missao-cartao.feito {
+  border-color: var(--broto-cor);
+  background: linear-gradient(90deg, var(--broto-cor) 50%, var(--folha) 50%) right / 201% 100% no-repeat;
+  animation: missao-enche 0.75s cubic-bezier(.6, 0, .3, 1) 0.15s forwards;
+}
+@keyframes missao-enche { to { background-position: left; } }
+.missao-cartao.feito::after { background: var(--broto-cor); border-color: var(--broto-cor); }
+.missao-cartao.feito .missao-rotulo,
+.missao-cartao.feito .missao-titulo { transition: color 0.3s 0.45s; color: #fff; }
+.missao-cartao.feito .missao-check circle { fill: #fff; }
+.missao-cartao.feito .missao-check path { stroke: var(--broto-cor); }
+:root[data-tema="escuro"] .missao-cartao.feito .missao-rotulo,
+:root[data-tema="escuro"] .missao-cartao.feito .missao-titulo { color: #0f0b2e; }
+:root[data-tema="escuro"] .missao-cartao.feito .missao-check circle { fill: #0f0b2e; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .missao-cartao.feito .missao-rotulo,
+  :root:not([data-tema="claro"]) .missao-cartao.feito .missao-titulo { color: #0f0b2e; }
+  :root:not([data-tema="claro"]) .missao-cartao.feito .missao-check circle { fill: #0f0b2e; }
+}
+.missao-cartao.feito .missao-titulo { margin-bottom: 2px; }
+@media (prefers-reduced-motion: reduce) { .missao-cartao.feito { animation: none; background: var(--broto-cor); } }

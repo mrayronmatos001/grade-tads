@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.38.1
+- Primeiros passos:
+  - Missão cumprida: o próprio balão da missão se enche de verde da esquerda para a direita ("Missão pré-requisitos concluída!"), depois sai para o broto comemorar, e a próxima missão chega num balão branco de novo.
+  - No celular, quando a missão pede para abrir uma aba da barra de baixo (como Libera), não aparece mais "Role para baixo": a barra fica sempre à vista e o destaque vai direto na aba.
+
 ## 2.38.0
 - O que posso cursar: ao tocar numa disciplina liberada que não pode ir para o mural, aparece um aviso no meio da tela explicando o motivo ("Programação Orientada a Objetos não tem turma em 2027.1: ela é oferecida em outro semestre…", ou o choque de horário com quem está no mural). O aviso aparece no 1º toque e volta a cada 3 toques na mesma disciplina (4º, 7º…); some sozinho, em "Entendi" ou tocando fora.
 - Primeiros passos: quando o lugar da missão está fora da tela (como o botão de baixar o mural, mais abaixo), aparece "Role para baixo" (ou "para cima") com uma seta que pula; tocar nele rola até o lugar.

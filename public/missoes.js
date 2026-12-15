@@ -272,9 +272,11 @@
     marcarAlvo(alvoPonto && alvoPonto.isConnected && visivel(alvoPonto) ? alvoPonto : null);
     if (!alvoPonto || !alvoPonto.isConnected || !visivel(alvoPonto)) { ponto.classList.remove('visivel'); mostrarBotaoMostrar(false); return; }
     const r = alvoPonto.getBoundingClientRect();
-    // no celular, o que fica atrás da barra de abas também conta como fora
+    // a barra de abas do celular fica fixa embaixo: a aba está sempre à vista
+    const naBarraFixa = !!alvoPonto.closest('#tipos') && getComputedStyle(q('#tipos')).position === 'fixed';
+    // fora dela, o que fica atrás da barra de abas também conta como fora
     const baixo = innerHeight - (innerWidth <= 720 ? 80 : 8);
-    const fora = r.bottom < 8 || r.top > baixo;
+    const fora = !naBarraFixa && (r.bottom < 8 || r.top > baixo);
     mostrarBotaoMostrar(fora, r.bottom < 8);
     if (fora) { ponto.classList.remove('visivel'); return; }
     ponto.style.left = `${Math.min(r.right - 5, innerWidth - 10)}px`;
@@ -381,14 +383,18 @@
       virarArvore();
       return;
     }
-    // o broto vem para perto, cresce em destaque e volta para o canto
-    broto.classList.remove('celebra'); void broto.offsetWidth; broto.classList.add('celebra');
-    setTimeout(() => { crescer(n); faiscas(8, true); }, 450);
-    setTimeout(() => broto.classList.remove('celebra'), 2300);
     const m = MISSOES.find((x) => x.id === id);
-    // o cartão sai da frente enquanto o broto comemora; volta com o "cumprida"
-    esconderCartao();
-    proximaTempo = setTimeout(() => cumprida(m, n), 1900);
+    // 1) o balão da missão se enche de verde: missão cumprida
+    cumprida(m, n);
+    // 2) o balão sai e o broto vem para perto, cresce em destaque e volta
+    proximaTempo = setTimeout(() => {
+      esconderCartao();
+      broto.classList.remove('celebra'); void broto.offsetWidth; broto.classList.add('celebra');
+      setTimeout(() => { crescer(n); faiscas(8, true); }, 450);
+      setTimeout(() => broto.classList.remove('celebra'), 2300);
+      // 3) a próxima missão chega num balão branco de novo
+      proximaTempo = setTimeout(() => { if (!recolhido) mostrarMissao(); }, 2400);
+    }, 1700);
   }
 
   function cumprida(m, n) {
@@ -397,9 +403,8 @@
     cartao.innerHTML = `
       <div class="missao-cabeca"><span class="missao-rotulo">Missão cumprida · ${n} de ${TOTAL}</span></div>
       <p class="missao-titulo missao-feita"><svg class="missao-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.4 3 3 6-6.4"/></svg>
-        <span><b>Missão ${esc(m.nome)}</b> concluída. O broto cresceu!</span></p>`;
+        <span><b>Missão ${esc(m.nome)}</b> concluída!</span></p>`;
     abrirCartao();
-    proximaTempo = setTimeout(() => { if (!recolhido) mostrarMissao(); else esconderCartao(); }, 2600);
   }
 
   // a virada: o broto se estica, brilha, recolhe na terra e a árvore sobe
