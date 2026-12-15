@@ -23,7 +23,7 @@ de Sistemas da UFRN (estruturas 2015 e 2019).
 - **Mural da matrícula:** um toque numa disciplina liberada a coloca no
   mural do próximo semestre (azul), e o segundo a marca como concluída. As turmas mostram os horários; as que chocam
   com o mural ficam em vermelho. O mural pode ser baixado como imagem.
-- **Primeiros passos:** seis missões curtas no alto da página ensinam a usar o site; cada uma se completa sozinha quando a pessoa faz a ação.
+- **Primeiros passos:** seis missões curtas no alto da página ensinam a usar o site; tocar numa missão destaca onde tocar, e cada uma se completa sozinha quando a pessoa faz a ação.
 - **Desempenho por área:** gráfico radar de 0 a 10 com as notas do histórico
   (vale a tentativa mais recente de cada disciplina), editáveis na página.
 - **Cabeçalho com cargas horárias** obrigatórias, optativas e complementares.

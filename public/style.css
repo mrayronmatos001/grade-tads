@@ -2607,3 +2607,48 @@ button.no-alvo:focus-visible, button.no-fonte:focus-visible { outline: 2px solid
 @media (prefers-reduced-motion: reduce) { .missoes-progresso i, .missoes-seta { transition: none; } .missoes.comemora .missoes-progresso i { animation: none; } }
 .rodape-link { margin-left: 12px; padding: 0; background: none; border: 0; font: inherit; color: var(--tinta-suave); text-decoration: underline; cursor: pointer; }
 .rodape-link:hover { color: var(--tinta); }
+
+/* guia das missões: destaca onde tocar */
+.guia-halo {
+  position: fixed; z-index: 60; pointer-events: none;
+  border: 2px solid var(--menta);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--menta) 22%, transparent);
+  opacity: 0; transition: opacity 0.2s;
+}
+.guia-halo.visivel { opacity: 1; animation: guia-pulso 1.8s ease-out infinite; }
+@keyframes guia-pulso {
+  0% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--menta) 30%, transparent); }
+  70% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--menta) 0%, transparent); }
+  100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--menta) 0%, transparent); }
+}
+.guia-balao {
+  position: fixed; z-index: 61; width: min(300px, calc(100vw - 24px));
+  padding: 14px 16px 12px;
+  background: #16113a; color: #f4f3ff;
+  border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px;
+  box-shadow: 0 18px 40px -16px rgba(10, 6, 40, 0.55);
+  opacity: 0; visibility: hidden; transform: translateY(4px);
+  transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s;
+}
+.guia-balao.visivel { opacity: 1; visibility: visible; transform: none; transition: opacity 0.18s, transform 0.18s; }
+.guia-balao::before {
+  content: ''; position: absolute; left: var(--seta, 50%); top: -6px;
+  width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg);
+  background: inherit; border-left: 1px solid rgba(255, 255, 255, 0.1); border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.guia-balao.acima::before { top: auto; bottom: -6px; border: 0; border-right: 1px solid rgba(255, 255, 255, 0.1); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.guia-passo { display: block; margin-bottom: 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #6fe0a6; }
+.guia-balao p { margin: 0 0 10px; font-size: 0.9rem; line-height: 1.45; }
+.guia-fechar {
+  display: block; margin-left: auto; padding: 5px 12px;
+  background: rgba(255, 255, 255, 0.1); color: #fff; border: 0; border-radius: 99px;
+  font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+}
+.guia-fechar:hover { background: rgba(255, 255, 255, 0.18); }
+:root[data-tema="escuro"] .guia-balao { background: #f4f3ff; color: #16113a; border-color: transparent; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .guia-balao { background: #f4f3ff; color: #16113a; border-color: transparent; } }
+:root[data-tema="escuro"] .guia-passo { color: #2f7a4a; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .guia-passo { color: #2f7a4a; } }
+:root[data-tema="escuro"] .guia-fechar { background: #16113a; color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .guia-fechar { background: #16113a; color: #fff; } }
+@media (prefers-reduced-motion: reduce) { .guia-halo.visivel { animation: none; } .guia-balao { transition: none; } }

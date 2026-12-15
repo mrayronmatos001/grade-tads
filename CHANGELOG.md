@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.35.1
+- Primeiros passos com guia: ao tocar numa missão, o site vai até a aba certa, contorna o lugar exato onde tocar e mostra um balão curto dizendo o que fazer ("Missão 2 de 6"). O guia some ao tocar em algo, em "Entendi" ou com Esc, e nunca bloqueia o toque no lugar destacado.
+- Missão "Escolha o que vai cursar": sem histórico, o guia aponta primeiro para "Importar histórico", que mostra exatamente o que está liberado para a pessoa.
+- As missões de Pré-requisitos e O que libera ficaram mais tolerantes: contam qualquer resposta depois que a pessoa mexe na página (antes dependiam da ordem exata dos toques e podiam não contar com o servidor mais lento).
+
 ## 2.35.0
 - Primeiros passos: uma faixa no alto da página com seis missões para aprender a usar o site.
   - Ver os pré-requisitos de uma disciplina, ver o que ela libera, abrir uma ementa, marcar o que já cursou, escolher o que vai cursar e baixar o mural.
