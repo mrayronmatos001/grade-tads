@@ -122,6 +122,13 @@
         window.registrarUso?.('acao:planejar');
         return true;
       },
+      // por que a disciplina não pode ir para o mural (ou '' se pode)
+      porQueNao(codigo) {
+        const r = encaixe(codigo);
+        if (r.semTurma) return { titulo: `${nomeCurto(codigo)} não tem turma em ${periodo}`, texto: `Ela é oferecida em outro semestre, por isso não dá para colocá-la no mural de ${periodo}. O toque marca como concluída (se você já cursou); toque de novo para desmarcar.` };
+        if (r.choques) return { titulo: `${nomeCurto(codigo)} choca com o mural`, texto: `O horário bate com ${r.choques.map(nomeCurto).join(' e ')}. Tire do mural para colocar esta. O toque marca como concluída; toque de novo para desmarcar.` };
+        return null;
+      },
       // não coube no mural (sem turma ou choque): o toque marca como concluída
       foiConcluida() { if (aviso) aviso = `${aviso.replace(/\.$/, '')}: marcada como concluída. Toque de novo para desmarcar.`; },
       remover(codigo) { planejadas.delete(codigo); aviso = ''; },

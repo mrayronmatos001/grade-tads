@@ -103,7 +103,7 @@
     <span class="broto-arvore" aria-hidden="true"></span>
     <span class="broto-brilho" aria-hidden="true"></span>`;
 
-  let area = null, broto = null, cartao = null, ponto = null;
+  let area = null, broto = null, cartao = null, ponto = null, rolar = null;
 
   function montar() {
     area = document.createElement('div');
@@ -120,7 +120,13 @@
     ponto = document.createElement('span');
     ponto.className = 'missao-ponto';
     ponto.setAttribute('aria-hidden', 'true');
-    document.body.append(ponto);
+    // o lugar está fora da tela: um aviso no rodapé indica rolar até ele
+    rolar = document.createElement('button');
+    rolar.type = 'button';
+    rolar.className = 'missao-rolar';
+    rolar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></svg><span></span>';
+    rolar.addEventListener('click', mostrarOnde);
+    document.body.append(ponto, rolar);
 
     broto.addEventListener('click', () => {
       if (feitas() === TOTAL) { if (cartao.hidden) mostrarFim(); else esconderCartao(); return; }
@@ -266,18 +272,25 @@
     marcarAlvo(alvoPonto && alvoPonto.isConnected && visivel(alvoPonto) ? alvoPonto : null);
     if (!alvoPonto || !alvoPonto.isConnected || !visivel(alvoPonto)) { ponto.classList.remove('visivel'); mostrarBotaoMostrar(false); return; }
     const r = alvoPonto.getBoundingClientRect();
-    const fora = r.bottom < 8 || r.top > innerHeight - 8;
-    mostrarBotaoMostrar(fora);
+    // no celular, o que fica atrás da barra de abas também conta como fora
+    const baixo = innerHeight - (innerWidth <= 720 ? 80 : 8);
+    const fora = r.bottom < 8 || r.top > baixo;
+    mostrarBotaoMostrar(fora, r.bottom < 8);
     if (fora) { ponto.classList.remove('visivel'); return; }
     ponto.style.left = `${Math.min(r.right - 5, innerWidth - 10)}px`;
     ponto.style.top = `${Math.max(r.top + 5, 6)}px`;
     ponto.classList.add('visivel');
   }
-  function mostrarBotaoMostrar(sim) {
+  function mostrarBotaoMostrar(sim, acima = false) {
     const b = cartao?.querySelector('.missao-mostrar');
     if (b && b.hidden === sim) b.hidden = !sim;
+    if (!rolar) return;
+    const texto = acima ? 'Role para cima' : 'Role para baixo';
+    if (sim && rolar.lastChild.textContent !== texto) rolar.lastChild.textContent = texto;
+    rolar.classList.toggle('acima', acima);
+    rolar.classList.toggle('visivel', sim && brotoAVista());
   }
-  function esconderPonto() { alvoPonto = null; marcarAlvo(null); ponto?.classList.remove('visivel'); cancelAnimationFrame(quadro); }
+  function esconderPonto() { alvoPonto = null; marcarAlvo(null); ponto?.classList.remove('visivel'); rolar?.classList.remove('visivel'); cancelAnimationFrame(quadro); }
 
   // o ponto acompanha a rolagem; a dica é revista de tempos em tempos
   let ultimaRevisao = 0;

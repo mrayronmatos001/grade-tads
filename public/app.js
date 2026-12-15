@@ -291,6 +291,38 @@ async function enviarPedido(e) {
   }
 }
 
+// aviso no meio da tela, curto, que some sozinho (ou ao tocar)
+let avisoCentralTempo = null;
+function avisoCentral(titulo, texto) {
+  let caixa = document.getElementById('avisoCentral');
+  if (!caixa) {
+    caixa = document.createElement('div');
+    caixa.id = 'avisoCentral';
+    caixa.className = 'aviso-central';
+    caixa.setAttribute('role', 'alert');
+    caixa.addEventListener('click', () => esconderAvisoCentral());
+    document.body.append(caixa);
+  }
+  caixa.innerHTML = `
+    <svg class="aviso-central-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M9.5 14.5l5 3M14.5 14.5l-5 3"/></svg>
+    <p><b>${esc(titulo)}</b>${esc(texto)}</p>
+    <button type="button" class="aviso-central-ok">Entendi</button>`;
+  caixa.classList.remove('visivel');
+  void caixa.offsetWidth;
+  caixa.classList.add('visivel');
+  clearTimeout(avisoCentralTempo);
+  avisoCentralTempo = setTimeout(esconderAvisoCentral, 7000);
+}
+// um toque fora fecha o aviso
+document.addEventListener('pointerdown', (e) => {
+  const caixa = document.getElementById('avisoCentral');
+  if (caixa?.classList.contains('visivel') && !caixa.contains(e.target)) esconderAvisoCentral();
+}, true);
+function esconderAvisoCentral() {
+  clearTimeout(avisoCentralTempo);
+  document.getElementById('avisoCentral')?.classList.remove('visivel');
+}
+
 // contagem de uso anônima: só o nome do evento e o tipo de aparelho (sem cookie,
 // sem identificador). Uma "visita" por sessão do navegador.
 // o navegador do administrador fica de fora (marcado ao entrar no painel)
@@ -1245,11 +1277,21 @@ function desenharTrilha(caixa, estrutura) {
     mostrarDisponiveis(estrutura, feitas);
   };
 
+  const toquesSemMural = {};
   // ciclo de toques: nada -> cursar no próximo semestre (azul) -> concluída -> nada
   // (a que ainda não está liberada vai direto para concluída)
   const tocar = (codigo) => {
     const entrada = caixaDe(codigo);
     if (!entrada) return;
+    // liberada que não pode ir para o mural (sem turma ou choque): explica o
+    // motivo no 1º toque e de novo a cada 3 toques nela (4º, 7º...)
+    if (!plano.tem(codigo) && satisfeita(codigo, marcadas())) {
+      const motivo = plano.porQueNao(codigo);
+      if (motivo) {
+        toquesSemMural[codigo] = (toquesSemMural[codigo] || 0) + 1;
+        if (toquesSemMural[codigo] % 3 === 1) avisoCentral(motivo.titulo, motivo.texto);
+      }
+    }
     if (plano.tem(codigo)) {
       plano.remover(codigo);
       entrada.checked = true;

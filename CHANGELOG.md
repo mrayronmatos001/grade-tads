@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.38.0
+- O que posso cursar: ao tocar numa disciplina liberada que não pode ir para o mural, aparece um aviso no meio da tela explicando o motivo ("Programação Orientada a Objetos não tem turma em 2027.1: ela é oferecida em outro semestre…", ou o choque de horário com quem está no mural). O aviso aparece no 1º toque e volta a cada 3 toques na mesma disciplina (4º, 7º…); some sozinho, em "Entendi" ou tocando fora.
+- Primeiros passos: quando o lugar da missão está fora da tela (como o botão de baixar o mural, mais abaixo), aparece "Role para baixo" (ou "para cima") com uma seta que pula; tocar nele rola até o lugar.
+
 ## 2.37.3
 - Última missão (baixar o mural): a janela de download do celular cobria a tela bem na hora em que o broto virava a árvore do TADS. Agora a transformação espera a pessoa voltar para a página (o foco volta, a página reaparece ou ela toca na tela; no máximo 8 s) e só então acontece.
 
