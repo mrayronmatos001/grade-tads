@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.40.4
+- A aba Grade completa virou "Grade e horas", com ícone de grade e relógio (ela também traz as horas complementares).
+- O que posso cursar: o balão do ponto do período aparece colado ao ponto (antes ficava longe, no fim do período); marcar o período inteiro pelo ponto já recolhe o período.
+- Cabeçalho no celular: o curso aparece pela sigla ("TADS · UFRN"), sem o nome cortado com "…"; as horas obrigatórias, optativas e complementares viram três blocos lado a lado, sem precisar deslizar.
+
 ## 2.40.3
 - O que posso cursar: tocar no ponto verde de um período marca todas as disciplinas dele como concluídas (e o que elas exigem); tocar de novo desmarca o período inteiro.
 - Pré-requisitos: com "Libera depois" escolhido, o sublinhado fica azul (a cor do que é liberado); "Precisa antes" continua verde.

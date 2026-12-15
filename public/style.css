@@ -2947,3 +2947,25 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 .modo-cadeia button[aria-checked="true"][data-modo="libera"] { border-bottom-color: var(--azul-ufrn); }
 :root[data-tema="escuro"] .modo-cadeia button[aria-checked="true"][data-modo="libera"] { border-bottom-color: #4fb3ff; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .modo-cadeia button[aria-checked="true"][data-modo="libera"] { border-bottom-color: #4fb3ff; } }
+
+/* nome do curso: completo no computador, sigla no celular (sem cortar com "…") */
+.nome-curto { display: none; }
+@media (max-width: 720px) {
+  .nome-longo { display: none; }
+  .nome-curto { display: inline; font-weight: 600; }
+  #nomeCurso, .marca-texto > span:not(.cargas) { text-overflow: clip; }
+
+  /* cargas horárias: três blocos lado a lado, sem deslizar */
+  .cargas {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+    overflow: visible; margin: 10px 0 0 -52px; padding: 0;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .carga {
+    flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    padding: 5px 4px 6px; border-radius: 12px; text-align: center; white-space: normal;
+    font-size: 0.68rem; line-height: 1.2;
+  }
+  .carga b { font-size: 0.92rem; font-family: var(--display); }
+  .carga-grade { display: none; }
+}

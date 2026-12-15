@@ -13,19 +13,19 @@ const FRASES = {
 };
 const ROTULOS_CURTOS = {
   buscar: 'Buscar', prerequisitos: 'Pré-requisitos', libera: 'O que libera',
-  grade: 'Grade completa', disponiveis: 'O que posso cursar',
+  grade: 'Grade e horas', disponiveis: 'O que posso cursar',
   complementares: 'Complementares', sugestoes: 'Sugestões',
 };
 // nomes da barra de navegação do celular
 const ROTULOS_BARRA = {
   buscar: 'Buscar', prerequisitos: 'Requisitos', libera: 'Libera',
-  grade: 'Grade', disponiveis: 'Cursar', complementares: 'Horas', sugestoes: 'Sugerir',
+  grade: 'Grade e horas', disponiveis: 'Cursar', complementares: 'Horas', sugestoes: 'Sugerir',
 };
 const ICONES = {
   buscar: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   prerequisitos: '<circle cx="5" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="12" r="2.6"/><path d="M7 6.2c4 1 5.5 3.6 9.4 5.2M7 17.8c4-1 5.5-3.6 9.4-5.2"/>',
   libera: '<circle cx="5" cy="12" r="2.6"/><circle cx="19" cy="5" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M7.6 11.4c4-1.6 5.4-4.2 9.2-5.2M7.6 12.6c4 1.6 5.4 4.2 9.2 5.2"/>',
-  grade: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
+  grade: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><circle cx="17" cy="17" r="4"/><path d="M17 15.2V17l1.3 1"/>',
   disponiveis: '<circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/>',
   complementares: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   sugestoes: '<path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',
@@ -367,7 +367,8 @@ async function iniciar() {
   }
 
   $('#tipos').innerHTML = consultas.filter((c) => !ABAS_FORA_DO_MENU.has(c.id))
-    .map((c) => htmlAba(c.id, c.id === 'prerequisitos' ? 'O que uma disciplina exige antes e o que ela libera depois' : c.descricao, abaDe(c.id) === abaDe(tipoAtual))).join('')
+    .map((c) => htmlAba(c.id, c.id === 'prerequisitos' ? 'O que uma disciplina exige antes e o que ela libera depois'
+      : c.id === 'grade' ? 'A grade por período, as optativas e as horas complementares' : c.descricao, abaDe(c.id) === abaDe(tipoAtual))).join('')
     + htmlAba('sugestoes', 'Envie uma sugestão ou avise sobre um erro', false, 'tipo-sugestoes');
   $('#modoCadeia').addEventListener('click', (e) => {
     const b = e.target.closest('[data-modo]');
@@ -923,7 +924,9 @@ function componentesDaGrade(estrutura) {
 function atualizarCabecalho(estrutura) {
   const det = (opcoes.detalhes || {})[estrutura || [...opcoes.estruturas].sort().reverse()[0]];
   if (!det) return;
-  $('#nomeCurso').textContent = `${det.curso}, ${det.instituicao}`;
+  const curso = CATALOGO.flatMap((u) => u.cursos.map((c) => ({ ...c, uni: u.sigla }))).find((c) => c.id === cursoEscolhido());
+  $('#nomeCurso').innerHTML = `<span class="nome-longo">${esc(`${det.curso}, ${det.instituicao}`)}</span>`
+    + `<span class="nome-curto">${esc(curso ? `${curso.sigla} · ${curso.uni}` : det.curso)}</span>`;
   const enchimento = (tipo) => `<span class="carga-fill" data-progresso="${tipo}" aria-hidden="true"></span>`;
   $('#cargas').innerHTML = `
     <button type="button" class="carga carga-link" data-ir="grade" data-ancora="resultado" data-dica="Ver a grade completa">
@@ -1246,7 +1249,7 @@ function desenharTrilha(caixa, estrutura) {
   caixa.innerHTML = Array.from({ length: total }, (_, i) => i + 1).map((n) => `
     <section class="etapa" data-etapa="${n}">
       ${porPeriodo
-        ? `<button type="button" class="etapa-marco ponto" data-marcar-etapa="${n}" aria-label="Marcar ou desmarcar o ${n}º período inteiro como concluído" data-dica="Marcar o período inteiro como concluído"><span></span></button>`
+        ? `<button type="button" class="etapa-marco ponto" data-marcar-etapa="${n}" aria-label="Marcar ou desmarcar o ${n}º período inteiro como concluído"><span data-dica="Marcar o período inteiro como concluído"></span></button>`
         : `<div class="etapa-marco" aria-hidden="true"><span>${n}</span></div>`}
       <div class="etapa-corpo">
         <h4>${titulo(n)} <small${dicaLegenda(n)}>${legenda(n)}</small>
@@ -1422,8 +1425,13 @@ function desenharTrilha(caixa, estrutura) {
           marcarExigidas(i.value);
         });
       }
-      marco.dataset.dica = todas ? 'Marcar o período inteiro como concluído' : 'Desmarcar o período inteiro';
+      marco.querySelector('span').dataset.dica = todas ? 'Marcar o período inteiro como concluído' : 'Desmarcar o período inteiro';
       atualizar();
+      // período completo pelo ponto: ele já se recolhe
+      if (!todas && sec.classList.contains('completa')) {
+        sec.classList.add('recolhida');
+        sec.querySelector('.etapa-alternar')?.setAttribute('aria-expanded', 'false');
+      }
       return;
     }
     const etiqueta = e.target.closest('.etiqueta');

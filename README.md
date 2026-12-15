@@ -16,7 +16,7 @@ de Sistemas da UFRN (estruturas 2015 e 2019).
 - **Pré-requisitos:** uma aba com um seletor entre "Precisa antes" (a cadeia completa
   até a base, com conexões animadas) e "Libera depois" (as disciplinas que dependem da
   escolhida); trocar o modo mantém a disciplina.
-- **Grade completa:** mapa por período, com carga horária e limite de faltas em cada
+- **Grade e horas:** mapa por período, com carga horária e limite de faltas em cada
   disciplina; passar o mouse mostra o que ela libera, o primeiro clique fixa esse
   fluxo (azul) e abre os detalhes com a ementa, e o segundo mostra os pré-requisitos (verde).
   Embaixo ficam as optativas e as horas complementares (o que conta e quanto vale, com busca).

@@ -18,7 +18,7 @@
   };
   // liberada, com turma no semestre e sem choque: dá para pôr no mural
   const PLANEJAVEL = '#etiquetas .etiqueta.liberada:not(.planejada):not(.sem-turma):not(.conflito)';
-  const NOME_ABA = { prerequisitos: 'Pré-requisitos', grade: 'Grade completa', disponiveis: 'O que posso cursar' };
+  const NOME_ABA = { prerequisitos: 'Pré-requisitos', grade: 'Grade e horas', disponiveis: 'O que posso cursar' };
   // modo da aba de pré-requisitos: 'prerequisitos' (precisa antes) ou 'libera'
   const modoCadeia = () => q('#modoCadeia [aria-checked="true"]')?.dataset.modo;
   // seção recolhível da grade (optativas, complementares): o título, se fechada
