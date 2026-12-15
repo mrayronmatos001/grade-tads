@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 2.36.0
+- Primeiros passos remodelados: sai a faixa do topo e entra um broto no canto de baixo, à direita.
+  - O broto cresce a cada missão feita: o caule estica, uma folha nova se abre, o vaso dá um pulinho, saltam folhinhas e o anel em volta enche.
+  - Na última missão, o broto treme, brilha, recolhe para dentro da terra e sobe a árvore do logotipo do TADS (recortada do próprio logo, nas cores de cada tema).
+  - As missões surgem uma de cada vez num cartão ("Missão pré-requisitos: veja o que precisa cursar antes de uma disciplina"), com a dica do que fazer; ao concluir, aparece "Missão cumprida" e logo depois a próxima.
+  - Um ponto discreto pulsa onde tocar: primeiro na aba certa, depois no lugar exato. Se o lugar está fora da tela, o cartão oferece "Mostrar onde".
+  - O "×" recolhe o cartão (o broto continua; tocar nele traz a missão de volta). No fim, "Guardar a árvore" tira o broto da tela; o link do rodapé liga e desliga os primeiros passos.
+  - Na missão do próximo semestre, sem histórico, o ponto vai primeiro em "Importar histórico".
+  - Com o painel da disciplina aberto, o broto se afasta para o lado no computador e se esconde no celular.
+
 ## 2.35.1
 - Primeiros passos com guia: ao tocar numa missão, o site vai até a aba certa, contorna o lugar exato onde tocar e mostra um balão curto dizendo o que fazer ("Missão 2 de 6"). O guia some ao tocar em algo, em "Entendi" ou com Esc, e nunca bloqueia o toque no lugar destacado.
 - Missão "Escolha o que vai cursar": sem histórico, o guia aponta primeiro para "Importar histórico", que mostra exatamente o que está liberado para a pessoa.

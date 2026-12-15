@@ -263,7 +263,7 @@ const PARTES = {
   rodape: ['Rodapé', 'links de termos e privacidade'],
   inicio: ['Tela de boas-vindas', 'a tela que aparece ao abrir o site pela primeira vez'],
   balao: ['Balão de dica', 'o balão que aparece ao passar o mouse ou tocar em algo'],
-  missoes: ['Primeiros passos', 'a faixa de missões no alto da página'],
+  missoes: ['Primeiros passos', 'o broto no canto da tela e o cartão da missão'],
 };
 const NOME_RESULTADO = {
   grade: 'Mapa da grade', buscar: 'Lista de disciplinas', prerequisitos: 'Cadeia de pré-requisitos',

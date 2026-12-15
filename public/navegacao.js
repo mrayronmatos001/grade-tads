@@ -13,7 +13,7 @@
     .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
 
   const ZONAS = [
-    ['.inicio-caixa', 'inicio'], ['.balao', 'balao'], ['.missoes', 'missoes'], ['.escolha-painel', 'lacuna'],
+    ['.inicio-caixa', 'inicio'], ['.balao', 'balao'], ['.broto-area', 'missoes'], ['.escolha-painel', 'lacuna'],
     ['#plano', 'mural'], ['#desempenho', 'desempenho'], ['#etiquetas', 'trilha'],
     ['#zonaHistorico, #avisoHistorico', 'historico'], ['.detalhe', 'detalhe'],
     ['#frase', 'pergunta'], ['#extra', 'extra'],

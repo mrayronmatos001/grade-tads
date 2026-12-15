@@ -1,230 +1,355 @@
 // =====================================================================
-// Primeiros passos: missões curtas que ensinam a usar o site.
-// Cada missão se completa sozinha quando a pessoa faz a ação de verdade
-// (nada de "marcar como feito"). O progresso fica só neste navegador.
-// Ao tocar numa missão, um guia destaca onde tocar e diz o que fazer.
+// Primeiros passos: um broto no canto da tela cresce a cada missão feita
+// e, no fim, vira a árvore do logotipo do TADS. As missões surgem uma de
+// cada vez num cartão; um ponto discreto mostra onde tocar. Cada missão
+// se completa sozinha quando a pessoa faz a ação de verdade. O progresso
+// fica só neste navegador.
 // =====================================================================
 (() => {
   const CHAVE = 'grade_missoes';
+  const CHAVE_SESSAO = 'grade_missoes_recolhido';
   const q = (s) => document.querySelector(s);
   const temHistorico = () => { try { return !!localStorage.getItem('grade_historico'); } catch { return false; } };
-  // um cartão visível na tela (o primeiro que couber), para o guia apontar
-  const primeiroVisivel = (sel) => [...document.querySelectorAll(sel)].find((el) => el.offsetParent !== null);
+  const visivel = (el) => !!el && el.offsetParent !== null;
+  // o primeiro que aparece na tela (senão, o primeiro da página)
+  const naTela = (sel) => {
+    const todos = [...document.querySelectorAll(sel)].filter(visivel);
+    return todos.find((el) => { const r = el.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight - 90; }) || todos[0];
+  };
+  const NOME_ABA = { prerequisitos: 'Pré-requisitos', libera: 'O que libera', grade: 'Grade completa', disponiveis: 'O que posso cursar' };
 
+  // cada missão: onde acontece e, conforme a tela, a dica e o lugar do ponto
   const MISSOES = [
     {
-      id: 'prerequisitos', aba: 'prerequisitos',
-      titulo: 'Veja o que precisa cursar antes de uma disciplina',
-      dica: 'Em Pré-requisitos, troque a disciplina destacada na frase',
-      guia: () => ({ alvo: q('#frase .escolha'), texto: 'Toque aqui e escolha outra disciplina. A resposta mostra tudo o que ela exige antes.' }),
+      id: 'prerequisitos', aba: 'prerequisitos', nome: 'pré-requisitos',
+      texto: 'veja o que precisa cursar antes de uma disciplina.',
+      onde: () => ({ alvo: q('#frase .escolha'), dica: 'Toque no nome da disciplina na frase e escolha outra.' }),
     },
     {
-      id: 'libera', aba: 'libera',
-      titulo: 'Descubra o que uma disciplina libera',
-      dica: 'Em O que libera, escolha uma disciplina',
-      guia: () => ({ alvo: q('#frase .escolha'), texto: 'Toque aqui e escolha uma disciplina para ver quais ela libera depois.' }),
+      id: 'libera', aba: 'libera', nome: 'libera',
+      texto: 'descubra quais disciplinas uma matéria libera depois.',
+      onde: () => ({ alvo: q('#frase .escolha'), dica: 'Toque no nome da disciplina na frase e escolha uma.' }),
     },
     {
-      id: 'ementa', aba: 'grade',
-      titulo: 'Abra a ementa de uma disciplina',
-      dica: 'Na Grade completa, toque numa disciplina',
-      guia: () => ({ alvo: primeiroVisivel('.mapa-disc'), texto: 'Toque numa disciplina para abrir o painel com a ementa, a carga horária e o limite de faltas.' }),
+      id: 'ementa', aba: 'grade', nome: 'ementa',
+      texto: 'abra a ementa de uma disciplina.',
+      onde: () => ({ alvo: naTela('.mapa-disc'), dica: 'Toque em qualquer disciplina da grade.' }),
     },
     {
-      id: 'cursadas', aba: 'disponiveis',
-      titulo: 'Marque o que você já cursou',
-      dica: 'Importe o histórico do SIGAA, ou toque duas vezes na disciplina',
-      guia: () => ({ alvo: q('#zonaHistorico .historico-botao'), texto: 'Envie o PDF do histórico do SIGAA e o site marca sozinho tudo o que você já cursou. Sem o PDF, toque duas vezes numa disciplina.' }),
+      id: 'cursadas', aba: 'disponiveis', nome: 'histórico',
+      texto: 'marque as disciplinas que você já cursou.',
+      onde: () => ({ alvo: q('#zonaHistorico:not(.importado) .historico-botao') || naTela('#etiquetas .etiqueta'), dica: 'Importe o PDF do histórico do SIGAA e tudo é marcado sozinho. Sem ele, toque duas vezes numa disciplina.' }),
     },
     {
-      id: 'planejar', aba: 'disponiveis',
-      titulo: 'Escolha o que vai cursar no próximo semestre',
-      dica: 'Importe o histórico e toque uma vez numa disciplina liberada',
-      guia: () => (!temHistorico() && !q('#etiquetas .etiqueta.concluida')
-        ? { alvo: q('#zonaHistorico .historico-botao'), texto: 'Comece importando o histórico: assim o site sabe exatamente o que está liberado para você. Depois, toque uma vez numa disciplina liberada.' }
-        : { alvo: primeiroVisivel('#etiquetas .etiqueta.liberada:not(.planejada)'), texto: 'Toque uma vez numa disciplina liberada para colocá-la no mural do próximo semestre.' }),
+      id: 'planejar', aba: 'disponiveis', nome: 'próximo semestre',
+      texto: 'escolha o que vai cursar no próximo semestre.',
+      onde: () => (!temHistorico() && !q('#etiquetas .etiqueta.concluida')
+        ? { alvo: q('#zonaHistorico .historico-botao'), dica: 'Importe o histórico primeiro: assim o site sabe exatamente o que está liberado para você. Depois, toque uma vez numa disciplina liberada.' }
+        : { alvo: naTela('#etiquetas .etiqueta.liberada:not(.planejada)'), dica: 'Toque uma vez numa disciplina liberada para colocá-la no mural.' }),
     },
     {
-      id: 'mural', aba: 'disponiveis',
-      titulo: 'Baixe a imagem do seu mural',
-      dica: 'No mural, use o botão de baixar no canto de cima',
-      guia: () => (q('#baixarMural')
-        ? { alvo: q('#baixarMural'), texto: 'Toque aqui para baixar o mural como imagem e guardar ou compartilhar.' }
-        : { alvo: primeiroVisivel('#etiquetas .etiqueta.liberada'), texto: 'O mural aparece quando você escolhe o que vai cursar: toque uma vez numa disciplina liberada.' }),
+      id: 'mural', aba: 'disponiveis', nome: 'mural',
+      texto: 'baixe a imagem do seu mural da matrícula.',
+      onde: () => (q('#baixarMural')
+        ? { alvo: q('#baixarMural'), dica: 'Toque no botão de baixar, no canto de cima do mural.' }
+        : { alvo: naTela('#etiquetas .etiqueta.liberada'), dica: 'O mural aparece quando você escolhe o que vai cursar: toque uma vez numa disciplina liberada.' }),
     },
   ];
+  const TOTAL = MISSOES.length;
 
   const ler = () => {
-    try { return { feitas: [], fechado: false, aberto: false, ...JSON.parse(localStorage.getItem(CHAVE)) }; } catch { return { feitas: [], fechado: false, aberto: false }; }
+    try { return { feitas: [], fechado: false, ...JSON.parse(localStorage.getItem(CHAVE)) }; } catch { return { feitas: [], fechado: false }; }
   };
   const estado = ler();
   const gravar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch { /* sem armazenamento */ } };
   const feita = (id) => estado.feitas.includes(id);
+  const feitas = () => MISSOES.filter((m) => feita(m.id)).length;
+  const atual = () => MISSOES.find((m) => !feita(m.id));
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const semAnimacao = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  let caixa = null;
-  let avisoTempo = null;
-
-  function desenhar(aviso = '') {
-    if (!caixa) return;
-    if (estado.fechado) { caixa.hidden = true; caixa.innerHTML = ''; return; }
-    caixa.hidden = false;
-    const total = MISSOES.length;
-    const n = MISSOES.filter((m) => feita(m.id)).length;
-    const pronto = n === total;
-    const proxima = MISSOES.find((m) => !feita(m.id));
-    caixa.classList.toggle('pronto', pronto);
-    caixa.innerHTML = `
-      <div class="missoes-barra">
-        <button type="button" class="missoes-resumo" aria-expanded="${estado.aberto}" aria-controls="missoesLista">
-          <span class="missoes-titulo">Primeiros passos</span>
-          <span class="missoes-progresso" aria-hidden="true"><i style="width:${(n / total) * 100}%"></i></span>
-          <span class="missoes-conta">${n} de ${total}</span>
-          <span class="missoes-linha" aria-live="polite">${aviso ? `<b>${esc(aviso)}</b>` : pronto ? 'Você já sabe usar tudo por aqui' : `Próxima: ${esc(proxima.titulo)}`}</span>
-          <svg class="missoes-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
-        </button>
-        <button type="button" class="missoes-fechar" aria-label="Esconder os primeiros passos" data-dica="Esconder os primeiros passos">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
-        </button>
-      </div>
-      <ol class="missoes-lista" id="missoesLista" ${estado.aberto ? '' : 'hidden'}>
-        ${MISSOES.map((m) => `
-          <li><button type="button" class="missao${feita(m.id) ? ' feita' : ''}" data-missao="${m.id}">
-            <span class="missao-marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m7 12.5 3.2 3.2L17 9"/></svg></span>
-            <span class="missao-texto"><b>${esc(m.titulo)}</b><small>${esc(m.dica)}</small></span>
-            <span class="visualmente-oculto">${feita(m.id) ? '(feita)' : '(mostrar onde tocar)'}</span>
-          </button></li>`).join('')}
-      </ol>`;
-  }
-
-  function completar(id) {
-    if (feita(id) || !MISSOES.some((m) => m.id === id)) return;
-    estado.feitas.push(id);
-    gravar();
-    if (guiaAtual === id) esconderGuia();
-    window.registrarUso?.(`acao:missao_${id}`);
-    const todas = MISSOES.every((m) => feita(m.id));
-    if (todas) window.registrarUso?.('acao:missoes_todas');
-    clearTimeout(avisoTempo);
-    desenhar(todas ? 'Todas as missões feitas!' : `Feito: ${MISSOES.find((m) => m.id === id).titulo}`);
-    caixa?.classList.remove('comemora');
-    void caixa?.offsetWidth;   // reinicia a animação
-    caixa?.classList.add('comemora');
-    avisoTempo = setTimeout(() => desenhar(), 4000);
-  }
+  let recolhido = (() => { try { return sessionStorage.getItem(CHAVE_SESSAO) === '1'; } catch { return false; } })();
+  const recolher = (sim) => { recolhido = sim; try { sessionStorage.setItem(CHAVE_SESSAO, sim ? '1' : '0'); } catch { /* segue */ } };
 
   // -------------------------------------------------------------------
-  // Guia: destaca o lugar exato onde tocar e explica em uma frase
+  // O broto: caule que cresce, folhas que se abrem e, no fim, a árvore
   // -------------------------------------------------------------------
-  let guia = null;          // { halo, balao }
-  let guiaAtual = null;     // id da missão guiada
-  let guiaAlvo = null;
-  let guiaQuadro = 0;
+  // folhas laterais: altura a partir do chão e lado (uma por missão)
+  const FOLHAS = [[7, 1], [12, -1], [17, 1], [22, -1], [27, 1]];
+  const folha = (lado) => (lado > 0
+    ? '<path d="M0 0C2.4-3.8 7.6-5.2 11.2-3.4 8.6-.1 4.2 1.3 0 0Z"/><path class="nervura" d="M.8-.4C4-2 7-2.8 9.6-3"/>'
+    : '<path d="M0 0C-2.4-3.8-7.6-5.2-11.2-3.4-8.6-.1-4.2 1.3 0 0Z"/><path class="nervura" d="M-.8-.4C-4-2-7-2.8-9.6-3"/>');
+  const SVG_BROTO = `
+    <svg class="broto-planta" viewBox="0 0 48 48" aria-hidden="true">
+      <ellipse class="broto-terra" cx="24" cy="42.8" rx="10.5" ry="2.6"/>
+      <g class="broto-corpo">
+        <line class="broto-caule" x1="24" y1="42" x2="24" y2="9"/>
+        ${FOLHAS.map(([y, lado], i) => `<g transform="translate(24 ${42 - y})"><g class="broto-folha ${lado > 0 ? 'dir' : 'esq'}" data-i="${i}">${folha(lado)}</g></g>`).join('')}
+        <g class="broto-topo"><g class="broto-topo-escala">
+          <g class="broto-cotiledone esq"><path d="M0 0C-1.6-3.4-5.4-5-8.6-4.2-7.4-1.2-3.6.4 0 0Z"/></g>
+          <g class="broto-cotiledone dir"><path d="M0 0C1.6-3.4 5.4-5 8.6-4.2 7.4-1.2 3.6.4 0 0Z"/></g>
+          <circle class="broto-gema" cx="0" cy="-1.4" r="1.5"/>
+        </g></g>
+      </g>
+    </svg>
+    <span class="broto-arvore" aria-hidden="true"></span>
+    <span class="broto-brilho" aria-hidden="true"></span>`;
 
-  function montarGuia() {
-    if (guia) return guia;
-    const halo = document.createElement('div');
-    halo.className = 'guia-halo';
-    halo.setAttribute('aria-hidden', 'true');
-    const balao = document.createElement('div');
-    balao.className = 'guia-balao';
-    balao.setAttribute('role', 'dialog');
-    balao.setAttribute('aria-live', 'polite');
-    document.body.append(halo, balao);
-    balao.addEventListener('click', (e) => { if (e.target.closest('.guia-fechar')) esconderGuia(); });
-    guia = { halo, balao };
-    return guia;
-  }
+  let area = null, broto = null, cartao = null, ponto = null;
 
-  function posicionarGuia() {
-    if (!guia || !guiaAlvo) return;
-    if (!guiaAlvo.isConnected || guiaAlvo.offsetParent === null) { esconderGuia(); return; }
-    const r = guiaAlvo.getBoundingClientRect();
-    const folga = 6;
-    const raio = parseFloat(getComputedStyle(guiaAlvo).borderTopLeftRadius) || 10;
-    Object.assign(guia.halo.style, {
-      left: `${r.left - folga}px`, top: `${r.top - folga}px`,
-      width: `${r.width + folga * 2}px`, height: `${r.height + folga * 2}px`,
-      borderRadius: `${raio + folga}px`,
+  function montar() {
+    area = document.createElement('div');
+    area.className = 'broto-area';
+    area.innerHTML = `
+      <section class="missao-cartao" aria-live="polite" aria-label="Missão" hidden></section>
+      <button type="button" class="broto" id="broto">
+        <svg class="broto-anel" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/><circle class="broto-anel-cheio" cx="30" cy="30" r="28" pathLength="100"/></svg>
+        ${SVG_BROTO}
+      </button>`;
+    document.body.append(area);
+    broto = area.querySelector('.broto');
+    cartao = area.querySelector('.missao-cartao');
+    ponto = document.createElement('span');
+    ponto.className = 'missao-ponto';
+    ponto.setAttribute('aria-hidden', 'true');
+    document.body.append(ponto);
+
+    broto.addEventListener('click', () => {
+      if (feitas() === TOTAL) { if (cartao.hidden) mostrarFim(); else esconderCartao(); return; }
+      if (cartao.hidden || !missaoNoCartao) { recolher(false); mostrarMissao(); }
+      else { recolher(true); esconderCartao(); }
     });
-    const b = guia.balao;
-    const larg = b.offsetWidth, alt = b.offsetHeight;
-    const centro = r.left + r.width / 2;
-    const esquerda = Math.min(Math.max(12, centro - larg / 2), innerWidth - larg - 12);
-    // abaixo do alvo; sem espaço (ou com a barra de abas do celular), acima
-    const barra = innerWidth <= 720 ? 80 : 0;
-    const embaixo = r.bottom + folga + 14 + alt <= innerHeight - barra || r.top - folga - 14 - alt < 8;
-    b.classList.toggle('acima', !embaixo);
-    b.style.left = `${esquerda}px`;
-    b.style.top = `${embaixo ? r.bottom + folga + 12 : r.top - folga - 12 - alt}px`;
-    b.style.setProperty('--seta', `${Math.min(Math.max(18, centro - esquerda), larg - 18)}px`);
-  }
-  function acompanhar() {
-    cancelAnimationFrame(guiaQuadro);
-    const passo = () => { posicionarGuia(); if (guiaAlvo) guiaQuadro = requestAnimationFrame(passo); };
-    guiaQuadro = requestAnimationFrame(passo);
+    cartao.addEventListener('click', (e) => {
+      if (e.target.closest('.missao-fechar')) { recolher(true); esconderCartao(); broto.focus(); }
+      if (e.target.closest('.missao-mostrar')) mostrarOnde();
+      if (e.target.closest('.missao-guardar')) desligar();
+    });
   }
 
-  function mostrarGuia(m, tentativas = 0) {
-    const { alvo, texto } = m.guia() || {};
-    if (!alvo) {
-      // a aba ainda está desenhando: tenta de novo por alguns instantes
-      if (tentativas < 25) setTimeout(() => mostrarGuia(m, tentativas + 1), 120);
-      return;
+  // desenha o broto no estágio n (0 a 6)
+  function crescer(n) {
+    if (!broto) return;
+    const h = [8, 13, 18, 23, 28, 32, 32][Math.min(n, TOTAL)];
+    broto.style.setProperty('--h', h);
+    broto.style.setProperty('--topo', (0.8 + Math.min(n, 5) * 0.07).toFixed(2));
+    broto.style.setProperty('--grossura', (1.7 + Math.min(n, 5) * 0.22).toFixed(2));
+    broto.querySelectorAll('.broto-folha').forEach((f) => f.classList.toggle('on', Number(f.dataset.i) < n));
+    broto.querySelector('.broto-anel-cheio').style.strokeDasharray = `${(Math.min(n, TOTAL) / TOTAL) * 100} 100`;
+    broto.dataset.n = n;
+    broto.classList.toggle('arvore', n >= TOTAL);
+    broto.setAttribute('aria-label', n >= TOTAL
+      ? 'Primeiros passos completos: o broto virou a árvore do TADS'
+      : `Primeiros passos: ${n} de ${TOTAL} missões. Toque para ver a missão.`);
+    broto.dataset.dica = n >= TOTAL ? 'Primeiros passos completos' : `Primeiros passos · ${n} de ${TOTAL}`;
+  }
+
+  // folhinhas que saltam do broto ao crescer (e muitas na virada para árvore)
+  function faiscas(qtd, longe) {
+    if (semAnimacao() || !broto) return;
+    for (let i = 0; i < qtd; i++) {
+      const f = document.createElement('span');
+      f.className = `broto-faisca${i % 3 === 0 ? ' ponto' : ''}`;
+      const ang = (-160 + (140 / Math.max(1, qtd - 1)) * i + (Math.random() * 16 - 8)) * (Math.PI / 180);
+      const dist = (longe ? 46 : 28) + Math.random() * (longe ? 22 : 10);
+      f.style.setProperty('--x', `${Math.cos(ang) * dist}px`);
+      f.style.setProperty('--y', `${Math.sin(ang) * dist}px`);
+      f.style.setProperty('--giro', `${Math.random() * 300 - 150}deg`);
+      f.style.animationDelay = `${Math.random() * 120}ms`;
+      broto.append(f);
+      setTimeout(() => f.remove(), 1500);
     }
-    const g = montarGuia();
+  }
+
+  // -------------------------------------------------------------------
+  // O cartão da missão e o ponto que mostra onde tocar
+  // -------------------------------------------------------------------
+  let quadro = 0;
+  let missaoNoCartao = null;
+
+  const abaAtual = () => q('#tipos [aria-selected="true"]')?.dataset.tipo;
+
+  // onde tocar agora: a aba certa primeiro, depois o lugar na tela
+  function ondeAgora(m) {
+    if (abaAtual() !== m.aba) {
+      return { alvo: q(`#tipos .tipo[data-tipo="${m.aba}"]`), dica: `Abra a aba ${NOME_ABA[m.aba]}.` };
+    }
+    return m.onde() || {};
+  }
+
+  function mostrarMissao() {
+    const m = atual();
+    if (!m || estado.fechado) return;
+    clearTimeout(proximaTempo);
+    missaoNoCartao = m;
+    ultimaDica = '';
     const ordem = MISSOES.indexOf(m) + 1;
-    g.balao.innerHTML = `
-      <span class="guia-passo">Missão ${ordem} de ${MISSOES.length}</span>
-      <p>${esc(texto)}</p>
-      <button type="button" class="guia-fechar">Entendi</button>`;
-    guiaAtual = m.id;
-    guiaAlvo = alvo;
-    alvo.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'center' });
-    g.halo.classList.add('visivel');
-    g.balao.classList.add('visivel');
+    cartao.className = 'missao-cartao';
+    cartao.innerHTML = `
+      <div class="missao-cabeca">
+        <span class="missao-rotulo">Primeiros passos · ${ordem} de ${TOTAL}</span>
+        <button type="button" class="missao-fechar" aria-label="Recolher a missão" data-dica="Recolher">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+      </div>
+      <p class="missao-titulo"><b>Missão ${esc(m.nome)}:</b> ${esc(m.texto)}</p>
+      <p class="missao-dica"></p>
+      <button type="button" class="missao-mostrar" hidden>Mostrar onde
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></svg></button>`;
+    abrirCartao();
+    atualizarDica();
     acompanhar();
   }
 
-  function esconderGuia() {
-    guiaAtual = null;
-    guiaAlvo = null;
-    cancelAnimationFrame(guiaQuadro);
-    guia?.halo.classList.remove('visivel');
-    guia?.balao.classList.remove('visivel');
+  function abrirCartao() {
+    cartao.hidden = false;
+    cartao.classList.remove('visivel');
+    void cartao.offsetWidth;
+    cartao.classList.add('visivel');
+  }
+  function esconderCartao() {
+    cartao.classList.remove('visivel');
+    missaoNoCartao = null;
+    esconderPonto();
+    setTimeout(() => { if (!cartao.classList.contains('visivel')) cartao.hidden = true; }, 260);
   }
 
-  // vai até o lugar da missão e mostra onde tocar
-  let ignorarProxima = null;   // a resposta que o próprio guia provoca não conta
-  function irPara(m) {
-    esconderGuia();
-    const aba = document.querySelector(`#tipos .tipo[data-tipo="${m.aba}"]`);
-    const jaNaAba = aba?.getAttribute('aria-selected') === 'true';
-    if (!jaNaAba) { ignorarProxima = m.aba; aba?.click(); }
-    setTimeout(() => mostrarGuia(m), jaNaAba ? 0 : 500);
+  let alvoPonto = null;
+  let ultimaDica = '';
+  function atualizarDica() {
+    if (!missaoNoCartao) return;
+    const { alvo, dica } = ondeAgora(missaoNoCartao);
+    alvoPonto = visivel(alvo) ? alvo : null;
+    if (dica && dica !== ultimaDica) {
+      ultimaDica = dica;
+      const p = cartao.querySelector('.missao-dica');
+      if (p) p.textContent = dica;
+    }
   }
 
-  // ---- o que conta como missão feita ----
+  function posicionarPonto() {
+    if (!alvoPonto || !alvoPonto.isConnected || !visivel(alvoPonto)) { ponto.classList.remove('visivel'); mostrarBotaoMostrar(false); return; }
+    const r = alvoPonto.getBoundingClientRect();
+    const fora = r.bottom < 8 || r.top > innerHeight - 8;
+    mostrarBotaoMostrar(fora);
+    if (fora) { ponto.classList.remove('visivel'); return; }
+    ponto.style.left = `${Math.min(r.right - 5, innerWidth - 10)}px`;
+    ponto.style.top = `${Math.max(r.top + 5, 6)}px`;
+    ponto.classList.add('visivel');
+  }
+  function mostrarBotaoMostrar(sim) {
+    const b = cartao?.querySelector('.missao-mostrar');
+    if (b && b.hidden === sim) b.hidden = !sim;
+  }
+  function esconderPonto() { alvoPonto = null; ponto?.classList.remove('visivel'); cancelAnimationFrame(quadro); }
+
+  // o ponto acompanha a rolagem; a dica é revista de tempos em tempos
+  let ultimaRevisao = 0;
+  function acompanhar() {
+    cancelAnimationFrame(quadro);
+    const passo = (t) => {
+      if (!missaoNoCartao) return;
+      if (t - ultimaRevisao > 400) { ultimaRevisao = t; atualizarDica(); }
+      posicionarPonto();
+      quadro = requestAnimationFrame(passo);
+    };
+    quadro = requestAnimationFrame(passo);
+  }
+
+  function mostrarOnde() {
+    if (!alvoPonto) return;
+    alvoPonto.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'center' });
+    ponto.classList.remove('destaque'); void ponto.offsetWidth; ponto.classList.add('destaque');
+  }
+
+  // -------------------------------------------------------------------
+  // Missão cumprida: o broto cresce e a próxima aparece
+  // -------------------------------------------------------------------
+  let proximaTempo = null;
+  function completar(id) {
+    if (estado.fechado || feita(id) || !MISSOES.some((m) => m.id === id)) return;
+    estado.feitas.push(id);
+    gravar();
+    window.registrarUso?.(`acao:missao_${id}`);
+    const n = feitas();
+    esconderPonto();
+    clearTimeout(proximaTempo);
+    if (n === TOTAL) {
+      window.registrarUso?.('acao:missoes_todas');
+      virarArvore();
+      return;
+    }
+    crescer(n);
+    broto.classList.remove('cresceu'); void broto.offsetWidth; broto.classList.add('cresceu');
+    setTimeout(() => faiscas(5, false), 380);
+    const m = MISSOES.find((x) => x.id === id);
+    missaoNoCartao = null;
+    cartao.className = 'missao-cartao feito';
+    cartao.innerHTML = `
+      <div class="missao-cabeca"><span class="missao-rotulo">Missão cumprida · ${n} de ${TOTAL}</span></div>
+      <p class="missao-titulo"><b>Missão ${esc(m.nome)}</b> concluída. O broto cresceu.</p>`;
+    abrirCartao();
+    proximaTempo = setTimeout(() => { if (!recolhido) mostrarMissao(); else esconderCartao(); }, 2800);
+  }
+
+  // a virada: o broto se estica, brilha, recolhe na terra e a árvore sobe
+  function virarArvore() {
+    esconderCartao();
+    if (semAnimacao()) { crescer(TOTAL); mostrarFim(); return; }
+    broto.classList.add('virando');
+    crescer(5);
+    broto.querySelector('.broto-anel-cheio').style.strokeDasharray = '100 100';
+    setTimeout(() => { faiscas(12, true); broto.classList.add('brilha'); }, 650);
+    setTimeout(() => { crescer(TOTAL); }, 900);
+    setTimeout(() => { broto.classList.remove('virando', 'brilha'); mostrarFim(); }, 2300);
+  }
+
+  function mostrarFim() {
+    missaoNoCartao = null;
+    esconderPonto();
+    cartao.className = 'missao-cartao fim';
+    cartao.innerHTML = `
+      <div class="missao-cabeca"><span class="missao-rotulo">Primeiros passos completos</span>
+        <button type="button" class="missao-fechar" aria-label="Fechar" data-dica="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+      <p class="missao-titulo">Seu broto virou a árvore do TADS. Agora você já sabe usar tudo por aqui.</p>
+      <button type="button" class="missao-guardar">Guardar a árvore</button>`;
+    abrirCartao();
+  }
+
+  // some da tela (volta pelo link "Primeiros passos" do rodapé)
+  function desligar() {
+    estado.fechado = true; gravar();
+    esconderCartao();
+    area?.classList.add('saindo');
+    setTimeout(() => { if (area && estado.fechado) area.hidden = true; }, 320);
+    atualizarLinkRodape();
+  }
+  function ligar() {
+    estado.fechado = false; gravar(); recolher(false);
+    area.hidden = false; area.classList.remove('saindo');
+    crescer(feitas());
+    if (feitas() === TOTAL) mostrarFim(); else mostrarMissao();
+    atualizarLinkRodape();
+  }
+  function atualizarLinkRodape() {
+    const b = document.getElementById('reverMissoes');
+    if (b) b.textContent = estado.fechado ? 'Primeiros passos' : 'Esconder primeiros passos';
+  }
+
+  // -------------------------------------------------------------------
+  // O que conta como missão feita
+  // -------------------------------------------------------------------
   // as respostas só contam depois que a pessoa mexe na página (a primeira
-  // tela abre sozinha e não vale); fora da faixa e do balão do guia
+  // tela abre sozinha e não vale); tocar no broto e no cartão não conta
   let interagiu = false;
-  const marcar = (e) => {
-    if (!e.isTrusted || e.target.closest?.('.missoes, .guia-balao')) return;
-    interagiu = true;
-  };
+  const marcar = (e) => { if (e.isTrusted && !e.target.closest?.('.broto-area')) interagiu = true; };
   document.addEventListener('pointerdown', marcar, true);
   document.addEventListener('keydown', marcar, true);
 
   document.addEventListener('grade:resposta', (e) => {
-    const tipo = e.detail?.tipo;
-    if (tipo && tipo === ignorarProxima) { ignorarProxima = null; return; }
     if (!interagiu) return;
+    const tipo = e.detail?.tipo;
     if (tipo === 'prerequisitos' || tipo === 'libera') completar(tipo);
     conferirTela();
   });
-
-  // marcas na linha do tempo do "O que posso cursar"
   function conferirTela() {
     if (q('#etiquetas .etiqueta.concluida')) completar('cursadas');
     if (q('#etiquetas .etiqueta.planejada')) completar('planejar');
@@ -237,50 +362,25 @@
     conferirDepois();
   }, true);
   document.addEventListener('change', conferirDepois, true);
-  // a pessoa tocou em algo (não conta rolar a tela): o guia sai da frente.
-  // O halo nunca bloqueia o toque, então o toque no alvo já faz a ação.
-  document.addEventListener('click', (e) => {
-    if (e.isTrusted && guiaAlvo && !e.target.closest?.('.missoes, .guia-balao')) esconderGuia();
-  }, true);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') esconderGuia(); });
-  addEventListener('resize', posicionarGuia);
 
   function iniciar() {
-    caixa = document.getElementById('missoes');
-    if (!caixa) return;
     // quem já importou o histórico antes já marcou o que cursou
     if (temHistorico() && !feita('cursadas')) { estado.feitas.push('cursadas'); gravar(); }
-    // tudo feito numa visita anterior: a faixa some (dá para rever pelo rodapé)
-    if (MISSOES.every((m) => feita(m.id)) && !estado.fechado) { estado.fechado = true; gravar(); }
-    desenhar();
-
-    caixa.addEventListener('click', (e) => {
-      if (e.target.closest('.missoes-fechar')) {
-        estado.fechado = true; gravar(); esconderGuia(); desenhar();
-        return;
-      }
-      if (e.target.closest('.missoes-resumo')) {
-        estado.aberto = !estado.aberto; gravar();
-        caixa.querySelector('.missoes-resumo').setAttribute('aria-expanded', estado.aberto);
-        caixa.querySelector('.missoes-lista').hidden = !estado.aberto;
-        return;
-      }
-      const item = e.target.closest('[data-missao]');
-      if (item) irPara(MISSOES.find((m) => m.id === item.dataset.missao));
-    });
-
-    document.getElementById('reverMissoes')?.addEventListener('click', () => window.reverMissoes());
-
-    // o painel da disciplina (ementa) abriu
+    // tudo feito numa visita anterior: o broto some (volta pelo rodapé)
+    if (feitas() === TOTAL && !estado.fechado) { estado.fechado = true; gravar(); }
+    montar();
+    crescer(feitas());
+    atualizarLinkRodape();
+    document.getElementById('reverMissoes')?.addEventListener('click', () => (estado.fechado ? ligar() : desligar()));
     const detalhe = document.getElementById('detalhe');
     if (detalhe) {
       new MutationObserver(() => { if (!detalhe.hidden && interagiu) completar('ementa'); })
         .observe(detalhe, { attributes: true, attributeFilter: ['hidden'] });
     }
+    if (estado.fechado) { area.hidden = true; return; }
+    // a missão surge pouco depois de a página abrir
+    if (!recolhido) setTimeout(() => { if (!missaoNoCartao && !estado.fechado) mostrarMissao(); }, 1400);
   }
-
-  // "rever os primeiros passos" pelo rodapé
-  window.reverMissoes = () => { estado.fechado = false; estado.aberto = true; gravar(); desenhar(); caixa?.scrollIntoView({ block: 'center' }); };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();

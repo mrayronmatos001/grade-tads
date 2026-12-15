@@ -101,7 +101,7 @@ banco diretamente com o usuário do PostgreSQL.
 | `public/index.html`, `app.js`, `style.css` | A página |
 | `public/complementares.js` | Tabela das atividades complementares (resolução do colegiado). Para atualizar, edite este arquivo |
 | `public/planejamento.js` | Oferta de turmas por semestre (código de horário do SIGAA e vagas) e áreas das disciplinas do gráfico de desempenho. Para um semestre novo, acrescente uma chave em `OFERTAS` |
-| `public/missoes.js` | Primeiros passos: seis missões que se completam sozinhas quando a pessoa faz a ação (pré-requisitos, o que libera, ementa, marcar cursadas, planejar, baixar o mural); progresso em `localStorage` (`grade_missoes`), cada missão feita conta `acao:missao_<id>` |
+| `public/missoes.js` | Primeiros passos: um broto no canto da tela cresce a cada missão e vira a árvore do logotipo (`img/arvore-tads.png`) no fim; as seis missões (pré-requisitos, o que libera, ementa, marcar cursadas, planejar, baixar o mural) surgem uma de cada vez num cartão, com um ponto discreto onde tocar, e se completam sozinhas quando a pessoa faz a ação; progresso em `localStorage` (`grade_missoes`), cada missão feita conta `acao:missao_<id>` |
 | `public/plano.js` | Mural da matrícula (encaixe de turmas, choques, imagem PNG) e gráfico de desempenho por área |
 | `public/sw.js`, `public/manifest.webmanifest` | PWA: service worker (cache e modo offline) e manifesto do app. A constante `VERSAO` do `sw.js` deve acompanhar o `?v=` dos arquivos |
 | `public/termos.html`, `privacidade.html` | Termos de uso e política de privacidade |
