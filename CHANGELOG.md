@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.40.1
+- Seletor "Precisa antes / Libera depois" mais discreto: duas palavras pequenas, a escolhida sublinhada em verde, sem fundo nem ícones.
+
 ## 2.40.0
 - Menu enxuto: de 7 para 4 abas (Pré-requisitos, Grade completa, O que posso cursar e Sugestões). No celular, a barra de baixo fica com 4 botões.
   - Pré-requisitos e O que libera viraram uma aba só, com um seletor "Precisa antes" / "Libera depois" acima da frase. Trocar de modo mantém a disciplina escolhida.
