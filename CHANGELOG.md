@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.37.2
+- Missão da ementa: agora só conta quando a ementa aparece de verdade no painel. Com o painel compacto, o destaque vai no "Ver mais"; depois, na seção Ementa ("Role o painel até a ementa"). Vale abrir a disciplina de qualquer aba.
+- Recompensa no tempo certo: se a missão é cumprida com o painel aberto no celular (que esconde o broto), a animação do broto crescendo espera o painel fechar.
+- Tocar no broto com o cartão encolhido agora abre a dica (antes fechava o cartão e era preciso tocar de novo).
+
 ## 2.37.1
 - O que posso cursar: tocar numa disciplina liberada que não tem turma no semestre (cartão tracejado) ou que choca horário não fazia nada, porque ela não entra no mural, e a pessoa ficava sem conseguir marcá-la. Agora o toque segue o ciclo e marca como concluída, com o aviso "não tem turma em 2027.1: marcada como concluída. Toque de novo para desmarcar." A legenda ganhou "1 toque conclui" no item sem turma.
 

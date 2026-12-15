@@ -34,8 +34,15 @@
     },
     {
       id: 'ementa', aba: 'grade', nome: 'ementa',
-      texto: 'abra a ementa de uma disciplina.',
-      onde: () => ({ alvo: naTela('.mapa-disc'), dica: 'Toque em qualquer disciplina da grade.' }),
+      texto: 'abra uma disciplina e leia a ementa dela.',
+      onde: () => {
+        const painel = q('#detalhe');
+        if (painel && !painel.hidden) {
+          if (painel.classList.contains('recolhido')) return { alvo: q('#detalhe .detalhe-expandir'), dica: 'Toque em "Ver mais" para abrir a ementa.' };
+          return { alvo: secaoEmenta()?.querySelector('h3'), dica: 'Role o painel até a ementa.' };
+        }
+        return { alvo: naTela('.mapa-disc'), dica: 'Toque numa disciplina da grade e abra a ementa no painel.' };
+      },
     },
     {
       id: 'cursadas', aba: 'disponiveis', nome: 'histórico',
@@ -118,6 +125,7 @@
     broto.addEventListener('click', () => {
       if (feitas() === TOTAL) { if (cartao.hidden) mostrarFim(); else esconderCartao(); return; }
       if (cartao.hidden || !missaoNoCartao) { recolher(false); mostrarMissao(); }
+      else if (cartao.classList.contains('compacto')) compactar(false);
       else { recolher(true); esconderCartao(); }
     });
     cartao.addEventListener('click', (e) => {
@@ -162,6 +170,17 @@
     }
   }
 
+  // a seção da ementa do painel está aberta e aparece na tela
+  const secaoEmenta = () => [...document.querySelectorAll('#detalhe section')].find((sec) => /Ementa/.test(sec.querySelector('h3')?.textContent || ''));
+  function viuEmenta() {
+    const painel = q('#detalhe');
+    if (!painel || painel.hidden || painel.classList.contains('recolhido')) return false;
+    const sec = secaoEmenta();
+    if (!visivel(sec)) return false;
+    const r = sec.getBoundingClientRect(), rp = painel.getBoundingClientRect();
+    return r.top < Math.min(rp.bottom, innerHeight) - 50 && r.bottom > Math.max(rp.top, 0);
+  }
+
   // -------------------------------------------------------------------
   // O cartão da missão e o ponto que mostra onde tocar
   // -------------------------------------------------------------------
@@ -172,6 +191,8 @@
 
   // onde tocar agora: a aba certa primeiro, depois o lugar na tela
   function ondeAgora(m) {
+    // com o painel da disciplina aberto, a ementa já está ali (vale de qualquer aba)
+    if (m.id === 'ementa' && q('#detalhe') && !q('#detalhe').hidden) return m.onde() || {};
     if (abaAtual() !== m.aba) {
       return { alvo: q(`#tipos .tipo[data-tipo="${m.aba}"]`), dica: `Abra a aba ${NOME_ABA[m.aba]}.` };
     }
@@ -289,6 +310,28 @@
     const n = feitas();
     esconderPonto();
     clearTimeout(proximaTempo);
+    // painel aberto no celular esconde o broto: a recompensa espera ele fechar
+    if (!brotoAVista()) { comemoracaoPendente = id; esperarBroto(); return; }
+    comemorar(id, n);
+  }
+
+  // o broto está na tela (no celular, some enquanto o painel da disciplina está aberto)
+  const brotoAVista = () => !!area && !area.hidden && getComputedStyle(area).visibility !== 'hidden';
+  let comemoracaoPendente = null;
+  let vigiaBroto = null;
+  function esperarBroto() {
+    if (vigiaBroto) return;
+    vigiaBroto = new MutationObserver(() => {
+      if (!brotoAVista() || !comemoracaoPendente) return;
+      vigiaBroto.disconnect(); vigiaBroto = null;
+      const id = comemoracaoPendente; comemoracaoPendente = null;
+      // um respiro para o painel sair antes da festa
+      setTimeout(() => comemorar(id, feitas()), 450);
+    });
+    vigiaBroto.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function comemorar(id, n) {
     if (n === TOTAL) {
       window.registrarUso?.('acao:missoes_todas');
       virarArvore();
@@ -406,8 +449,13 @@
     document.getElementById('reverMissoes')?.addEventListener('click', () => (estado.fechado ? ligar() : desligar()));
     const detalhe = document.getElementById('detalhe');
     if (detalhe) {
-      new MutationObserver(() => { if (!detalhe.hidden && interagiu) completar('ementa'); })
-        .observe(detalhe, { attributes: true, attributeFilter: ['hidden'] });
+      // a missão da ementa só conta quando a ementa aparece de verdade no painel
+      // (no celular o painel abre compacto: é preciso tocar em "Ver mais")
+      const conferirEmenta = () => { if (interagiu && viuEmenta()) completar('ementa'); };
+      new MutationObserver(() => setTimeout(conferirEmenta, 250))
+        .observe(detalhe, { attributes: true, attributeFilter: ['hidden', 'class'], childList: true });
+      detalhe.addEventListener('scroll', conferirEmenta, { passive: true });
+      addEventListener('scroll', conferirEmenta, { passive: true });
     }
     if (estado.fechado) { area.hidden = true; return; }
     // a missão surge pouco depois de a página abrir
