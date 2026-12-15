@@ -253,10 +253,23 @@
 
   let alvoPonto = null;
   let ultimaDica = '';
+  // com o balão aberto, a tela rola sozinha até o lugar da dica (uma vez por lugar)
+  let ultimoRolado = null;
+  function trazerParaTela(alvo) {
+    if (!alvo || alvo === ultimoRolado || cartao.classList.contains('compacto')) return;
+    if (alvo.closest('#tipos') && getComputedStyle(q('#tipos')).position === 'fixed') return;
+    const r = alvo.getBoundingClientRect();
+    const baixo = innerHeight - (innerWidth <= 720 ? 80 : 8);
+    ultimoRolado = alvo;
+    if (r.top >= 8 && r.bottom <= baixo) return;
+    alvo.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'center' });
+  }
+
   function atualizarDica() {
     if (!missaoNoCartao) return;
     const { alvo, dica } = ondeAgora(missaoNoCartao);
     alvoPonto = visivel(alvo) ? alvo : null;
+    if (alvoPonto) trazerParaTela(alvoPonto);
     if (dica && dica !== ultimaDica) {
       ultimaDica = dica;
       const p = cartao.querySelector('.missao-dica');
@@ -304,7 +317,7 @@
     const texto = acima ? 'Role para cima' : 'Role para baixo';
     if (sim && rolar.lastChild.textContent !== texto) rolar.lastChild.textContent = texto;
     rolar.classList.toggle('acima', acima);
-    rolar.classList.toggle('visivel', sim && brotoAVista());
+    rolar.classList.remove('visivel');
   }
   function esconderPonto() { alvoPonto = null; marcarAlvo(null); ponto?.classList.remove('visivel'); rolar?.classList.remove('visivel'); foco?.classList.remove('visivel'); cancelAnimationFrame(quadro); }
 

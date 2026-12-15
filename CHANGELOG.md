@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.39.2
+- Primeiros passos: quando o lugar da dica está fora da tela (como o botão de baixar o mural), a tela rola sozinha até ele, escurece e acende só o botão; sai o aviso "Role para baixo".
+
 ## 2.39.1
 - Aviso de disciplina sem turma: verde e de bater o olho, com o ícone de calendário riscado, "Sem turma em 2027.1" e "“Vou cursar” indisponível" (no choque: "Choca com X"). Some em 3 s ou ao tocar.
 
