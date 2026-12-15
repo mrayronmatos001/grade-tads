@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.39.3
+- Aviso de disciplina sem turma virou snackbar: aparece embaixo (no celular, logo acima da barra de abas), com uma barrinha que vai enchendo; quando ela termina, o aviso some.
+- Primeiros passos: quando a pessoa avança um passo da missão (abre a aba certa, o mural aparece…), o balão abre de novo e a tela escurece e foca no próximo lugar. Na última missão, ao tocar numa disciplina para "vou cursar", a tela já vai direto para o botão de baixar o mural, aceso.
+
 ## 2.39.2
 - Primeiros passos: quando o lugar da dica está fora da tela (como o botão de baixar o mural), a tela rola sozinha até ele, escurece e acende só o botão; sai o aviso "Role para baixo".
 

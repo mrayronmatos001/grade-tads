@@ -269,12 +269,15 @@
     if (!missaoNoCartao) return;
     const { alvo, dica } = ondeAgora(missaoNoCartao);
     alvoPonto = visivel(alvo) ? alvo : null;
-    if (alvoPonto) trazerParaTela(alvoPonto);
     if (dica && dica !== ultimaDica) {
+      // a dica mudou porque a pessoa avançou um passo (abriu a aba, o mural
+      // apareceu...): o balão abre de novo e a tela foca no próximo lugar
+      if (ultimaDica && cartao.classList.contains('compacto')) { compactar(false); ultimoRolado = null; }
       ultimaDica = dica;
       const p = cartao.querySelector('.missao-dica');
       if (p) p.textContent = dica;
     }
+    if (alvoPonto) trazerParaTela(alvoPonto);
   }
 
   // contorno suave no próprio alvo, além do ponto

@@ -310,18 +310,17 @@ function avisoCentral(titulo, texto) {
   }
   caixa.innerHTML = `
     <svg class="aviso-central-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M9.5 13.5l5 4.5M14.5 13.5l-5 4.5"/></svg>
-    <p><b>${esc(titulo)}</b>${esc(texto)}</p>`;
+    <p><b>${esc(titulo)}</b>${esc(texto)}</p>
+    <i class="aviso-central-barra" aria-hidden="true"></i>`;
   caixa.classList.remove('visivel');
   void caixa.offsetWidth;
   caixa.classList.add('visivel');
+  // some quando a barrinha termina de encher
   clearTimeout(avisoCentralTempo);
-  avisoCentralTempo = setTimeout(esconderAvisoCentral, 3200);
+  const barra = caixa.querySelector('.aviso-central-barra');
+  barra.addEventListener('animationend', esconderAvisoCentral, { once: true });
+  avisoCentralTempo = setTimeout(esconderAvisoCentral, 4500);   // garantia sem animação
 }
-// um toque fora fecha o aviso
-document.addEventListener('pointerdown', (e) => {
-  const caixa = document.getElementById('avisoCentral');
-  if (caixa?.classList.contains('visivel') && !caixa.contains(e.target)) esconderAvisoCentral();
-}, true);
 function esconderAvisoCentral() {
   clearTimeout(avisoCentralTempo);
   document.getElementById('avisoCentral')?.classList.remove('visivel');
