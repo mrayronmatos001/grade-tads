@@ -18,19 +18,31 @@
   };
   // liberada, com turma no semestre e sem choque: dá para pôr no mural
   const PLANEJAVEL = '#etiquetas .etiqueta.liberada:not(.planejada):not(.sem-turma):not(.conflito)';
-  const NOME_ABA = { prerequisitos: 'Pré-requisitos', libera: 'O que libera', grade: 'Grade completa', disponiveis: 'O que posso cursar' };
+  const NOME_ABA = { prerequisitos: 'Pré-requisitos', grade: 'Grade completa', disponiveis: 'O que posso cursar' };
+  // modo da aba de pré-requisitos: 'prerequisitos' (precisa antes) ou 'libera'
+  const modoCadeia = () => q('#modoCadeia [aria-checked="true"]')?.dataset.modo;
+  // seção recolhível da grade (optativas, complementares): o título, se fechada
+  const secaoFechada = (id, dica, aberta) => {
+    const sec = document.getElementById(id);
+    if (!sec) return { alvo: naTela('.mapa-disc'), dica: 'Role a grade até o fim.' };
+    return sec.open ? { alvo: sec.querySelector('.opt-corpo'), dica: aberta } : { alvo: sec.querySelector('summary'), dica };
+  };
 
   // cada missão: onde acontece e, conforme a tela, a dica e o lugar do ponto
   const MISSOES = [
     {
       id: 'prerequisitos', aba: 'prerequisitos', nome: 'pré-requisitos',
       texto: 'veja o que precisa cursar antes de uma disciplina.',
-      onde: () => ({ alvo: q('#frase .escolha'), dica: 'Toque no nome da disciplina na frase e escolha outra.' }),
+      onde: () => (modoCadeia() === 'libera'
+        ? { alvo: q('#modoCadeia [data-modo="prerequisitos"]'), dica: 'Toque em “Precisa antes”.' }
+        : { alvo: q('#frase .escolha'), dica: 'Toque no nome da disciplina na frase e escolha outra.' }),
     },
     {
-      id: 'libera', aba: 'libera', nome: 'libera',
+      id: 'libera', aba: 'prerequisitos', nome: 'libera',
       texto: 'descubra quais disciplinas uma matéria libera depois.',
-      onde: () => ({ alvo: q('#frase .escolha'), dica: 'Toque no nome da disciplina na frase e escolha uma.' }),
+      onde: () => (modoCadeia() !== 'libera'
+        ? { alvo: q('#modoCadeia [data-modo="libera"]'), dica: 'Toque em “Libera depois” para ver o que ela libera.' }
+        : { alvo: q('#frase .escolha'), dica: 'Toque no nome da disciplina e escolha uma.' }),
     },
     {
       id: 'ementa', aba: 'grade', nome: 'ementa',
@@ -43,6 +55,16 @@
         }
         return { alvo: naTela('.mapa-disc'), dica: 'Toque numa disciplina da grade e abra a ementa no painel.' };
       },
+    },
+    {
+      id: 'optativas', aba: 'grade', nome: 'optativas',
+      texto: 'veja as optativas que você pode escolher.',
+      onde: () => secaoFechada('secao-optativas', 'Abra as optativas, logo abaixo da grade.', 'Toque numa optativa para ver a ementa.'),
+    },
+    {
+      id: 'complementares', aba: 'grade', nome: 'horas complementares',
+      texto: 'descubra o que conta como hora complementar.',
+      onde: () => secaoFechada('secao-complementares', 'Abra as horas complementares, abaixo das optativas.', 'Procure uma atividade, como monitoria ou estágio.'),
     },
     {
       id: 'cursadas', aba: 'disponiveis', nome: 'histórico',
@@ -149,11 +171,12 @@
   // desenha o broto no estágio n (0 a 6)
   function crescer(n) {
     if (!broto) return;
-    const h = [8, 13, 18, 23, 28, 32, 32][Math.min(n, TOTAL)];
-    broto.style.setProperty('--h', h);
-    broto.style.setProperty('--topo', (0.8 + Math.min(n, 5) * 0.07).toFixed(2));
-    broto.style.setProperty('--grossura', (1.7 + Math.min(n, 5) * 0.22).toFixed(2));
-    broto.querySelectorAll('.broto-folha').forEach((f) => f.classList.toggle('on', Number(f.dataset.i) < n));
+    // s vai de 0 a 5 ao longo das missões (a última vira a árvore)
+    const s5 = (Math.min(n, TOTAL - 1) * 5) / (TOTAL - 1);
+    broto.style.setProperty('--h', (8 + s5 * 4.8).toFixed(1));
+    broto.style.setProperty('--topo', (0.8 + s5 * 0.07).toFixed(2));
+    broto.style.setProperty('--grossura', (1.7 + s5 * 0.22).toFixed(2));
+    broto.querySelectorAll('.broto-folha').forEach((f) => f.classList.toggle('on', Number(f.dataset.i) < Math.round(s5)));
     broto.querySelector('.broto-anel-cheio').style.strokeDasharray = `${(Math.min(n, TOTAL) / TOTAL) * 100} 100`;
     broto.dataset.n = n;
     broto.classList.toggle('arvore', n >= TOTAL);
@@ -454,7 +477,7 @@
     esconderCartao();
     if (semAnimacao()) { crescer(TOTAL); mostrarFim(); return; }
     broto.classList.add('virando', 'celebra-grande');
-    crescer(5);
+    crescer(TOTAL - 1);
     broto.querySelector('.broto-anel-cheio').style.strokeDasharray = '100 100';
     setTimeout(() => { faiscas(12, true); broto.classList.add('brilha'); }, 650);
     setTimeout(() => { crescer(TOTAL); }, 900);
@@ -517,6 +540,12 @@
     if (tipo === 'prerequisitos' || tipo === 'libera') completar(tipo);
     conferirTela();
   });
+  document.addEventListener('toggle', (e) => {
+    const sec = e.target;
+    if (!sec.open || !interagiu) return;
+    if (sec.id === 'secao-optativas') completar('optativas');
+    if (sec.id === 'secao-complementares') completar('complementares');
+  }, true);
   function conferirTela() {
     if (q('#etiquetas .etiqueta.concluida')) completar('cursadas');
     if (q('#etiquetas .etiqueta.planejada')) completar('planejar');

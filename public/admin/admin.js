@@ -67,6 +67,7 @@ const NOMES_EVENTO = {
 // primeiros passos: quantos navegadores fizeram cada missão
 const MISSOES_ADMIN = [
   ['prerequisitos', 'Viu pré-requisitos'], ['libera', 'Viu o que libera'], ['ementa', 'Abriu uma ementa'],
+  ['optativas', 'Abriu as optativas'], ['complementares', 'Abriu as complementares'],
   ['cursadas', 'Marcou o que cursou'], ['planejar', 'Planejou o semestre'], ['mural', 'Baixou o mural'], ['todas', 'Fez todas'],
 ];
 const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];

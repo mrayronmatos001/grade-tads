@@ -1406,7 +1406,7 @@ body.com-detalhe { padding-bottom: 150px; }
   /* barra de navegação fixa embaixo, sempre visível, ao alcance do polegar */
   #tipos {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
     margin: 0; overflow: visible;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--folha) 90%, transparent);
@@ -2911,3 +2911,36 @@ body.com-detalhe .broto-area { right: calc(min(400px, 100vw - 32px) + 32px); }
 /* o ponto fica por baixo do balão e do broto; com a tela de escolher curso aberta, o broto some */
 .missao-ponto { z-index: 44; }
 body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .missao-ponto { visibility: hidden; opacity: 0; }
+
+/* aba de pré-requisitos: escolhe entre o que a disciplina exige antes e o que ela libera depois */
+.modo-cadeia {
+  display: inline-flex; gap: 4px; margin-top: 20px; padding: 4px;
+  background: color-mix(in srgb, var(--tinta) 6%, transparent);
+  border: 1px solid var(--linha); border-radius: 999px;
+}
+.modo-cadeia[hidden] { display: none; }
+.modo-cadeia button {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 16px 8px 12px; min-height: 40px;
+  border: 0; border-radius: 999px; background: none;
+  font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--tinta-suave); cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.modo-cadeia button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.modo-cadeia button:hover { color: var(--tinta); }
+.modo-cadeia button[aria-checked="true"] {
+  background: var(--folha); color: var(--baoba-texto, var(--baoba));
+  box-shadow: 0 1px 2px rgba(20, 14, 70, 0.12), 0 4px 12px -6px rgba(20, 14, 70, 0.25);
+}
+.modo-cadeia button[aria-checked="true"][data-modo="libera"] { color: var(--azul-ufrn); }
+:root[data-tema="escuro"] .modo-cadeia button[aria-checked="true"] { background: color-mix(in srgb, var(--tinta) 14%, var(--folha)); }
+:root[data-tema="escuro"] .modo-cadeia button[aria-checked="true"][data-modo="libera"] { color: #6cc6ff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .modo-cadeia button[aria-checked="true"] { background: color-mix(in srgb, var(--tinta) 14%, var(--folha)); }
+  :root:not([data-tema="claro"]) .modo-cadeia button[aria-checked="true"][data-modo="libera"] { color: #6cc6ff; }
+}
+.modo-cadeia button:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+@media (max-width: 720px) { .modo-cadeia { margin-top: 4px; display: flex; } .modo-cadeia button { flex: 1; justify-content: center; } }
+/* horas complementares dentro da grade completa */
+.comp-secao { margin-top: 16px; }
+.comp-secao .comp-busca { margin-bottom: 10px; }

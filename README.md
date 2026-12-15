@@ -13,17 +13,19 @@ de Sistemas da UFRN (estruturas 2015 e 2019).
 ## Funcionalidades
 
 - **Perguntas em forma de frase:** "O que preciso ter cursado para fazer *Projetos Aplicados I* na grade *TADS 2019*?"
-- **Pré-requisitos:** cadeia completa até a base, com conexões animadas.
-- **O que libera:** fluxo das disciplinas que dependem da escolhida.
+- **Pré-requisitos:** uma aba com um seletor entre "Precisa antes" (a cadeia completa
+  até a base, com conexões animadas) e "Libera depois" (as disciplinas que dependem da
+  escolhida); trocar o modo mantém a disciplina.
 - **Grade completa:** mapa por período, com carga horária e limite de faltas em cada
   disciplina; passar o mouse mostra o que ela libera, o primeiro clique fixa esse
   fluxo (azul) e abre os detalhes com a ementa, e o segundo mostra os pré-requisitos (verde).
+  Embaixo ficam as optativas e as horas complementares (o que conta e quanto vale, com busca).
 - **O que posso cursar:** marcação das disciplinas concluídas ou importação do
   histórico do SIGAA em PDF, lido no próprio navegador.
 - **Mural da matrícula:** um toque numa disciplina liberada a coloca no
   mural do próximo semestre (azul), e o segundo a marca como concluída. As turmas mostram os horários; as que chocam
   com o mural ficam em vermelho. O mural pode ser baixado como imagem.
-- **Primeiros passos:** um broto no canto da tela cresce a cada missão feita e, no fim, vira a árvore do logotipo do TADS. As seis missões surgem uma de cada vez, com um ponto discreto mostrando onde tocar, e se completam sozinhas quando a pessoa faz a ação.
+- **Primeiros passos:** um broto no canto da tela cresce a cada missão feita e, no fim, vira a árvore do logotipo do TADS. As oito missões surgem uma de cada vez, com um ponto discreto mostrando onde tocar, e se completam sozinhas quando a pessoa faz a ação.
 - **Desempenho por área:** gráfico radar de 0 a 10 com as notas do histórico
   (vale a tentativa mais recente de cada disciplina), editáveis na página.
 - **Cabeçalho com cargas horárias** obrigatórias, optativas e complementares.

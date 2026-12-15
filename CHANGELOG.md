@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 2.40.0
+- Menu enxuto: de 7 para 4 abas (Pré-requisitos, Grade completa, O que posso cursar e Sugestões). No celular, a barra de baixo fica com 4 botões.
+  - Pré-requisitos e O que libera viraram uma aba só, com um seletor "Precisa antes" / "Libera depois" acima da frase. Trocar de modo mantém a disciplina escolhida.
+  - Buscar saiu do menu: dá para procurar a disciplina direto na frase de cada aba.
+  - Horas complementares agora ficam na Grade completa, numa seção recolhível abaixo das optativas, com a mesma busca. O chip "180 h complementares" do cabeçalho leva até ela.
+- Primeiros passos com 8 missões: entram "optativas" (abrir as optativas da grade) e "horas complementares" (abrir a seção delas). A de O que libera aponta para o seletor "Libera depois". O broto cresce um pouco a cada missão e vira a árvore no fim.
+- Painel do administrador: o quadro "Primeiros passos" mostra também as duas missões novas.
+
 ## 2.39.4
 - Primeiros passos:
   - No celular, o ponto e o foco da dica não aparecem mais por cima do balão da missão: a tela rola para deixar o lugar no terço de cima, longe do balão, e, se ainda ficar atrás dele, o ponto fica escondido.

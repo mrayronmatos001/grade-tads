@@ -30,6 +30,11 @@ const ICONES = {
   complementares: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   sugestoes: '<path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',
 };
+// Buscar saiu do menu (dá para procurar nas próprias frases) e "O que libera"
+// virou um modo da aba de pré-requisitos; as horas complementares ficam na grade
+const ABAS_FORA_DO_MENU = new Set(['buscar', 'libera']);
+const abaDe = (tipo) => (tipo === 'libera' ? 'prerequisitos' : tipo);
+let modoCadeia = 'prerequisitos';
 const htmlAba = (id, titulo, selecionada, extra = '') => `
   <button type="button" class="tipo ${extra}" role="tab" data-tipo="${id}" title="${esc(titulo)}" aria-selected="${selecionada}">
     <svg class="tipo-icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[id] || ''}</svg>
@@ -361,9 +366,14 @@ async function iniciar() {
     if (!consultas.length) return;
   }
 
-  $('#tipos').innerHTML = consultas.map((c) => htmlAba(c.id, c.descricao, c.id === tipoAtual)).join('')
-    + htmlAba('complementares', 'Atividades que contam como horas complementares', false)
+  $('#tipos').innerHTML = consultas.filter((c) => !ABAS_FORA_DO_MENU.has(c.id))
+    .map((c) => htmlAba(c.id, c.id === 'prerequisitos' ? 'O que uma disciplina exige antes e o que ela libera depois' : c.descricao, abaDe(c.id) === abaDe(tipoAtual))).join('')
     + htmlAba('sugestoes', 'Envie uma sugestão ou avise sobre um erro', false, 'tipo-sugestoes');
+  $('#modoCadeia').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-modo]');
+    if (!b || b.dataset.modo === tipoAtual) return;
+    trocarModoCadeia(b.dataset.modo);
+  });
   $('.marca').addEventListener('click', (e) => {
     if (e.target.closest('[data-ir]')) return;   // os contadores têm atalho próprio
     e.preventDefault();
@@ -392,14 +402,15 @@ async function iniciar() {
     if (!botao) return;
     fecharEscolha(false);
     fecharDetalhe();
-    tipoAtual = botao.dataset.tipo;
+    // a aba de pré-requisitos volta no modo que estava (precisa antes ou libera)
+    tipoAtual = botao.dataset.tipo === 'prerequisitos' ? modoCadeia : botao.dataset.tipo;
     registrarUso(`aba:${tipoAtual}`);
     $('#resultado').hidden = tipoAtual === 'disponiveis';
     document.querySelectorAll('.tipo').forEach((b) => b.setAttribute('aria-selected', b === botao));
     // no celular, a barra fica embaixo: ao trocar de aba, volta para o topo da pergunta
     if (ehCelular()) window.scrollTo({ top: 0, behavior: semAnimacao() ? 'auto' : 'smooth' });
+    atualizarModoCadeia();
     if (tipoAtual === 'sugestoes') mostrarSugestoes();
-    else if (tipoAtual === 'complementares') mostrarComplementares();
     else montarFrase();
   });
 
@@ -444,6 +455,65 @@ function htmlAtividade(item, grupo) {
     </span>
   </li>`;
 }
+
+// seção recolhível da grade completa, logo abaixo das optativas
+function htmlComplementares(estrutura) {
+  const grupos = window.ATIVIDADES_COMPLEMENTARES || [];
+  if (!grupos.length) return '';
+  const det = (opcoes.detalhes || {})[estrutura];
+  const total = grupos.reduce((n, g) => n + g.itens.length, 0);
+  return `
+    <details class="optativas comp-secao" id="secao-complementares">
+      <summary>
+        <span class="opt-titulo">Horas complementares</span>
+        <span class="opt-meta">${det ? `${det.horas_complementares} h exigidas · ` : ''}${plural(total, 'atividade', 'atividades')}</span>
+        <svg class="comp-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+      </summary>
+      <div class="opt-corpo complementares">
+        <label class="comp-busca">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+          <input type="search" class="busca-comp" placeholder="Procure: monitoria, estágio, hackathon…" autocomplete="off" aria-label="Procurar atividade complementar">
+        </label>
+        <p class="comp-resumo">Cada atividade vale um número de horas e tem um máximo no curso.</p>
+        ${grupos.map((g) => `
+        <details class="comp-grupo">
+          <summary>
+            <span class="comp-titulo">${esc(g.titulo)}</span>
+            <span class="comp-conta">${plural(g.itens.length, 'atividade', 'atividades')}</span>
+            <svg class="comp-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+          </summary>
+          <ul class="comp-lista">${g.itens.map((item) => htmlAtividade(item, g)).join('')}</ul>
+        </details>`).join('')}
+        <p class="comp-vazio" hidden>Nenhuma atividade encontrada.</p>
+        <p class="comp-fonte">Resolução nº 01/2019 do Colegiado do Curso (alterada pela nº 01/2021).
+          Na dúvida, vale o texto oficial nos <a href="https://sigaa.ufrn.br/sigaa/public/curso/documentos.jsf?lc=pt_BR&amp;id=94598200&amp;idTipo=3" target="_blank" rel="noopener">documentos do curso no SIGAA</a>.</p>
+      </div>
+    </details>`;
+}
+// a busca das complementares (vale para a seção da grade)
+document.addEventListener('input', (e) => {
+  const campo = e.target.closest?.('.busca-comp');
+  if (!campo) return;
+  const secao = campo.closest('.complementares');
+  const cartoes = [...secao.querySelectorAll('.comp-grupo')];
+  const termos = semAcento(campo.value.trim()).split(/\s+/).filter(Boolean);
+  if (termos.length && !secao.abertosAntes) secao.abertosAntes = cartoes.map((c) => c.open);
+  let algum = false;
+  cartoes.forEach((cartao, i) => {
+    let visiveis = 0;
+    cartao.querySelectorAll('.comp-item').forEach((li) => {
+      const ok = termos.every((t) => li.dataset.busca.includes(t));
+      li.hidden = !ok;
+      if (ok) visiveis++;
+    });
+    cartao.hidden = visiveis === 0;
+    if (termos.length) cartao.open = visiveis > 0;
+    else if (secao.abertosAntes) cartao.open = secao.abertosAntes[i];
+    if (visiveis) algum = true;
+  });
+  if (!termos.length) secao.abertosAntes = null;
+  secao.querySelector('.comp-vazio').hidden = algum;
+});
 
 function mostrarComplementares() {
   const grupos = window.ATIVIDADES_COMPLEMENTARES || [];
@@ -597,6 +667,7 @@ const consultaAtual = () => consultas.find((c) => c.id === tipoAtual);
 
 function montarFrase() {
   $('#resultado').hidden = tipoAtual === 'disponiveis';
+  atualizarModoCadeia();
   const c = consultaAtual();
   const campos = Object.fromEntries(c.campos.map((f) => [f.nome, f]));
   const umaGrade = opcoes.estruturas.length === 1;
@@ -859,7 +930,7 @@ function atualizarCabecalho(estrutura) {
       ${enchimento('obrigatorias')}<b>${det.creditos_obrigatorios * 15} h</b> obrigatórias</button>
     <button type="button" class="carga carga-link" data-ir="grade" data-ancora="secao-optativas" data-dica="Ver as optativas da grade">
       ${enchimento('optativas')}<b>${det.credito_optativas * 15} h</b> optativas</button>
-    <button type="button" class="carga carga-link" data-ir="complementares" data-dica="Ver o que conta como hora complementar">
+    <button type="button" class="carga carga-link" data-ir="grade" data-ancora="secao-complementares" data-dica="Ver o que conta como hora complementar">
       <b>${det.horas_complementares} h</b> complementares</button>
     <span class="carga-grade">${esc(nomeGrade(det.codigo))}</span>`;
   atualizarProgresso(det.codigo);
@@ -1611,7 +1682,7 @@ function desenharGradeFluxo(ctx, dados) {
       <svg class="mapa-fios" aria-hidden="true"><g class="fios-base"></g><g class="fios-ativos"></g></svg>
       ${linhas}
     </div></div>
-    ${(ctx.filtro || 'todos') === 'todos' ? htmlOptativas(ctx.estrutura) : ''}`;
+    ${(ctx.filtro || 'todos') === 'todos' ? htmlOptativas(ctx.estrutura) + htmlComplementares(ctx.estrutura) : ''}`;
 }
 
 // optativas criadas depois do PPC: o pré-requisito delas não está no banco
@@ -2389,11 +2460,33 @@ function desenharResposta(tipo, dados, ctx) {
   }
 }
 
+// o seletor da aba de pré-requisitos: "Precisa antes" ou "Libera depois"
+function atualizarModoCadeia() {
+  const caixa = $('#modoCadeia');
+  if (!caixa) return;
+  const naCadeia = abaDe(tipoAtual) === 'prerequisitos';
+  caixa.hidden = !naCadeia;
+  if (naCadeia) modoCadeia = tipoAtual;
+  caixa.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.modo === tipoAtual)));
+}
+function trocarModoCadeia(modo) {
+  const codigo = $('#frase input[name="codigo"]')?.value;
+  const estrutura = $('#frase input[name="estrutura"]')?.value;
+  fecharEscolha(false);
+  fecharDetalhe();
+  tipoAtual = modo;
+  registrarUso(`aba:${modo}`);
+  montarFrase();
+  if (estrutura && opcoes.estruturas.includes(estrutura)) aplicarEscolha('estrutura', estrutura, false);
+  if (codigo && (escolhas.codigo || []).some((o) => o.valor === codigo)) aplicarEscolha('codigo', codigo, false);
+  executar();
+}
+
 // Clicar numa disciplina abre a pergunta de pré-requisitos dela
 async function verPrerequisitos(codigo, estrutura) {
   fecharEscolha(false);
   tipoAtual = 'prerequisitos';
-  document.querySelectorAll('.tipo').forEach((b) => b.setAttribute('aria-selected', b.dataset.tipo === tipoAtual));
+  document.querySelectorAll('.tipo').forEach((b) => b.setAttribute('aria-selected', b.dataset.tipo === abaDe(tipoAtual)));
   montarFrase();
   if (estrutura && opcoes.estruturas.includes(estrutura)) aplicarEscolha('estrutura', estrutura);
   if ((escolhas.codigo || []).some((o) => o.valor === codigo)) aplicarEscolha('codigo', codigo, false);

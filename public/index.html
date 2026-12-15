@@ -8,15 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=2.39.4">
-  <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png?v=2.39.4">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=2.40.0">
+  <link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png?v=2.40.0">
   <link rel="apple-touch-icon" href="img/icone-apple-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#457e51">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Grades">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="style.css?v=2.39.4">
+  <link rel="stylesheet" href="style.css?v=2.40.0">
   <script>
     // aplica o tema escolhido antes de desenhar a página (evita piscar)
     try {
@@ -56,6 +56,14 @@
   <main class="pagina">
     <form class="pergunta" id="formulario" novalidate>
       <div class="tipos" id="tipos" role="tablist" aria-label="Tipo de pergunta"></div>
+      <div class="modo-cadeia" id="modoCadeia" role="radiogroup" aria-label="O que mostrar">
+        <button type="button" role="radio" data-modo="prerequisitos" aria-checked="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="12" r="2.6"/><path d="M7 6.2c4 1 5.5 3.6 9.4 5.2M7 17.8c4-1 5.5-3.6 9.4-5.2"/></svg>
+          Precisa antes</button>
+        <button type="button" role="radio" data-modo="libera" aria-checked="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.6"/><circle cx="19" cy="5" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M7.6 11.4c4-1.6 5.4-4.2 9.2-5.2M7.6 12.6c4 1.6 5.4 4.2 9.2 5.2"/></svg>
+          Libera depois</button>
+      </div>
 
       <p class="frase" id="frase"></p>
       <div id="extra"></div>
@@ -79,12 +87,12 @@
     <p>Projeto independente, não é um serviço oficial da UFRN. As informações são apenas informativas; confira sempre o SIGAA e a coordenação do curso.</p>
   </footer>
 
-  <script src="complementares.js?v=2.39.4"></script>
-  <script src="balao.js?v=2.39.4"></script>
-  <script src="navegacao.js?v=2.39.4"></script>
-  <script src="planejamento.js?v=2.39.4"></script>
-  <script src="plano.js?v=2.39.4"></script>
-  <script src="missoes.js?v=2.39.4"></script>
-  <script src="app.js?v=2.39.4"></script>
+  <script src="complementares.js?v=2.40.0"></script>
+  <script src="balao.js?v=2.40.0"></script>
+  <script src="navegacao.js?v=2.40.0"></script>
+  <script src="planejamento.js?v=2.40.0"></script>
+  <script src="plano.js?v=2.40.0"></script>
+  <script src="missoes.js?v=2.40.0"></script>
+  <script src="app.js?v=2.40.0"></script>
 </body>
 </html>
