@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.36.1
+- Frase de cima: quando o nome da disciplina quebra de linha (como "Trabalho de Conclusão de Curso II" no celular), o marca-texto verde agora pinta todas as linhas; antes só a última ("II") ficava marcada. Também sumiu uma linha fina que aparecia em cima do nome.
+
 ## 2.36.0
 - Primeiros passos remodelados: sai a faixa do topo e entra um broto no canto de baixo, à direita.
   - O broto cresce a cada missão feita: o caule estica, uma folha nova se abre, o vaso dá um pulinho, saltam folhinhas e o anel em volta enche.

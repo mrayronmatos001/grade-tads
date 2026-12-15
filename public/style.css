@@ -232,11 +232,25 @@ body {
 }
 .escolha {
   display: inline;
-  padding: 0 6px;
+  padding: 0;
   text-align: left;
   cursor: pointer;
+  /* o botão vira uma caixa só quando o nome quebra de linha; por isso o
+     marca-texto fica no texto de dentro, que pinta cada linha (senão só a
+     última linha aparecia marcada) */
+  background: none;
+  border-bottom: 0;
+  border-radius: 0;
 }
-.escolha::after {
+.escolha-texto {
+  padding: 0 6px;
+  border-bottom: 3px solid var(--sublinhado);
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(transparent 50%, var(--marca-texto) 50%) no-repeat;
+  -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
+}
+.escolha-texto::after {
   content: "";
   display: inline-block;
   width: 0.3em; height: 0.3em;
@@ -247,9 +261,9 @@ body {
   vertical-align: middle;
   transition: transform 150ms ease;
 }
-.escolha[aria-expanded="true"] { background: var(--marca-texto); }
-.escolha[aria-expanded="true"]::after { transform: translateY(0.12em) rotate(225deg); }
-.escolha:hover { background: linear-gradient(transparent 35%, var(--marca-texto) 35%); }
+.escolha[aria-expanded="true"] .escolha-texto { background: var(--marca-texto); }
+.escolha[aria-expanded="true"] .escolha-texto::after { transform: translateY(0.12em) rotate(225deg); }
+.escolha:hover .escolha-texto { background: linear-gradient(transparent 35%, var(--marca-texto) 35%) no-repeat; }
 .escolha:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
 
 .lacuna input { width: 7ch; padding: 0 6px; cursor: text; }
@@ -1265,7 +1279,7 @@ body.com-detalhe { padding-bottom: 150px; }
   .tipo { flex: none; scroll-snap-align: start; min-height: 40px; }
   .tipo-sugestoes { margin-left: 0; }
   .frase { font-size: 1.38rem; line-height: 1.55; margin: 16px 0 4px; }
-  .escolha::after { border-width: 2.5px; }
+  .escolha-texto::after { border-width: 2.5px; }
 
   /* lista de opções: folha que sobe de baixo */
   .escolha-painel.folha {
