@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 2.34.2
+- Modo escuro: as disciplinas marcadas como "vou cursar" voltaram a ter contorno azul (estavam com o contorno verde das liberadas).
+
 ## 2.34.1
 - Modo escuro com mais contraste em tudo:
   - Texto cinza mais claro e linhas divisórias mais visíveis.
