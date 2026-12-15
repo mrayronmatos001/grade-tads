@@ -261,8 +261,20 @@
     const r = alvo.getBoundingClientRect();
     const baixo = innerHeight - (innerWidth <= 720 ? 80 : 8);
     ultimoRolado = alvo;
-    if (r.top >= 8 && r.bottom <= baixo) return;
-    alvo.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'center' });
+    if (r.top >= 8 && r.bottom <= baixo && !atrasDoBalao(r)) return;
+    rolarAte(alvo);
+  }
+
+  // o balão aberto cobre a parte de baixo da tela (no celular, quase a largura toda)
+  function atrasDoBalao(r) {
+    if (!cartao || cartao.hidden || cartao.classList.contains('compacto')) return false;
+    const c = cartao.getBoundingClientRect();
+    return r.bottom > c.top - 8 && r.top < c.bottom && r.right > c.left && r.left < c.right;
+  }
+  // põe o alvo no terço de cima da tela, longe do balão
+  function rolarAte(alvo) {
+    const r = alvo.getBoundingClientRect();
+    window.scrollTo({ top: Math.max(0, scrollY + r.top - innerHeight * 0.26), behavior: semAnimacao() ? 'auto' : 'smooth' });
   }
 
   function atualizarDica() {
@@ -298,7 +310,7 @@
     const baixo = innerHeight - (innerWidth <= 720 ? 80 : 8);
     const fora = !naBarraFixa && (r.bottom < 8 || r.top > baixo);
     mostrarBotaoMostrar(fora, r.bottom < 8);
-    if (fora) { ponto.classList.remove('visivel'); foco.classList.remove('visivel'); return; }
+    if (fora || atrasDoBalao(r)) { ponto.classList.remove('visivel'); foco.classList.remove('visivel'); return; }
     // o foco só aparece com o balão aberto; quando a pessoa vai fazer, ele sai
     if (!cartao.classList.contains('compacto') && cartao.classList.contains('visivel')) {
       const folga = 6;
@@ -339,7 +351,7 @@
 
   function mostrarOnde() {
     if (!alvoPonto) return;
-    alvoPonto.scrollIntoView({ behavior: semAnimacao() ? 'auto' : 'smooth', block: 'center' });
+    rolarAte(alvoPonto);
     ponto.classList.remove('destaque'); void ponto.offsetWidth; ponto.classList.add('destaque');
   }
 
@@ -489,8 +501,9 @@
   // as respostas só contam depois que a pessoa mexe na página (a primeira
   // tela abre sozinha e não vale); tocar no broto e no cartão não conta
   let interagiu = false;
+  const inicioAberto = () => document.body.classList.contains('com-inicio');
   const marcar = (e) => {
-    if (!e.isTrusted || e.target.closest?.('.broto-area')) return;
+    if (!e.isTrusted || e.target.closest?.('.broto-area, #inicio') || inicioAberto()) return;
     interagiu = true;
     // a pessoa foi fazer: o cartão encolhe para uma linha e não cobre a tela
     if (missaoNoCartao) compactar(true);
@@ -537,8 +550,18 @@
       addEventListener('scroll', conferirEmenta, { passive: true });
     }
     if (estado.fechado) { area.hidden = true; return; }
-    // a missão surge pouco depois de a página abrir
-    if (!recolhido) setTimeout(() => { if (!missaoNoCartao && !estado.fechado) mostrarMissao(); }, 1400);
+    // a missão surge pouco depois de a página abrir; com a tela de escolher
+    // instituição e curso aberta, ela espera essa tela fechar e já chega
+    // pronta (balão aberto, tela escurecida e o lugar aceso)
+    const surgir = () => { if (!missaoNoCartao && !estado.fechado && !recolhido && !inicioAberto()) mostrarMissao(); };
+    setTimeout(surgir, 1400);
+    let inicioAntes = inicioAberto();
+    new MutationObserver(() => {
+      const agora = inicioAberto();
+      if (agora && !inicioAntes) { esconderCartao(); }
+      if (!agora && inicioAntes) { ultimoRolado = null; setTimeout(surgir, 900); }
+      inicioAntes = agora;
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

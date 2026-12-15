@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.39.4
+- Primeiros passos:
+  - No celular, o ponto e o foco da dica não aparecem mais por cima do balão da missão: a tela rola para deixar o lugar no terço de cima, longe do balão, e, se ainda ficar atrás dele, o ponto fica escondido.
+  - Na primeira visita, enquanto a tela de escolher instituição e curso está aberta, o broto e as missões ficam escondidos e os toques nela não contam; ao escolher o curso, a primeira missão já chega pronta (balão aberto, tela escurecida e o lugar aceso).
+
 ## 2.39.3
 - Aviso de disciplina sem turma virou snackbar: aparece embaixo (no celular, logo acima da barra de abas), com uma barrinha que vai enchendo; quando ela termina, o aviso some.
 - Primeiros passos: quando a pessoa avança um passo da missão (abre a aba certa, o mural aparece…), o balão abre de novo e a tela escurece e foca no próximo lugar. Na última missão, ao tocar numa disciplina para "vou cursar", a tela já vai direto para o botão de baixar o mural, aceso.

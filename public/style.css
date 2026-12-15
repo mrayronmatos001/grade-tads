@@ -2908,3 +2908,6 @@ body.com-detalhe .broto-area { right: calc(min(400px, 100vw - 32px) + 32px); }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .missao-foco { box-shadow: 0 0 0 200vmax rgba(5, 3, 18, 0.62); } }
 .missao-ponto { z-index: 47; }
 @media (prefers-reduced-motion: reduce) { .missao-foco { transition: opacity 0.2s; } }
+/* o ponto fica por baixo do balão e do broto; com a tela de escolher curso aberta, o broto some */
+.missao-ponto { z-index: 44; }
+body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .missao-ponto { visibility: hidden; opacity: 0; }
