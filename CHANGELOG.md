@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.41.2 — 16/12/2026
+
+- **Transição "Precisa antes" ↔ "Libera depois" refeita**: a anterior escurecia o resultado, deixava um cartão vazio por um instante, cortava a disciplina na borda do fluxo e fazia a página pular. Agora o resto da cadeia some de leve, a disciplina escolhida vira um cartão flutuante que viaja inteiro até o novo lugar trocando de cor no caminho (verde ↔ azul), os cartões da frase e do resultado mudam de altura com suavidade, as colunas novas entram a partir dela e as ligações acendem por último.
+- **Troca sem esperar a internet**: depois de mostrar um lado, o site já busca o outro em segundo plano, e as respostas ficam guardadas enquanto a página está aberta.
+
 ## 2.41.1 — 16/12/2026
 
 - **Linhas do fluxo tortas depois de trocar entre "Precisa antes" e "Libera depois"**: as ligações eram medidas enquanto as disciplinas ainda estavam se movendo, e ficavam presas nas posições do meio da animação. Agora elas ficam escondidas durante o movimento, são desenhadas quando tudo para no lugar e aparecem com um esmaecer suave.

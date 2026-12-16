@@ -1512,6 +1512,30 @@ function agendar(ms) {
   espera = setTimeout(executar, ms);
 }
 
+// respostas já buscadas nesta visita (a grade não muda enquanto a página
+// está aberta). Serve para a troca "Precisa antes" ↔ "Libera depois" ser
+// imediata: o outro lado é buscado de antemão.
+const respostasGuardadas = new Map();
+function buscarConsulta(tipo, parametros) {
+  const chave = `${tipo}|${JSON.stringify(Object.keys(parametros || {}).sort().map((k) => [k, parametros[k]]))}`;
+  if (!respostasGuardadas.has(chave)) {
+    if (respostasGuardadas.size > 60) respostasGuardadas.delete(respostasGuardadas.keys().next().value);
+    const pedidoRede = fetch('/api/consulta', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo, parametros }),
+    }).then(async (r) => ({ ok: r.ok, corpo: await r.json() }));
+    // erro não fica guardado: a próxima tentativa vai à rede de novo
+    pedidoRede.then((x) => { if (!x.ok) respostasGuardadas.delete(chave); }, () => respostasGuardadas.delete(chave));
+    respostasGuardadas.set(chave, pedidoRede);
+  }
+  return respostasGuardadas.get(chave);
+}
+function adiantarOutroLado() {
+  if (abaDe(tipoAtual) !== 'prerequisitos' || !ultimoContexto?.codigo) return;
+  buscarConsulta(tipoAtual === 'libera' ? 'prerequisitos' : 'libera', ultimoContexto).catch(() => {});
+}
+
 async function executar() {
   if (!consultaAtual() || consultaAtual().id === 'disponiveis') return;
   const meu = ++pedido;
@@ -1519,15 +1543,13 @@ async function executar() {
   $('#erroForm').textContent = '';
   $('#resultado').classList.add('carregando');
   try {
-    const resposta = await fetch('/api/consulta', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tipo: tipoAtual, parametros: ultimoContexto }),
-    });
-    const corpo = await resposta.json();
+    const { ok, corpo } = await buscarConsulta(tipoAtual, ultimoContexto);
     if (meu !== pedido) return;            // chegou uma resposta mais nova
-    if (!resposta.ok) { cancelarSaidaCadeia(); $('#erroForm').textContent = corpo.erro; return; }
+    if (!ok) { cancelarSaidaCadeia(); $('#erroForm').textContent = corpo.erro; return; }
+    await prontoParaTrocar();
+    if (meu !== pedido) return;
     mostrar(corpo.dados);
+    adiantarOutroLado();
   } catch {
     if (meu === pedido) cancelarSaidaCadeia();
     if (meu === pedido) $('#erroForm').textContent = 'O servidor não respondeu. Tente de novo em alguns segundos.';
@@ -1541,11 +1563,12 @@ function mostrar(dados) {
   fecharDetalhe();
   cadeiasNaTela = [];
   mapasNaTela = [];
+  const alturaAntes = $('#resultado .resposta-visual')?.getBoundingClientRect().height;
   $('#resultado').innerHTML = `<section class="resposta-visual" aria-label="Resposta">
     ${desenharResposta(tipoAtual, dados, ultimoContexto)}</section>`;
   prepararLigacoes();
   prepararMapas();
-  entrarCadeia();
+  entrarCadeia(alturaAntes);
   // as missões de "primeiros passos" escutam isto
   document.dispatchEvent(new CustomEvent('grade:resposta', { detail: { tipo: tipoAtual } }));
   if (ancoraPendente) {
@@ -2526,101 +2549,179 @@ function posicionarTraco() {
 
 // ---------------------------------------------------------------------
 // Transição entre "Precisa antes" e "Libera depois": é a mesma disciplina
-// vista pelo outro lado. Ela desliza de onde estava para o novo lugar
-// (direita → esquerda, ou o contrário) e as colunas em volta saem e entram
-// a partir dela, em cascata.
+// vista pelo outro lado. Ela é o elemento que liga as duas telas: uma cópia
+// flutuante dela viaja do lugar antigo para o novo (sem ser cortada pela
+// área do fluxo) e muda de verde para azul no caminho, enquanto o resto da
+// cadeia some, os cartões mudam de altura com suavidade e as colunas novas
+// entram a partir dela.
 // ---------------------------------------------------------------------
 let transicaoCadeia = null;
 let redesenharLigacoes = () => {};
 const noPrincipal = () => document.querySelector('#resultado .no-alvo, #resultado .no-fonte');
-function sairCadeia(modo) {
+const CURVA = 'cubic-bezier(.45,0,.2,1)';   // começa macio, termina macio
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// o card muda de altura sem pulo: de "antes" para a altura natural de agora
+function animarAltura(el, antes, duracao = 420) {
+  if (!el || !antes) return null;
+  const depois = el.getBoundingClientRect().height;
+  if (Math.abs(depois - antes) < 2) return null;
+  const overflow = el.style.overflow;
+  el.style.overflow = 'hidden';
+  const a = el.animate([{ height: `${antes}px` }, { height: `${depois}px` }], { duration: duracao, easing: CURVA });
+  a.finished.catch(() => {}).then(() => { el.style.overflow = overflow; });
+  return a;
+}
+
+// cópia de um cartão, solta na tela por cima de tudo, no lugar e tamanho dados
+function copiaFlutuante(no, caixa) {
+  const c = no.cloneNode(true);
+  c.removeAttribute('data-no');
+  c.removeAttribute('data-dica');
+  c.setAttribute('aria-hidden', 'true');
+  c.classList.add('no-voando');
+  Object.assign(c.style, {
+    position: 'fixed', left: `${caixa.left}px`, top: `${caixa.top}px`,
+    width: `${caixa.width}px`, height: `${caixa.height}px`, margin: '0', zIndex: '45', pointerEvents: 'none',
+  });
+  document.body.appendChild(c);
+  return c;
+}
+
+function sairCadeia() {
   transicaoCadeia = null;
   if (semAnimacao()) return;
+  const resultado = $('#resultado');
+  const resposta = resultado.querySelector('.resposta-visual');
   const principal = noPrincipal();
-  const resposta = document.querySelector('#resultado .resposta-visual');
-  if (!resposta) return;
-  const vertical = !!document.querySelector('#resultado .cadeia-palco') &&
-    getComputedStyle(document.querySelector('#resultado .cadeia-palco')).flexDirection.startsWith('column');
-  // indo para "libera", o que era pré-requisito sai pela esquerda; voltando, o que era liberado sai pela direita
-  const sentido = modo === 'libera' ? -1 : 1;
-  const desvio = vertical ? `translateY(${sentido * 14}px)` : `translateX(${sentido * 28}px)`;
-  const saindo = [...resposta.querySelectorAll('.resumo, .dica-clique, .bloco-grade > h3, .ligacoes, .coluna')]
-    .filter((el) => !(principal && el.contains(principal)));
-  saindo.forEach((el) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: el.matches('.coluna') ? desvio : 'none' }],
-    { duration: 220, easing: 'ease-in', fill: 'forwards' }));
-  principal?.closest('.coluna')?.querySelector('.coluna-rotulo')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
-  transicaoCadeia = { modo, vertical, caixa: principal?.getBoundingClientRect() || null };
+  const t = {
+    alturaPergunta: $('#formulario').getBoundingClientRect().height,
+    caixa: principal?.getBoundingClientRect() || null,
+    copia: principal ? principal.cloneNode(true) : null,
+    saidas: [],
+  };
+  resultado.classList.add('em-troca');   // sem o "esmaecido de carregando"
+  if (resposta) {
+    // tudo some de leve, menos a disciplina escolhida, que fica para viajar
+    const somem = [...resposta.querySelectorAll('.resumo, .dica-clique, .bloco-grade > h3, .ligacoes, .coluna-rotulo, .no, .no-grupo, .ou')]
+      .filter((el) => !(principal && (el === principal || principal.contains(el))));
+    t.saidas = somem.map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-out', fill: 'forwards' }));
+  }
+  transicaoCadeia = t;
 }
+
+// a frase de cima muda (duas linhas ↔ uma): o card acompanha sem pulo
+function ajustarPergunta() {
+  const t = transicaoCadeia;
+  if (!t) return;
+  $('#frase').animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  t.pergunta = animarAltura($('#formulario'), t.alturaPergunta, 180);
+}
+
+// chamada antes de trocar o conteúdo: espera o que está saindo terminar
+async function prontoParaTrocar() {
+  const t = transicaoCadeia;
+  if (!t) return;
+  await Promise.all([...t.saidas, t.pergunta].filter(Boolean).map((a) => a.finished.catch(() => {})));
+}
+
 function cancelarSaidaCadeia() {
-  if (!transicaoCadeia) return;
+  const t = transicaoCadeia;
+  if (!t) return;
   transicaoCadeia = null;
-  document.querySelectorAll('#resultado .resposta-visual *').forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+  t.saidas.forEach((a) => a.cancel());
+  $('#resultado').classList.remove('em-troca');
 }
-function entrarCadeia() {
+
+function entrarCadeia(alturaAntes) {
   const t = transicaoCadeia;
   transicaoCadeia = null;
-  if (!t || semAnimacao() || abaDe(tipoAtual) !== 'prerequisitos') return;
-  const resposta = document.querySelector('#resultado .resposta-visual');
-  if (!resposta) return;
-  const suave = 'cubic-bezier(.2,.8,.2,1)';
+  const resultado = $('#resultado');
+  if (!t || semAnimacao() || abaDe(tipoAtual) !== 'prerequisitos') { resultado.classList.remove('em-troca'); return; }
+  const resposta = resultado.querySelector('.resposta-visual');
+  if (!resposta) { resultado.classList.remove('em-troca'); return; }
   const principal = noPrincipal();
-  const sentido = t.modo === 'libera' ? 1 : -1;   // de onde as colunas novas vêm
-  const vertical = t.vertical;
-  // a disciplina escolhida viaja do lugar antigo para o novo
-  let atraso = 0;
-  if (principal && t.caixa) {
-    const agora = principal.getBoundingClientRect();
-    const dx = t.caixa.left - agora.left;
-    const dy = t.caixa.top - agora.top;
-    if (Math.abs(dx) + Math.abs(dy) > 2) {
-      principal.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
-        { duration: 520, easing: suave });
-      atraso = 180;
-    }
+  const svgs = [...resposta.querySelectorAll('.ligacoes')];
+  svgs.forEach((svg) => { svg.style.opacity = '0'; });
+
+  // 1. o card do resultado vai da altura antiga para a nova
+  const altura = animarAltura(resposta, alturaAntes, 520);
+
+  // 2. a disciplina viaja: duas cópias no mesmo lugar, a antiga (verde) apagando
+  //    e a nova (azul ou verde) acendendo, enquanto andam juntas até o destino
+  const movimentos = [];
+  if (altura) movimentos.push(altura);
+  const VIAGEM = 620;
+  if (principal && t.caixa && t.copia) {
+    const destino = principal.getBoundingClientRect();
+    const de = { left: `${t.caixa.left}px`, top: `${t.caixa.top}px`, width: `${t.caixa.width}px`, height: `${t.caixa.height}px` };
+    const para = { left: `${destino.left}px`, top: `${destino.top}px`, width: `${destino.width}px`, height: `${destino.height}px` };
+    const velha = copiaFlutuante(t.copia, t.caixa);
+    const nova = copiaFlutuante(principal, t.caixa);
+    principal.style.visibility = 'hidden';
+    const opcoesViagem = { duration: VIAGEM, easing: CURVA, fill: 'forwards' };
+    movimentos.push(
+      velha.animate([{ ...de, opacity: 1 }, { ...para, opacity: 0 }], opcoesViagem),
+      nova.animate([{ ...de, opacity: 0 }, { ...para, opacity: 1 }], opcoesViagem),
+    );
+    Promise.all(movimentos.slice(-2).map((a) => a.finished.catch(() => {}))).then(() => {
+      principal.style.visibility = '';
+      velha.remove();
+      nova.remove();
+    });
+    // se a pessoa rolar no meio, as cópias não ficam para trás
+    addEventListener('scroll', () => { velha.remove(); nova.remove(); principal.style.visibility = ''; }, { once: true, passive: true });
+  } else if (principal) {
+    movimentos.push(principal.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' }));
   }
-  // as colunas entram em cascata, a partir da disciplina escolhida
+
+  // 3. textos e colunas novas entram de leve; as colunas a partir da disciplina
+  resposta.querySelectorAll('.resumo, .bloco-grade > h3').forEach((el) => el.animate(
+    [{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 80, easing: 'ease-out', fill: 'backwards' }));
+  const vertical = !!resposta.querySelector('.cadeia-palco') &&
+    getComputedStyle(resposta.querySelector('.cadeia-palco')).flexDirection.startsWith('column');
   const colunas = [...resposta.querySelectorAll('.coluna')];
-  const ordem = t.modo === 'libera' ? colunas : [...colunas].reverse();
+  const ordem = tipoAtual === 'libera' ? colunas : [...colunas].reverse();
+  const sentido = tipoAtual === 'libera' ? 1 : -1;
   let passo = 0;
   ordem.forEach((col) => {
     if (principal && col.contains(principal)) {
-      col.querySelector('.coluna-rotulo')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: atraso + 160, fill: 'backwards' });
+      col.querySelector('.coluna-rotulo')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: VIAGEM - 200, fill: 'backwards' });
       return;
     }
-    const de = vertical ? `translateY(${sentido * -12}px)` : `translateX(${sentido * -24}px)`;
-    col.animate([{ opacity: 0, transform: de }, { opacity: 1, transform: 'none' }],
-      { duration: 380, delay: atraso + passo * 70, easing: suave, fill: 'backwards' });
+    const desvio = vertical ? `translateY(${sentido * -10}px)` : `translateX(${sentido * -16}px)`;
+    movimentos.push(col.animate([{ opacity: 0, transform: desvio }, { opacity: 1, transform: 'none' }],
+      { duration: 460, delay: 300 + passo * 80, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
     passo++;
   });
-  // as ligações só são medidas quando tudo parou no lugar (medidas no meio
-  // do movimento, sairiam tortas); até lá ficam escondidas
-  const svgs = [...resposta.querySelectorAll('.ligacoes')];
-  svgs.forEach((svg) => { svg.style.opacity = '0'; });
-  const movendo = [principal, ...colunas].filter(Boolean).flatMap((el) => el.getAnimations());
-  Promise.all(movendo.map((a) => a.finished.catch(() => {}))).then(() => {
+  resposta.querySelectorAll('.dica-clique').forEach((el) => el.animate(
+    [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 420, fill: 'backwards' }));
+
+  // 4. as ligações são medidas quando tudo parou, e acendem por último
+  Promise.all(movimentos.map((a) => a.finished.catch(() => {}))).then(() => {
+    resultado.classList.remove('em-troca');
     if (!resposta.isConnected) return;
     redesenharLigacoes();
     svgs.forEach((svg) => {
       svg.style.opacity = '';
-      svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
+      svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
     });
   });
-  resposta.querySelectorAll('.resumo, .dica-clique, .bloco-grade > h3').forEach((el) => el.animate(
-    [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
-    { duration: 320, delay: 60, easing: suave, fill: 'backwards' }));
 }
+
 function trocarModoCadeia(modo) {
   const codigo = $('#frase input[name="codigo"]')?.value;
   const estrutura = $('#frase input[name="estrutura"]')?.value;
   fecharEscolha(false);
   fecharDetalhe();
-  sairCadeia(modo);
+  sairCadeia();
   tipoAtual = modo;
   atualizarModoCadeia();
   registrarUso(`aba:${modo}`);
   montarFrase();
   if (estrutura && opcoes.estruturas.includes(estrutura)) aplicarEscolha('estrutura', estrutura, false);
   if (codigo && (escolhas.codigo || []).some((o) => o.valor === codigo)) aplicarEscolha('codigo', codigo, false);
+  ajustarPergunta();
   executar();
 }
 
