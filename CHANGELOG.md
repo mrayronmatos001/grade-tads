@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.42.3 — 16/12/2026
+
+- **Sem caixa azul ao tocar no celular**: o navegador do celular pintava um retângulo azul em tudo que era tocado (abas, botões, seletores) antes da transição do site. Tirado em toda a página; o contorno de foco para quem usa teclado continua.
+
 ## 2.42.2 — 16/12/2026
 
 - **Celular voltou ao normal**: a 2.42.0 trouxe uma regra para o computador que também valia no celular e tirava a barra de abas de baixo da tela e o seletor de tema do canto. Agora essas regras valem só no computador.

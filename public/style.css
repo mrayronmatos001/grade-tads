@@ -3052,3 +3052,6 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 }
 /* o fundo do botão é um span: não pode sumir junto com os rótulos no celular */
 .temas .temas-pilula { display: block; }
+/* no celular, o navegador pinta um retângulo azul em tudo que é tocado, antes da
+   animação do próprio site: tirado em toda a página (o foco do teclado continua) */
+html { -webkit-tap-highlight-color: transparent; }
