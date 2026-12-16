@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 2.42.0 — 16/12/2026
+
+- **Troca de aba suave**: a aba escolhida tem um fundo único que desliza de um botão para o outro (no computador e na barra de baixo do celular), e as cores dos textos e ícones mudam junto.
+- **Barras de horas do cabeçalho não recomeçam a cada aba**: o cabeçalho só é refeito quando a grade muda; as barras ficam como estão e só se movem quando o número muda (ao marcar ou importar disciplinas).
+- **Troca de tema com transição**: o fundo do botão escolhido desliza até a nova opção e, em seguida, a tela inteira passa de um tema para o outro numa transição só (fundo, textos, bordas, gráficos). Em navegadores sem essa transição, as cores deslizam por CSS. Quem pede menos movimento no sistema vê a troca direta.
+- **Correção**: trocar para "Libera depois" numa disciplina que não libera nenhuma outra gerava um erro interno ao redesenhar as linhas do fluxo anterior.
+
 ## 2.41.5 — 16/12/2026
 
 - **Busca do seletor de disciplina não fecha mais no celular**: tocar na busca abre o teclado, que muda a altura da tela, e o site fechava o seletor a cada mudança de tamanho. Agora só fecha quando a largura da janela muda no computador (onde o painel sairia do lugar).

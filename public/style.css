@@ -2992,3 +2992,42 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 .trilha .etapa[data-etapa] h4 { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
 .trilha .etapa[data-etapa] h4:hover { color: var(--baoba-texto); }
 .trilha .etapa[data-etapa] h4 small { cursor: help; }
+
+/* 2.42: a aba escolhida tem um fundo único que desliza entre os botões */
+#tipos { position: relative; }
+#tipos .tipo { position: relative; z-index: 1; transition: color 280ms ease, border-color 280ms ease, background-color 280ms ease; }
+#tipos .tipo[aria-selected="true"] { background: transparent; border-color: transparent; }
+.tipos-pilula {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+  border-radius: 999px; background: var(--baoba);
+}
+.tipos-pilula.desliza {
+  transition: transform 380ms cubic-bezier(.45,0,.2,1), width 380ms cubic-bezier(.45,0,.2,1), height 380ms cubic-bezier(.45,0,.2,1);
+}
+@media (max-width: 720px) {
+  .tipos-pilula { border-radius: 14px; background: color-mix(in srgb, var(--menta) 16%, transparent); }
+}
+
+/* troca de tema: a tela inteira passa de um tema para o outro */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 480ms; animation-timing-function: cubic-bezier(.45,0,.2,1);
+}
+/* sem a transição do navegador, as cores deslizam por CSS */
+.tema-suave, .tema-suave *, .tema-suave *::before, .tema-suave *::after {
+  transition: background-color 450ms ease, color 450ms ease, border-color 450ms ease,
+    fill 450ms ease, stroke 450ms ease, box-shadow 450ms ease, outline-color 450ms ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tipos-pilula.desliza { transition: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+/* seletor de tema: o fundo do botão escolhido desliza */
+.temas { position: relative; }
+.temas button { position: relative; z-index: 1; transition: color 300ms ease; }
+.temas button[aria-checked="true"] { background: transparent; }
+.temas-pilula {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 999px;
+  background: var(--baoba);
+  transition: transform 260ms cubic-bezier(.45,0,.2,1), width 260ms cubic-bezier(.45,0,.2,1);
+}
+@media (prefers-reduced-motion: reduce) { .temas-pilula { transition: none; } }

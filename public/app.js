@@ -67,14 +67,38 @@ const anoDa = (estrutura) => estrutura.replace(/\D/g, '') || estrutura;
 // ---------------------------------------------------------------------
 // Tema: claro, escuro ou o do sistema (a escolha fica salva no navegador)
 // ---------------------------------------------------------------------
-function aplicarTema(tema) {
-  if (tema === 'claro' || tema === 'escuro') document.documentElement.dataset.tema = tema;
-  else delete document.documentElement.dataset.tema;
+function aplicarTema(tema, animar = false) {
+  const trocar = () => {
+    if (tema === 'claro' || tema === 'escuro') document.documentElement.dataset.tema = tema;
+    else delete document.documentElement.dataset.tema;
+  };
+  const raiz = document.documentElement;
+  if (!animar || semAnimacao()) trocar();
+  else if (document.startViewTransition) {
+    // primeiro o botão escolhido desliza; logo depois a tela inteira passa de
+    // um tema para o outro numa transição só (fundo, textos, bordas e gráficos)
+    marcarBotaoTema(tema);
+    clearTimeout(aplicarTema.espera);
+    aplicarTema.espera = setTimeout(() => {
+      raiz.classList.add('trocando-tema');
+      const t = document.startViewTransition(trocar);
+      t.finished.finally(() => raiz.classList.remove('trocando-tema'));
+    }, 200);
+  } else {
+    // navegadores sem essa transição: as cores deslizam por CSS
+    raiz.classList.add('tema-suave');
+    trocar();
+    clearTimeout(aplicarTema.espera);
+    aplicarTema.espera = setTimeout(() => raiz.classList.remove('tema-suave'), 520);
+  }
   try {
     if (tema === 'claro' || tema === 'escuro') localStorage.setItem('tema', tema);
     else localStorage.removeItem('tema');
   } catch { /* navegador sem armazenamento: o tema vale só nesta visita */ }
-  document.querySelectorAll('.temas button').forEach((b) => b.setAttribute('aria-checked', b.dataset.tema === tema));
+  marcarBotaoTema(tema);
+}
+function marcarBotaoTema(tema) {
+  document.querySelectorAll('.temas button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.tema === tema)));
 }
 
 function prepararTemas() {
@@ -82,9 +106,25 @@ function prepararTemas() {
   try { atual = localStorage.getItem('tema') || 'sistema'; } catch { /* ignora */ }
   aplicarTema(atual);
   const grupo = document.querySelector('.temas');
+  // o botão escolhido tem um fundo que desliza (na troca, ele anda enquanto as cores mudam)
+  if (grupo) {
+    const pilula = document.createElement('span');
+    pilula.className = 'temas-pilula';
+    pilula.setAttribute('aria-hidden', 'true');
+    grupo.prepend(pilula);
+    const posicionar = () => {
+      const b = grupo.querySelector('button[aria-checked="true"]');
+      if (!b) return;
+      Object.assign(pilula.style, { width: `${b.offsetWidth}px`, height: `${b.offsetHeight}px`, transform: `translate(${b.offsetLeft}px, ${b.offsetTop}px)` });
+    };
+    posicionar();
+    new MutationObserver(posicionar).observe(grupo, { subtree: true, attributeFilter: ['aria-checked'] });
+    if ('ResizeObserver' in window) new ResizeObserver(posicionar).observe(grupo);
+    document.fonts?.ready.then(posicionar);
+  }
   grupo?.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-tema]');
-    if (b) aplicarTema(b.dataset.tema);
+    if (b && b.getAttribute('aria-checked') !== 'true') aplicarTema(b.dataset.tema, true);
   });
   // setas do teclado trocam a opção, como num grupo de rádio
   grupo?.addEventListener('keydown', (e) => {
@@ -92,7 +132,7 @@ function prepararTemas() {
     const botoes = [...grupo.querySelectorAll('button')];
     const i = botoes.findIndex((b) => b.getAttribute('aria-checked') === 'true');
     const prox = botoes[(i + (e.key === 'ArrowRight' ? 1 : botoes.length - 1)) % botoes.length];
-    aplicarTema(prox.dataset.tema);
+    aplicarTema(prox.dataset.tema, true);
     prox.focus();
   });
 }
@@ -370,6 +410,7 @@ async function iniciar() {
     .map((c) => htmlAba(c.id, c.id === 'prerequisitos' ? 'O que uma disciplina exige antes e o que ela libera depois'
       : c.id === 'grade' ? 'A grade por período, as optativas e as horas complementares' : c.descricao, abaDe(c.id) === abaDe(tipoAtual))).join('')
     + htmlAba('sugestoes', 'Envie uma sugestão ou avise sobre um erro', false, 'tipo-sugestoes');
+  prepararPilulaAbas();
   $('#modoCadeia').addEventListener('click', (e) => {
     const b = e.target.closest('[data-modo]');
     if (!b || b.dataset.modo === tipoAtual) return;
@@ -935,6 +976,11 @@ function atualizarCabecalho(estrutura) {
   const det = (opcoes.detalhes || {})[estrutura || [...opcoes.estruturas].sort().reverse()[0]];
   if (!det) return;
   const curso = CATALOGO.flatMap((u) => u.cursos.map((c) => ({ ...c, uni: u.sigla }))).find((c) => c.id === cursoEscolhido());
+  // trocar de aba não muda a grade: o cabeçalho fica como está, e as barras
+  // de horas não recomeçam do zero (só se movem se o número mudar)
+  const chave = `${det.codigo}|${curso?.id || ''}`;
+  if (atualizarCabecalho.chave === chave && $('#cargas .carga')) { atualizarProgresso(det.codigo); return; }
+  atualizarCabecalho.chave = chave;
   $('#nomeCurso').innerHTML = `<span class="nome-longo">${esc(`${det.curso}, ${det.instituicao}`)}</span>`
     + `<span class="nome-curto">${esc(curso ? `${curso.sigla} · ${curso.uni}` : det.curso)}</span>`;
   const enchimento = (tipo) => `<span class="carga-fill" data-progresso="${tipo}" aria-hidden="true"></span>`;
@@ -2382,9 +2428,13 @@ function registrarCadeia(cadeia) {
 }
 function prepararLigacoes() {
   if (observador) observador.disconnect();
+  redesenharLigacoes = () => {};   // nada de redesenhar um fluxo que já saiu da tela
   const palcos = [...document.querySelectorAll('.cadeia-palco[data-cadeia]')];
   if (palcos.length === 0) return;
-  const desenhar = () => palcos.forEach((p) => desenharLigacoes(p, cadeiasNaTela[Number(p.dataset.cadeia)]));
+  const desenhar = () => palcos.forEach((p) => {
+    const cadeia = cadeiasNaTela[Number(p.dataset.cadeia)];
+    if (p.isConnected && cadeia) desenharLigacoes(p, cadeia);
+  });
   // durante a troca antes/depois as colunas ainda estão se mexendo: medir agora
   // deixaria o desenho torto e maior que a área (e a barra de rolagem aparece)
   const desenharSeParado = () => { if (!$('#resultado').classList.contains('em-troca')) desenhar(); };
@@ -2551,6 +2601,30 @@ function desenharResposta(tipo, dados, ctx) {
     default:
       return '';
   }
+}
+
+// a aba escolhida tem um fundo só, que desliza de um botão para o outro
+function prepararPilulaAbas() {
+  const barra = $('#tipos');
+  if (!barra) return;
+  const pilula = document.createElement('span');
+  pilula.className = 'tipos-pilula';
+  pilula.setAttribute('aria-hidden', 'true');
+  barra.prepend(pilula);
+  const posicionar = (suave) => {
+    const ativa = barra.querySelector('.tipo[aria-selected="true"]');
+    if (!ativa) { pilula.style.opacity = '0'; return; }
+    pilula.classList.toggle('desliza', suave && !semAnimacao());
+    Object.assign(pilula.style, {
+      opacity: '1',
+      width: `${ativa.offsetWidth}px`, height: `${ativa.offsetHeight}px`,
+      transform: `translate(${ativa.offsetLeft}px, ${ativa.offsetTop}px)`,
+    });
+  };
+  posicionar(false);
+  new MutationObserver(() => posicionar(true)).observe(barra, { subtree: true, attributeFilter: ['aria-selected'] });
+  if ('ResizeObserver' in window) new ResizeObserver(() => posicionar(false)).observe(barra);
+  document.fonts?.ready.then(() => posicionar(false));
 }
 
 // o seletor da aba de pré-requisitos: "Precisa antes" ou "Libera depois"
