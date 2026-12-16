@@ -3028,6 +3028,23 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 .temas-pilula {
   position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 999px;
   background: var(--baoba);
-  transition: transform 260ms cubic-bezier(.45,0,.2,1), width 260ms cubic-bezier(.45,0,.2,1);
+  transition: transform 450ms cubic-bezier(.4,.4,.15,1), width 450ms cubic-bezier(.4,.4,.15,1);
 }
 @media (prefers-reduced-motion: reduce) { .temas-pilula { transition: none; } }
+/* na troca de tema, o fundo do botão e os botões viajam como peças próprias da
+   transição: o fundo desliza (por baixo) e os textos trocam de cor (por cima),
+   no mesmo tempo e na mesma curva da tela inteira */
+.temas-pilula { view-transition-name: tema-pilula; }
+.temas button[data-tema="claro"] { view-transition-name: tema-claro; }
+.temas button[data-tema="escuro"] { view-transition-name: tema-escuro; }
+.temas button[data-tema="sistema"] { view-transition-name: tema-sistema; }
+.trocando-tema .temas-pilula { transition: none; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+  animation-duration: 480ms; animation-timing-function: cubic-bezier(.45,0,.2,1);
+}
+/* a troca de cor de tela inteira muda bastante logo no começo; o fundo do botão
+   segue a mesma pressa, para os dois chegarem juntos */
+::view-transition-group(tema-pilula) { animation-timing-function: cubic-bezier(.4,.4,.15,1); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}

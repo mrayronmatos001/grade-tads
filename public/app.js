@@ -73,21 +73,23 @@ function aplicarTema(tema, animar = false) {
     else delete document.documentElement.dataset.tema;
   };
   const raiz = document.documentElement;
-  if (!animar || semAnimacao()) trocar();
+  if (!animar || semAnimacao()) { trocar(); marcarBotaoTema(tema); posicionarPilulaTema(); }
   else if (document.startViewTransition) {
-    // primeiro o botão escolhido desliza; logo depois a tela inteira passa de
-    // um tema para o outro numa transição só (fundo, textos, bordas e gráficos)
-    marcarBotaoTema(tema);
-    clearTimeout(aplicarTema.espera);
-    aplicarTema.espera = setTimeout(() => {
-      raiz.classList.add('trocando-tema');
-      const t = document.startViewTransition(trocar);
-      t.finished.finally(() => raiz.classList.remove('trocando-tema'));
-    }, 200);
+    // uma transição só, no mesmo tempo e na mesma curva: a tela inteira muda
+    // de cor enquanto o fundo do botão escolhido desliza até a nova opção
+    raiz.classList.add('trocando-tema');
+    const t = document.startViewTransition(() => {
+      trocar();
+      marcarBotaoTema(tema);
+      posicionarPilulaTema();
+    });
+    t.finished.finally(() => raiz.classList.remove('trocando-tema'));
   } else {
     // navegadores sem essa transição: as cores deslizam por CSS
     raiz.classList.add('tema-suave');
     trocar();
+    marcarBotaoTema(tema);
+    posicionarPilulaTema();
     clearTimeout(aplicarTema.espera);
     aplicarTema.espera = setTimeout(() => raiz.classList.remove('tema-suave'), 520);
   }
@@ -95,12 +97,12 @@ function aplicarTema(tema, animar = false) {
     if (tema === 'claro' || tema === 'escuro') localStorage.setItem('tema', tema);
     else localStorage.removeItem('tema');
   } catch { /* navegador sem armazenamento: o tema vale só nesta visita */ }
-  marcarBotaoTema(tema);
 }
 function marcarBotaoTema(tema) {
   document.querySelectorAll('.temas button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.tema === tema)));
 }
 
+let posicionarPilulaTema = () => {};
 function prepararTemas() {
   let atual = 'sistema';
   try { atual = localStorage.getItem('tema') || 'sistema'; } catch { /* ignora */ }
@@ -117,6 +119,7 @@ function prepararTemas() {
       if (!b) return;
       Object.assign(pilula.style, { width: `${b.offsetWidth}px`, height: `${b.offsetHeight}px`, transform: `translate(${b.offsetLeft}px, ${b.offsetTop}px)` });
     };
+    posicionarPilulaTema = posicionar;
     posicionar();
     new MutationObserver(posicionar).observe(grupo, { subtree: true, attributeFilter: ['aria-checked'] });
     if ('ResizeObserver' in window) new ResizeObserver(posicionar).observe(grupo);

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.42.1 — 16/12/2026
+
+- **Botão e tema trocam juntos**: antes, o fundo do botão deslizava primeiro e só depois a tela mudava de cor. Agora os dois fazem parte da mesma transição, no mesmo relógio: a tela muda de cor enquanto o fundo do botão desliza, com a curva do botão ajustada (medida quadro a quadro) para acompanhar a mudança de cor e os dois chegarem juntos.
+
 ## 2.42.0 — 16/12/2026
 
 - **Troca de aba suave**: a aba escolhida tem um fundo único que desliza de um botão para o outro (no computador e na barra de baixo do celular), e as cores dos textos e ícones mudam junto.
