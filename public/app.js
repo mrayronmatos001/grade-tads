@@ -787,7 +787,8 @@ function opcoesDoCampo(campo, estrutura) {
     ja.add(o.codigo);
     lista.push({ valor: o.codigo, rotulo: bonito(o.nome), detalhe: `${o.codigo} · optativa`, naFrase: bonito(o.nome) });
   });
-  return lista;
+  // em ordem alfabética pelo nome (ignorando acentos); optativas misturadas, com o selo no detalhe
+  return lista.sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR', { sensitivity: 'base' }));
 }
 
 function definirOpcoes(nome, lista, padrao) {
@@ -911,7 +912,16 @@ function fecharEscolha(devolverFoco = true) {
 document.addEventListener('mousedown', (e) => {
   if (painel && !painel.contains(e.target) && !e.target.closest('.escolha')) fecharEscolha(false);
 });
-window.addEventListener('resize', () => fecharEscolha(false));
+// no computador, mudar a largura da janela tira o painel do lugar: fecha.
+// No celular o painel é uma folha presa embaixo, e o teclado que sobe ao tocar
+// na busca muda a altura da tela; isso não pode fechar o seletor.
+let larguraJanela = window.innerWidth;
+window.addEventListener('resize', () => {
+  const mudouLargura = Math.abs(window.innerWidth - larguraJanela) > 1;
+  larguraJanela = window.innerWidth;
+  if (!painel || painel.classList.contains('folha') || !mudouLargura) return;
+  fecharEscolha(false);
+});
 
 function componentesDaGrade(estrutura) {
   if (estrutura) return opcoes.componentes[estrutura] || [];

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.41.5 — 16/12/2026
+
+- **Busca do seletor de disciplina não fecha mais no celular**: tocar na busca abre o teclado, que muda a altura da tela, e o site fechava o seletor a cada mudança de tamanho. Agora só fecha quando a largura da janela muda no computador (onde o painel sairia do lugar).
+- **Disciplinas em ordem alfabética no seletor**, ignorando acentos; as optativas ficam misturadas, identificadas por "optativa" ao lado do código.
+
 ## 2.41.4 — 16/12/2026
 
 - **"O que posso cursar": tocar no nome do período abre ou fecha as disciplinas dele**, em qualquer período (antes só os completos podiam ser recolhidos, pela seta). A seta agora aparece em todos, a altura acompanha com suavidade e o período fechado à mão continua fechado enquanto você marca disciplinas em outros. Tocar nas horas ao lado do nome continua só mostrando a dica.
