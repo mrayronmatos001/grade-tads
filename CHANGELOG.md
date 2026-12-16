@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.42.4 — 16/12/2026
+
+- **Painel: card "O que fizeram" arrumado**: o evento de quem completou todas as missões aparecia cru ("acao:missoes_todas"), cortado e sem ícone; ele já é contado em "Primeiros passos" e saiu deste card. O card trocou as caixinhas com ícone por uma lista limpa, igual à dos outros cards: nome da ação, número e uma barra fina, do mais feito para o menos feito. "Publicar no LinkedIn" virou "Publicou no LinkedIn", no passado como as demais.
+
 ## 2.42.3 — 16/12/2026
 
 - **Sem caixa azul ao tocar no celular**: o navegador do celular pintava um retângulo azul em tudo que era tocado (abas, botões, seletores) antes da transição do site. Tirado em toda a página; o contorno de foco para quem usa teclado continua.

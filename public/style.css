@@ -2276,11 +2276,6 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .adm-legenda { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 16px; }
 
 /* ações */
-.adm-acoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
-.adm-acao { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 12px 6px; border-radius: 12px; background: var(--papel); }
-.adm-acao svg { width: 24px; height: 24px; fill: none; stroke: var(--baoba); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 2px; }
-.adm-acao b { font-family: var(--display); font-size: 1.3rem; color: var(--tinta); }
-.adm-acao span { font-size: 0.72rem; color: var(--tinta-suave); line-height: 1.25; }
 
 /* fluxo entre abas */
 .adm-fluxo { width: 100%; height: auto; display: block; }

@@ -61,7 +61,7 @@ const NOMES_EVENTO = {
   'aba:grade': 'Grade e horas', 'aba:disponiveis': 'O que posso cursar',
   'aba:complementares': 'Horas complementares', 'aba:sugestoes': 'Sugestões',
   'acao:importar_historico': 'Importou o histórico', 'acao:planejar': 'Pôs disciplina no mural',
-  'acao:baixar_mural': 'Baixou o mural', 'acao:linkedin': 'Publicar no LinkedIn',
+  'acao:baixar_mural': 'Baixou o mural', 'acao:linkedin': 'Publicou no LinkedIn',
   'acao:baixar_desempenho': 'Baixou a imagem do desempenho',
 };
 // primeiros passos: quantos navegadores fizeram cada missão
@@ -140,13 +140,6 @@ const corAba = (a) => COR_ABA[a] || '#94a3b8';
 const nomeAba = (a) => NOMES_ABA[a] || a;
 const pct = (v, t) => (t ? Math.round((v / t) * 100) : 0);
 const plural = (n, um, varios) => `${num(n)} ${n === 1 ? um : varios}`;
-const ICONE_ACAO = {
-  'acao:importar_historico': '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 14v5h14v-5"/>',
-  'acao:planejar': '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-  'acao:baixar_mural': '<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>',
-  'acao:linkedin': '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M12 13a2 2 0 0 1 4 0v3"/>',
-  'acao:baixar_desempenho': '<path d="M12 3 20 9v6l-8 6-8-6V9z"/><path d="M12 8v8"/>',
-};
 
 // variação em relação a um período anterior: seta + porcentagem
 function variacao(agora, antes) {
@@ -446,7 +439,12 @@ async function carregarUso() {
     const abas = juntarAbas(abasBrutas);
     const vezes = (k) => abasBrutas.find((e) => e.chave === k)?.total || 0;
     const antes = vezes('prerequisitos'), depois = vezes('libera');
-    const acoes = d.eventos.filter((e) => e.evento.startsWith('acao:') && !e.evento.startsWith('acao:missao'));
+    // as missões (cada uma e "todas") já aparecem em Primeiros passos
+    const nomeAcao = (ev) => NOMES_EVENTO[ev] || (ev.slice(5).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()));
+    const acoes = d.eventos
+      .filter((e) => e.evento.startsWith('acao:') && !/^acao:miss(ao|oes)_/.test(e.evento))
+      .sort((a, b) => b.total - a.total)
+      .map((e) => ({ rotulo: nomeAcao(e.evento), total: e.total, dica: `${nomeAcao(e.evento)} (vezes)` }));
     const totalMissao = (id) => d.eventos.find((e) => e.evento === (id === 'todas' ? 'acao:missoes_todas' : `acao:missao_${id}`))?.total || 0;
     const missoes = MISSOES_ADMIN.map(([id, rotulo]) => ({ rotulo, total: totalMissao(id), dica: `${rotulo} (primeiros passos)` }));
 
@@ -471,11 +469,8 @@ async function carregarUso() {
           <ul class="adm-legenda"><li><i style="background:var(--menta)"></i><span>Precisa antes</span><b>${pct(antes, antes + depois)}%</b></li><li><i style="background:#2563eb"></i><span>Libera depois</span><b>${pct(depois, antes + depois)}%</b></li></ul>` : ''}</div>
         <div class="adm-cartao-graf"><h3>Primeiros passos <small>quantas pessoas fizeram cada missão</small></h3>
           ${missoes.some((m) => m.total) ? barras(missoes, 'var(--menta)').replace('<ol class="adm-barras">', '<ol class="adm-barras adm-funil">') : '<p class="adm-uso-vazio">Ninguém fez uma missão ainda.</p>'}</div>
-        <div class="adm-cartao-graf"><h3>O que fizeram</h3>
-          <div class="adm-acoes">${acoes.length ? acoes.map((e) => `
-            <div class="adm-acao" data-dica="${esc(NOMES_EVENTO[e.evento] || e.evento)}: ${num(e.total)} vezes">
-              <svg viewBox="0 0 24 24" aria-hidden="true">${ICONE_ACAO[e.evento] || '<circle cx="12" cy="12" r="7"/>'}</svg>
-              <b>${num(e.total)}</b><span>${esc(NOMES_EVENTO[e.evento] || e.evento)}</span></div>`).join('') : '<p class="adm-uso-vazio">Nada ainda.</p>'}</div>
+        <div class="adm-cartao-graf"><h3>O que fizeram <small>quantas vezes cada ação</small></h3>
+          ${acoes.length ? barras(acoes, 'var(--baoba)') : '<p class="adm-uso-vazio">Nada ainda.</p>'}
         </div>
       </div>
       ${navegacaoHtml(d.navegacao || [], Math.min(920, Math.max(300, caixa.clientWidth - 40)))}
