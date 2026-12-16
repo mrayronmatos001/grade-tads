@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 2.42.5 — 16/12/2026
+
+- **Painel mais fácil de ler**: todas as listas (Primeiros passos, O que fizeram, Disciplinas mais tocadas, Ementas mais abertas, Botões mais usados) passaram a um formato só: nome por extenso, número grande à direita e uma barra fina embaixo, do tamanho de cada item em relação ao maior. O texto não fica mais por cima de faixas coloridas.
+- **Ícones de volta**: "O que fizeram" tem um ícone para cada ação, e "Primeiros passos" ganhou um ícone para cada missão; "Fez todas" fecha o funil com destaque.
+- **Nomes legíveis nos botões**: "chip obrigatorias" virou "Horas obrigatórias (cabeçalho)", "seletor codigo" virou "Seletor de disciplina", "opção do seletor" virou "Escolheu uma opção no seletor" e os botões aparecem com a primeira letra maiúscula.
+
 ## 2.42.4 — 16/12/2026
 
 - **Painel: card "O que fizeram" arrumado**: o evento de quem completou todas as missões aparecia cru ("acao:missoes_todas"), cortado e sem ícone; ele já é contado em "Primeiros passos" e saiu deste card. O card trocou as caixinhas com ícone por uma lista limpa, igual à dos outros cards: nome da ação, número e uma barra fina, do mais feito para o menos feito. "Publicar no LinkedIn" virou "Publicou no LinkedIn", no passado como as demais.

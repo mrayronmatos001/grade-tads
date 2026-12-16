@@ -65,6 +65,17 @@ const NOMES_EVENTO = {
   'acao:baixar_desempenho': 'Baixou a imagem do desempenho',
 };
 // primeiros passos: quantos navegadores fizeram cada missão
+const ICONE_MISSAO = {
+  prerequisitos: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.3 7.2 15.7 11M8.3 16.8l7.4-3.8"/>',
+  libera: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.3 10.8 7.4-3.8M8.3 13.2l7.4 3.8"/>',
+  ementa: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+  optativas: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 14v5M14 16.5h5"/>',
+  complementares: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+  cursadas: '<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  planejar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  mural: '<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>',
+  todas: '<path d="M12 21V11"/><path d="M12 11c-4 0-6-3-6-6 4 0 6 2 6 6zM12 13c3 0 6-2 6-6-3 0-6 2-6 6z"/>',
+};
 const MISSOES_ADMIN = [
   ['prerequisitos', 'Viu pré-requisitos'], ['libera', 'Viu o que libera'], ['ementa', 'Abriu uma ementa'],
   ['optativas', 'Abriu as optativas'], ['complementares', 'Abriu as complementares'],
@@ -117,14 +128,14 @@ function nomeDoAlvo(alvo) {
   const [tipo, ...resto] = alvo.split(':');
   const valor = resto.join(':');
   if (tipo === 'disciplina' || tipo === 'ementa') return `${valor.toUpperCase()} ${nomesDisciplinas[valor] ? bonito(nomesDisciplinas[valor]) : ''}`.trim();
-  if (tipo === 'lacuna') return `seletor "${textoSlug(valor)}"`;
+  if (tipo === 'lacuna') return { codigo: 'Seletor de disciplina', estrutura: 'Seletor de grade', curso: 'Seletor de curso', campus: 'Seletor de campus' }[valor] || `Seletor "${textoSlug(valor)}"`;
   if (tipo === 'area') return `área ${textoSlug(valor)}`;
-  if (tipo === 'chip') return `chip ${textoSlug(valor)}`;
+  if (tipo === 'chip') return { obrigatorias: 'Horas obrigatórias (cabeçalho)', optativas: 'Horas optativas (cabeçalho)', complementares: 'Horas complementares (cabeçalho)', grade: 'Horas do cabeçalho' }[valor] || `Horas ${textoSlug(valor)} (cabeçalho)`;
   if (tipo === 'link') return `link /${textoSlug(valor)}`;
   if (tipo === 'link_externo') return `link externo (${valor.replace(/_/g, '.')})`;
-  if (tipo === 'botao') return `botão "${textoSlug(valor)}"`;
+  if (tipo === 'botao') { const t = textoSlug(valor); return `Botão “${t.charAt(0).toUpperCase()}${t.slice(1)}”`; }
   if (tipo === 'abrir') return valor === 'secao_optativas' ? 'abrir a lista de optativas' : `abrir "${textoSlug(valor)}"`;
-  if (alvo === 'opcao_da_lacuna') return 'opção do seletor';
+  if (alvo === 'opcao_da_lacuna') return 'Escolheu uma opção no seletor';
   if (alvo.startsWith('#')) return NOMES_ID[alvo.slice(1)] || alvo;
   return textoSlug(alvo);
 }
@@ -342,12 +353,26 @@ function mapaPagina(cliques, aba) {
 }
 
 // ranking curto, com a barra por trás do texto
-function barras(lista, cor = 'var(--baoba)') {
+const ICONE_ACAO = {
+  'acao:importar_historico': '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 14v5h14v-5"/>',
+  'acao:planejar': '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  'acao:baixar_mural': '<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>',
+  'acao:linkedin': '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M12 13a2 2 0 0 1 4 0v3"/>',
+  'acao:baixar_desempenho': '<path d="M4 19h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/>',
+};
+// uma linha por item: (ícone), nome por extenso, número à direita e, embaixo,
+// uma barra fina do tamanho dele em relação ao maior. Texto nunca fica por cima de cor.
+function barras(lista, cor = 'var(--menta)', unidade = '') {
+  if (!lista.length) return '<p class="adm-uso-vazio">Nada ainda.</p>';
   const max = Math.max(1, ...lista.map((e) => e.total));
-  return lista.length ? `<ol class="adm-barras">${lista.map((e) => `
-    <li data-dica="${esc(e.dica || e.rotulo)}: ${num(e.total)}"><i style="width:${(e.total / max) * 100}%;background:${e.cor || cor}"></i>
-      <span>${e.codigo ? `<code>${esc(e.codigo)}</code>` : ''}${esc(e.rotulo)}</span><b>${num(e.total)}</b></li>`).join('')}</ol>`
-    : '<p class="adm-uso-vazio">Nada ainda.</p>';
+  const comIcone = lista.some((e) => e.icone);
+  return `<ul class="adm-lista${comIcone ? ' com-icone' : ''}">${lista.map((e) => `
+    <li class="${e.destaque ? 'destaque' : ''}" data-dica="${esc(e.dica || e.rotulo)}: ${num(e.total)}${unidade}">
+      ${comIcone ? `<span class="adm-lista-icone"><svg viewBox="0 0 24 24" aria-hidden="true">${e.icone || ''}</svg></span>` : ''}
+      <span class="adm-lista-nome">${e.codigo ? `<code>${esc(e.codigo)}</code>` : ''}${esc(e.rotulo)}</span>
+      <b>${num(e.total)}</b>
+      <i class="adm-lista-barra"><i style="width:${Math.max(2, (e.total / max) * 100)}%;background:${e.cor || cor}"></i></i>
+    </li>`).join('')}</ul>`;
 }
 
 function navegacaoHtml(itens, largura) {
@@ -444,9 +469,9 @@ async function carregarUso() {
     const acoes = d.eventos
       .filter((e) => e.evento.startsWith('acao:') && !/^acao:miss(ao|oes)_/.test(e.evento))
       .sort((a, b) => b.total - a.total)
-      .map((e) => ({ rotulo: nomeAcao(e.evento), total: e.total, dica: `${nomeAcao(e.evento)} (vezes)` }));
+      .map((e) => ({ rotulo: nomeAcao(e.evento), total: e.total, icone: ICONE_ACAO[e.evento] || '<circle cx="12" cy="12" r="3"/>' }));
     const totalMissao = (id) => d.eventos.find((e) => e.evento === (id === 'todas' ? 'acao:missoes_todas' : `acao:missao_${id}`))?.total || 0;
-    const missoes = MISSOES_ADMIN.map(([id, rotulo]) => ({ rotulo, total: totalMissao(id), dica: `${rotulo} (primeiros passos)` }));
+    const missoes = MISSOES_ADMIN.map(([id, rotulo]) => ({ rotulo, total: totalMissao(id), icone: ICONE_MISSAO[id], destaque: id === 'todas' }));
 
     caixa.innerHTML = `
       <h2 id="tituloUso">Acessos <small>contando desde ${esc(desde)} · ${plural(t.tudo, 'visita', 'visitas')} no total</small></h2>
@@ -468,9 +493,9 @@ async function carregarUso() {
           <div class="adm-pilha"><i style="flex:${antes};background:var(--menta)" data-dica="Precisa antes: ${num(antes)} (${pct(antes, antes + depois)}%)"></i><i style="flex:${depois};background:#2563eb" data-dica="Libera depois: ${num(depois)} (${pct(depois, antes + depois)}%)"></i></div>
           <ul class="adm-legenda"><li><i style="background:var(--menta)"></i><span>Precisa antes</span><b>${pct(antes, antes + depois)}%</b></li><li><i style="background:#2563eb"></i><span>Libera depois</span><b>${pct(depois, antes + depois)}%</b></li></ul>` : ''}</div>
         <div class="adm-cartao-graf"><h3>Primeiros passos <small>quantas pessoas fizeram cada missão</small></h3>
-          ${missoes.some((m) => m.total) ? barras(missoes, 'var(--menta)').replace('<ol class="adm-barras">', '<ol class="adm-barras adm-funil">') : '<p class="adm-uso-vazio">Ninguém fez uma missão ainda.</p>'}</div>
+          ${missoes.some((m) => m.total) ? barras(missoes, 'var(--menta)', ' pessoas') : '<p class="adm-uso-vazio">Ninguém fez uma missão ainda.</p>'}</div>
         <div class="adm-cartao-graf"><h3>O que fizeram <small>quantas vezes cada ação</small></h3>
-          ${acoes.length ? barras(acoes, 'var(--baoba)') : '<p class="adm-uso-vazio">Nada ainda.</p>'}
+          ${barras(acoes, 'var(--menta)', ' vezes')}
         </div>
       </div>
       ${navegacaoHtml(d.navegacao || [], Math.min(920, Math.max(300, caixa.clientWidth - 40)))}

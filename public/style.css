@@ -2299,12 +2299,6 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .adm-pagina g:hover rect + rect { stroke: var(--tinta); stroke-width: 1.5; }
 
 /* rankings com barra por trás */
-.adm-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
-.adm-barras li { position: relative; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 4px 10px; border-radius: 8px; background: var(--papel); overflow: hidden; font-size: 0.84rem; }
-.adm-barras li > i { position: absolute; inset: 0 auto 0 0; opacity: 0.16; border-radius: 8px; }
-.adm-barras span { position: relative; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.adm-barras code { font-size: 0.72rem; color: var(--tinta-suave); margin-right: 6px; }
-.adm-barras b { position: relative; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 760px) {
   .adm-cartoes2 { grid-template-columns: minmax(0, 1fr); }
@@ -3050,3 +3044,26 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 /* no celular, o navegador pinta um retângulo azul em tudo que é tocado, antes da
    animação do próprio site: tirado em toda a página (o foco do teclado continua) */
 html { -webkit-tap-highlight-color: transparent; }
+
+/* painel: listas com nome, número e uma barra fina embaixo (texto nunca sobre cor) */
+.adm-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.adm-lista li {
+  display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 6px;
+  column-gap: 12px; row-gap: 5px; align-items: center; min-width: 0;
+}
+.adm-lista.com-icone li { grid-template-columns: 34px 1fr auto; }
+.adm-lista-icone {
+  grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--menta) 16%, transparent);
+}
+.adm-lista-icone svg { width: 18px; height: 18px; fill: none; stroke: var(--baoba-texto); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.adm-lista-nome { font-size: 0.88rem; color: var(--tinta); line-height: 1.3; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-lista-nome code { font-size: 0.74rem; color: var(--tinta-suave); margin-right: 8px; }
+.adm-lista li > b { font-family: var(--display); font-size: 1.05rem; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.adm-lista-barra { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--tinta) 7%, transparent); overflow: hidden; }
+.adm-lista.com-icone .adm-lista-barra { grid-column: 2 / -1; }
+.adm-lista-barra > i { display: block; height: 100%; border-radius: 3px; }
+/* "Fez todas" fecha o funil com um pouco mais de peso */
+.adm-lista li.destaque .adm-lista-icone { background: var(--baoba); }
+.adm-lista li.destaque .adm-lista-icone svg { stroke: #fff; }
+.adm-lista li.destaque .adm-lista-nome { font-weight: 600; }
