@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 2.41.0 — 16/12/2026
+
+- **Troca animada entre "Precisa antes" e "Libera depois"**: o sublinhado agora é um traço só, que desliza de uma palavra para a outra e muda de verde para azul. O conteúdo embaixo também anima: a disciplina escolhida viaja do lugar antigo para o novo (da direita para a esquerda no computador, de baixo para o topo no celular), o resto sai e as colunas novas entram em cascata a partir dela. Quem pede menos movimento no sistema vê a troca sem animação.
+- **Painel admin adaptado ao menu de 4 abas**: "Abas mais abertas" soma os dados antigos onde aquilo mora hoje ("O que libera" em Pré-requisitos, "Complementares" em Grade e horas) e mostra Buscar como removida. Um gráfico novo mostra qual lado da aba Pré-requisitos as pessoas veem (Precisa antes ou Libera depois). O mapa de cliques ganhou o seletor antes/depois e a seção de horas complementares, e os caminhos entre as abas usam o menu atual.
+
+
 ## 2.40.4
 - A aba Grade completa virou "Grade e horas", com ícone de grade e relógio (ela também traz as horas complementares).
 - O que posso cursar: o balão do ponto do período aparece colado ao ponto (antes ficava longe, no fim do período); marcar o período inteiro pelo ponto já recolhe o período.

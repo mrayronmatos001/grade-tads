@@ -1526,9 +1526,10 @@ async function executar() {
     });
     const corpo = await resposta.json();
     if (meu !== pedido) return;            // chegou uma resposta mais nova
-    if (!resposta.ok) { $('#erroForm').textContent = corpo.erro; return; }
+    if (!resposta.ok) { cancelarSaidaCadeia(); $('#erroForm').textContent = corpo.erro; return; }
     mostrar(corpo.dados);
   } catch {
+    if (meu === pedido) cancelarSaidaCadeia();
     if (meu === pedido) $('#erroForm').textContent = 'O servidor não respondeu. Tente de novo em alguns segundos.';
   } finally {
     if (meu === pedido) $('#resultado').classList.remove('carregando');
@@ -1544,6 +1545,7 @@ function mostrar(dados) {
     ${desenharResposta(tipoAtual, dados, ultimoContexto)}</section>`;
   prepararLigacoes();
   prepararMapas();
+  entrarCadeia();
   // as missões de "primeiros passos" escutam isto
   document.dispatchEvent(new CustomEvent('grade:resposta', { detail: { tipo: tipoAtual } }));
   if (ancoraPendente) {
@@ -2498,13 +2500,111 @@ function atualizarModoCadeia() {
   caixa.hidden = !naCadeia;
   if (naCadeia) modoCadeia = tipoAtual;
   caixa.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.modo === tipoAtual)));
+  if (naCadeia) posicionarTraco();
+}
+// o sublinhado é um traço só, que desliza de uma palavra para a outra (e muda de cor)
+let tracoObservado = false;
+function posicionarTraco() {
+  const caixa = $('#modoCadeia');
+  const traco = caixa?.querySelector('.modo-cadeia-traco');
+  const ativo = caixa?.querySelector('[aria-checked="true"]');
+  if (!traco || !ativo || caixa.hidden) return;
+  traco.style.width = `${ativo.offsetWidth}px`;
+  traco.style.transform = `translateX(${ativo.offsetLeft}px)`;
+  traco.dataset.modo = ativo.dataset.modo;
+  // a primeira vez só aparece no lugar; daí em diante, desliza
+  if (!traco.classList.contains('pronto')) requestAnimationFrame(() => traco.classList.add('pronto'));
+  if (!tracoObservado && 'ResizeObserver' in window) {
+    tracoObservado = true;
+    new ResizeObserver(() => {
+      traco.classList.remove('pronto');
+      posicionarTraco();
+    }).observe(caixa);
+  }
+}
+
+// ---------------------------------------------------------------------
+// Transição entre "Precisa antes" e "Libera depois": é a mesma disciplina
+// vista pelo outro lado. Ela desliza de onde estava para o novo lugar
+// (direita → esquerda, ou o contrário) e as colunas em volta saem e entram
+// a partir dela, em cascata.
+// ---------------------------------------------------------------------
+let transicaoCadeia = null;
+const noPrincipal = () => document.querySelector('#resultado .no-alvo, #resultado .no-fonte');
+function sairCadeia(modo) {
+  transicaoCadeia = null;
+  if (semAnimacao()) return;
+  const principal = noPrincipal();
+  const resposta = document.querySelector('#resultado .resposta-visual');
+  if (!resposta) return;
+  const vertical = !!document.querySelector('#resultado .cadeia-palco') &&
+    getComputedStyle(document.querySelector('#resultado .cadeia-palco')).flexDirection.startsWith('column');
+  // indo para "libera", o que era pré-requisito sai pela esquerda; voltando, o que era liberado sai pela direita
+  const sentido = modo === 'libera' ? -1 : 1;
+  const desvio = vertical ? `translateY(${sentido * 14}px)` : `translateX(${sentido * 28}px)`;
+  const saindo = [...resposta.querySelectorAll('.resumo, .dica-clique, .bloco-grade > h3, .ligacoes, .coluna')]
+    .filter((el) => !(principal && el.contains(principal)));
+  saindo.forEach((el) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: el.matches('.coluna') ? desvio : 'none' }],
+    { duration: 220, easing: 'ease-in', fill: 'forwards' }));
+  principal?.closest('.coluna')?.querySelector('.coluna-rotulo')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
+  transicaoCadeia = { modo, vertical, caixa: principal?.getBoundingClientRect() || null };
+}
+function cancelarSaidaCadeia() {
+  if (!transicaoCadeia) return;
+  transicaoCadeia = null;
+  document.querySelectorAll('#resultado .resposta-visual *').forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+}
+function entrarCadeia() {
+  const t = transicaoCadeia;
+  transicaoCadeia = null;
+  if (!t || semAnimacao() || abaDe(tipoAtual) !== 'prerequisitos') return;
+  const resposta = document.querySelector('#resultado .resposta-visual');
+  if (!resposta) return;
+  const suave = 'cubic-bezier(.2,.8,.2,1)';
+  const principal = noPrincipal();
+  const sentido = t.modo === 'libera' ? 1 : -1;   // de onde as colunas novas vêm
+  const vertical = t.vertical;
+  // a disciplina escolhida viaja do lugar antigo para o novo
+  let atraso = 0;
+  if (principal && t.caixa) {
+    const agora = principal.getBoundingClientRect();
+    const dx = t.caixa.left - agora.left;
+    const dy = t.caixa.top - agora.top;
+    if (Math.abs(dx) + Math.abs(dy) > 2) {
+      principal.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+        { duration: 520, easing: suave });
+      atraso = 180;
+    }
+  }
+  // as colunas entram em cascata, a partir da disciplina escolhida
+  const colunas = [...resposta.querySelectorAll('.coluna')];
+  const ordem = t.modo === 'libera' ? colunas : [...colunas].reverse();
+  let passo = 0;
+  ordem.forEach((col) => {
+    if (principal && col.contains(principal)) {
+      col.querySelector('.coluna-rotulo')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: atraso + 160, fill: 'backwards' });
+      return;
+    }
+    const de = vertical ? `translateY(${sentido * -12}px)` : `translateX(${sentido * -24}px)`;
+    col.animate([{ opacity: 0, transform: de }, { opacity: 1, transform: 'none' }],
+      { duration: 380, delay: atraso + passo * 70, easing: suave, fill: 'backwards' });
+    passo++;
+  });
+  const fim = atraso + passo * 70 + 200;
+  resposta.querySelectorAll('.ligacoes').forEach((svg) => svg.animate([{ opacity: 0 }, { opacity: 1 }],
+    { duration: 360, delay: fim, fill: 'backwards' }));
+  resposta.querySelectorAll('.resumo, .dica-clique, .bloco-grade > h3').forEach((el) => el.animate(
+    [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 320, delay: 60, easing: suave, fill: 'backwards' }));
 }
 function trocarModoCadeia(modo) {
   const codigo = $('#frase input[name="codigo"]')?.value;
   const estrutura = $('#frase input[name="estrutura"]')?.value;
   fecharEscolha(false);
   fecharDetalhe();
+  sairCadeia(modo);
   tipoAtual = modo;
+  atualizarModoCadeia();
   registrarUso(`aba:${modo}`);
   montarFrase();
   if (estrutura && opcoes.estruturas.includes(estrutura)) aplicarEscolha('estrutura', estrutura, false);

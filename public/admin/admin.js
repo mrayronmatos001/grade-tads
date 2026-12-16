@@ -57,9 +57,9 @@ async function mostrarPainel() {
 
 // ---------- acessos (contagem anônima) ----------
 const NOMES_EVENTO = {
-  'aba:buscar': 'Buscar', 'aba:prerequisitos': 'Pré-requisitos', 'aba:libera': 'O que libera',
-  'aba:grade': 'Grade completa', 'aba:disponiveis': 'O que posso cursar',
-  'aba:complementares': 'Complementares', 'aba:sugestoes': 'Sugestões',
+  'aba:buscar': 'Buscar (removida)', 'aba:prerequisitos': 'Precisa antes', 'aba:libera': 'Libera depois',
+  'aba:grade': 'Grade e horas', 'aba:disponiveis': 'O que posso cursar',
+  'aba:complementares': 'Horas complementares', 'aba:sugestoes': 'Sugestões',
   'acao:importar_historico': 'Importou o histórico', 'acao:planejar': 'Pôs disciplina no mural',
   'acao:baixar_mural': 'Baixou o mural', 'acao:linkedin': 'Publicar no LinkedIn',
   'acao:baixar_desempenho': 'Baixou a imagem do desempenho',
@@ -72,9 +72,21 @@ const MISSOES_ADMIN = [
 ];
 const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const NOMES_ABA = {
-  inicio: 'Entrada', buscar: 'Buscar', prerequisitos: 'Pré-requisitos', libera: 'O que libera',
-  grade: 'Grade completa', disponiveis: 'O que posso cursar', complementares: 'Complementares', sugestoes: 'Sugestões',
+  inicio: 'Entrada', buscar: 'Buscar (removida)', prerequisitos: 'Pré-requisitos', libera: 'Libera depois',
+  grade: 'Grade e horas', disponiveis: 'O que posso cursar', complementares: 'Horas complementares', sugestoes: 'Sugestões',
 };
+// desde a 2.40 o menu tem 4 abas: "libera" virou um modo de Pré-requisitos e as
+// horas complementares ficam dentro de Grade e horas. Os dados antigos entram
+// na aba onde aquilo mora hoje; Buscar saiu do site e aparece como removida.
+const ORDEM_MENU = ['prerequisitos', 'grade', 'disponiveis', 'sugestoes', 'buscar'];
+const ABA_DO_MENU = { libera: 'prerequisitos', complementares: 'grade' };
+const abaDoMenu = (a) => ABA_DO_MENU[a] || a;
+function juntarAbas(itens) {
+  const m = new Map();
+  itens.forEach((e) => { const k = abaDoMenu(e.chave); m.set(k, (m.get(k) || 0) + e.total); });
+  const pos = (k) => (ORDEM_MENU.includes(k) ? ORDEM_MENU.indexOf(k) : 99);
+  return [...m].map(([chave, total]) => ({ chave, total })).sort((a, b) => pos(a.chave) - pos(b.chave));
+}
 const NOMES_ZONA = {
   inicio: 'tela inicial', mural: 'mural', desempenho: 'desempenho', trilha: 'lista de disciplinas',
   optativas: 'lista de optativas', escolhida: 'disciplina escolhida',
@@ -121,7 +133,7 @@ const num = (n) => Number(n || 0).toLocaleString('pt-BR');
 // ---------- gráficos do painel de acessos ----------
 // cada aba tem uma cor fixa, usada em todos os gráficos
 const COR_ABA = {
-  disponiveis: '#457e51', grade: '#2563eb', buscar: '#0d9488', prerequisitos: '#7c3aed',
+  disponiveis: '#457e51', grade: '#2563eb', buscar: '#b8c2cf', prerequisitos: '#7c3aed',
   libera: '#d97706', complementares: '#db2777', sugestoes: '#5b6b82', inicio: '#94a3b8',
 };
 const corAba = (a) => COR_ABA[a] || '#94a3b8';
@@ -249,7 +261,9 @@ function fluxoCaminhos(caminhos, largura = 920) {
 // Só entram as partes que existem naquela aba, com o nome que aparece na tela.
 const PARTES = {
   topo: ['Cabeçalho', 'logo, nome do curso e as horas cursadas'],
-  abas: ['Abas', 'a fileira de abas do site'],
+  abas: ['Abas', 'o menu com as 4 abas do site'],
+  modo: ['Antes / depois', 'o seletor "Precisa antes" ou "Libera depois" da aba Pré-requisitos'],
+  complementares: ['Horas complementares', 'a seção embaixo das optativas, com busca, na aba Grade e horas'],
   pergunta: ['Frase de cima', 'a frase "Quero ver..." e as palavras que dá para trocar'],
   lacuna: ['Frase de cima', 'a frase "Quero ver..." e as palavras que dá para trocar'],
   historico: ['Importar histórico', 'a caixa de importar o PDF do SIGAA'],
@@ -267,12 +281,12 @@ const PARTES = {
   missoes: ['Primeiros passos', 'o broto no canto da tela e o cartão da missão'],
 };
 const NOME_RESULTADO = {
-  grade: 'Mapa da grade', buscar: 'Lista de disciplinas', prerequisitos: 'Cadeia de pré-requisitos',
+  grade: 'Mapa da grade', buscar: 'Lista de disciplinas', prerequisitos: 'Cadeia da disciplina',
   libera: 'Cadeia do que libera', complementares: 'Lista de atividades', sugestoes: 'Formulário de sugestão',
 };
 const DESC_RESULTADO = {
   grade: 'o mapa por período; passar o mouse acende o que libera, tocar fixa o fluxo e abre o painel', buscar: 'as disciplinas encontradas; obrigatória leva aos pré-requisitos, optativa abre o painel',
-  prerequisitos: 'as disciplinas que ela exige antes; tocar numa mostra a cadeia dela', libera: 'as disciplinas que ela libera depois; tocar numa mostra a cadeia dela',
+  prerequisitos: 'o que ela exige antes ou libera depois, conforme o seletor; tocar numa mostra a cadeia dela', libera: 'as disciplinas que ela libera depois; tocar numa mostra a cadeia dela',
   complementares: 'as atividades complementares e suas horas', sugestoes: 'o formulário para mandar sugestão ou erro',
 };
 // [parte, x, y, largura, altura] numa página de 300 de largura
@@ -282,17 +296,17 @@ const LAYOUT_CURSAR = [
   ['extra', 0, 242, 214, 26], ['mural', 0, 310, 147, 70], ['desempenho', 153, 310, 147, 70],
   ['rodape', 0, 386, 300, 22],
 ];
-// grade completa: mapa por período e, embaixo, a lista de optativas
+// grade e horas: mapa por período e, embaixo, as optativas e as horas complementares
 const LAYOUT_GRADE = [
   ['topo', 0, 0, 300, 30], ['abas', 0, 36, 300, 22], ['pergunta', 0, 64, 300, 26],
-  ['resposta', 0, 96, 214, 140], ['detalhe', 220, 96, 80, 186], ['optativas', 0, 242, 214, 40],
-  ['rodape', 0, 288, 300, 22],
+  ['resposta', 0, 96, 214, 140], ['detalhe', 220, 96, 80, 232], ['optativas', 0, 242, 214, 40],
+  ['complementares', 0, 288, 214, 40], ['rodape', 0, 334, 300, 22],
 ];
-// pré-requisitos e o que libera: a cadeia e, na ponta, a disciplina escolhida
+// pré-requisitos: o seletor antes/depois, a cadeia e a disciplina escolhida
 const LAYOUT_CADEIA = [
-  ['topo', 0, 0, 300, 30], ['abas', 0, 36, 300, 22], ['pergunta', 0, 64, 300, 26],
-  ['resposta', 0, 96, 150, 170], ['escolhida', 156, 96, 58, 170], ['detalhe', 220, 96, 80, 170],
-  ['rodape', 0, 272, 300, 22],
+  ['topo', 0, 0, 300, 30], ['abas', 0, 36, 300, 22], ['modo', 0, 64, 300, 18], ['pergunta', 0, 88, 300, 26],
+  ['resposta', 0, 120, 150, 170], ['escolhida', 156, 120, 58, 170], ['detalhe', 220, 120, 80, 170],
+  ['rodape', 0, 296, 300, 22],
 ];
 const LAYOUT_OUTRAS = [
   ['topo', 0, 0, 300, 30], ['abas', 0, 36, 300, 22], ['pergunta', 0, 64, 300, 26],
@@ -345,14 +359,20 @@ function barras(lista, cor = 'var(--baoba)') {
 
 function navegacaoHtml(itens, largura) {
   const de = (prefixo) => itens.filter((e) => e.evento.startsWith(prefixo));
-  const caminhos = de('caminho:').slice(0, 14).map((e) => {
-    const [a, b] = e.evento.slice(8).split('>');
-    return { de: a, para: b, total: e.total };
+  // caminhos antigos (libera, complementares) somam na aba onde aquilo mora hoje
+  const somaCaminho = new Map();
+  de('caminho:').forEach((e) => {
+    const [a, b] = e.evento.slice(8).split('>').map(abaDoMenu);
+    if (a !== b) somaCaminho.set(`${a}>${b}`, (somaCaminho.get(`${a}>${b}`) || 0) + e.total);
   });
-  const saidas = de('saida:').map((e) => ({ chave: e.evento.slice(6), total: e.total }));
+  const caminhos = [...somaCaminho].sort((x, y) => y[1] - x[1]).slice(0, 14).map(([k, total]) => {
+    const [a, b] = k.split('>');
+    return { de: a, para: b, total };
+  });
+  const saidas = juntarAbas(de('saida:').map((e) => ({ chave: e.evento.slice(6), total: e.total })));
   const cliques = de('clique:').map((e) => {
     const [aba, zona, alvo] = e.evento.slice(7).split('|');
-    return { aba, zona, alvo, total: e.total };
+    return { aba: abaDoMenu(aba), zona, alvo, total: e.total };
   });
   // abas pela quantidade de cliques; começa pela mais clicada
   const somaAba = new Map();
@@ -422,7 +442,10 @@ async function carregarUso() {
     const faisca = `<svg viewBox="0 0 70 24" class="adm-faisca" aria-hidden="true"><polyline fill="none" stroke="var(--baoba)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
       points="${ult7.map((v, i) => `${(i / 6) * 68 + 1},${22 - (v / max7) * 20}`).join(' ')}"/></svg>`;
 
-    const abas = d.eventos.filter((e) => e.evento.startsWith('aba:')).map((e) => ({ chave: e.evento.slice(4), total: e.total }));
+    const abasBrutas = d.eventos.filter((e) => e.evento.startsWith('aba:')).map((e) => ({ chave: e.evento.slice(4), total: e.total }));
+    const abas = juntarAbas(abasBrutas);
+    const vezes = (k) => abasBrutas.find((e) => e.chave === k)?.total || 0;
+    const antes = vezes('prerequisitos'), depois = vezes('libera');
     const acoes = d.eventos.filter((e) => e.evento.startsWith('acao:') && !e.evento.startsWith('acao:missao'));
     const totalMissao = (id) => d.eventos.find((e) => e.evento === (id === 'todas' ? 'acao:missoes_todas' : `acao:missao_${id}`))?.total || 0;
     const missoes = MISSOES_ADMIN.map(([id, rotulo]) => ({ rotulo, total: totalMissao(id), dica: `${rotulo} (primeiros passos)` }));
@@ -442,7 +465,10 @@ async function carregarUso() {
           ${graficoDias(d.porDia)}
         </div>
         <div class="adm-cartao-graf adm-largo"><h3>Quando usam <small>dia da semana × hora</small></h3>${mapaSemana(d.mapa)}</div>
-        <div class="adm-cartao-graf"><h3>Abas mais abertas</h3>${barraParticipacao(abas)}</div>
+        <div class="adm-cartao-graf"><h3>Abas mais abertas <small>as 4 do menu</small></h3>${barraParticipacao(abas)}
+          ${antes + depois ? `<h3 class="adm-sub">Pré-requisitos <small>qual lado veem</small></h3>
+          <div class="adm-pilha"><i style="flex:${antes};background:var(--menta)" data-dica="Precisa antes: ${num(antes)} (${pct(antes, antes + depois)}%)"></i><i style="flex:${depois};background:#2563eb" data-dica="Libera depois: ${num(depois)} (${pct(depois, antes + depois)}%)"></i></div>
+          <ul class="adm-legenda"><li><i style="background:var(--menta)"></i><span>Precisa antes</span><b>${pct(antes, antes + depois)}%</b></li><li><i style="background:#2563eb"></i><span>Libera depois</span><b>${pct(depois, antes + depois)}%</b></li></ul>` : ''}</div>
         <div class="adm-cartao-graf"><h3>Primeiros passos <small>quantas pessoas fizeram cada missão</small></h3>
           ${missoes.some((m) => m.total) ? barras(missoes, 'var(--menta)').replace('<ol class="adm-barras">', '<ol class="adm-barras adm-funil">') : '<p class="adm-uso-vazio">Ninguém fez uma missão ainda.</p>'}</div>
         <div class="adm-cartao-graf"><h3>O que fizeram</h3>

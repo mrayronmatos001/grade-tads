@@ -2924,7 +2924,7 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 }
 .modo-cadeia button svg { display: none; }
 .modo-cadeia button:hover { color: var(--tinta); }
-.modo-cadeia button[aria-checked="true"] { color: var(--tinta); border-bottom-color: var(--menta); }
+.modo-cadeia button[aria-checked="true"] { color: var(--tinta); }
 .modo-cadeia button:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; border-radius: 4px; }
 @media (max-width: 720px) { .modo-cadeia { margin: 2px 0 8px; gap: 18px; } .modo-cadeia button { min-height: 36px; } }
 /* horas complementares dentro da grade completa */
@@ -2943,10 +2943,6 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 .trilha button.etapa-marco:focus-visible span { outline: 3px solid var(--foco); outline-offset: 3px; }
 @media (max-width: 720px) { .trilha button.etapa-marco { min-width: 30px; } }
 
-/* "Libera depois" escolhido: sublinhado azul, a cor do que é liberado */
-.modo-cadeia button[aria-checked="true"][data-modo="libera"] { border-bottom-color: var(--azul-ufrn); }
-:root[data-tema="escuro"] .modo-cadeia button[aria-checked="true"][data-modo="libera"] { border-bottom-color: #4fb3ff; }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .modo-cadeia button[aria-checked="true"][data-modo="libera"] { border-bottom-color: #4fb3ff; } }
 
 /* nome do curso: completo no computador, sigla no celular (sem cortar com "…") */
 .nome-curto { display: none; }
@@ -2969,3 +2965,20 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
   .carga b { font-size: 0.92rem; font-family: var(--display); }
   .carga-grade { display: none; }
 }
+
+/* 2.41: o sublinhado do seletor é um traço único que desliza entre as palavras */
+.modo-cadeia { position: relative; }
+.modo-cadeia-traco {
+  position: absolute; left: 0; bottom: 0; height: 2px; width: 0; border-radius: 2px;
+  background: var(--menta); pointer-events: none; transform-origin: left center;
+}
+.modo-cadeia-traco[data-modo="libera"] { background: var(--azul-ufrn); }
+:root[data-tema="escuro"] .modo-cadeia-traco[data-modo="libera"] { background: #4fb3ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .modo-cadeia-traco[data-modo="libera"] { background: #4fb3ff; } }
+.modo-cadeia-traco.pronto {
+  transition: transform 380ms cubic-bezier(.2,.8,.2,1), width 380ms cubic-bezier(.2,.8,.2,1), background-color 380ms ease;
+}
+@media (prefers-reduced-motion: reduce) { .modo-cadeia-traco.pronto { transition: none; } }
+
+/* painel: subtítulo dentro de um cartão (ex.: o lado visto em Pré-requisitos) */
+.adm-cartao-graf h3.adm-sub { margin-top: 18px; }

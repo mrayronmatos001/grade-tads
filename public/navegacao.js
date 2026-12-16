@@ -18,8 +18,9 @@
     ['#zonaHistorico, #avisoHistorico', 'historico'], ['.detalhe', 'detalhe'],
     ['#frase', 'pergunta'], ['#extra', 'extra'],
     // dentro do resultado: lista de optativas da grade e a disciplina escolhida (verde/azul)
-    ['#secao-optativas', 'optativas'], ['.no-alvo, .no-fonte', 'escolhida'], ['#resultado', 'resposta'],
-    ['#tipos', 'abas'], ['.topo', 'topo'], ['.rodape', 'rodape'],
+    ['#secao-optativas', 'optativas'], ['#secao-complementares', 'complementares'],
+    ['.no-alvo, .no-fonte', 'escolhida'], ['#resultado', 'resposta'],
+    ['#tipos', 'abas'], ['#modoCadeia', 'modo'], ['.topo', 'topo'], ['.rodape', 'rodape'],
   ];
   const zonaDe = (el) => (ZONAS.find(([sel]) => el.closest(sel)) || [null, 'pagina'])[1];
 
