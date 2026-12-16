@@ -2988,3 +2988,7 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 .no-voando { transition: none !important; animation: none !important; box-sizing: border-box; overflow: hidden; }
 /* sem barra de rolagem aparecendo no meio da troca antes/depois */
 .resposta.em-troca .cadeia { overflow: hidden; }
+/* "O que posso cursar": o nome do período abre e fecha as disciplinas dele */
+.trilha .etapa[data-etapa] h4 { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.trilha .etapa[data-etapa] h4:hover { color: var(--baoba-texto); }
+.trilha .etapa[data-etapa] h4 small { cursor: help; }

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.41.4 — 16/12/2026
+
+- **"O que posso cursar": tocar no nome do período abre ou fecha as disciplinas dele**, em qualquer período (antes só os completos podiam ser recolhidos, pela seta). A seta agora aparece em todos, a altura acompanha com suavidade e o período fechado à mão continua fechado enquanto você marca disciplinas em outros. Tocar nas horas ao lado do nome continua só mostrando a dica.
+
 ## 2.41.3 — 16/12/2026
 
 - **Sem barra verde na troca para "Libera depois"**: a área do fluxo mostrava barras de rolagem no meio da animação, porque as ligações eram medidas com as colunas ainda deslocadas. Agora a rolagem fica escondida durante a troca e as ligações só são medidas quando tudo para.

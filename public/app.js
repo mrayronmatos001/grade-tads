@@ -1344,9 +1344,10 @@ function desenharTrilha(caixa, estrutura) {
       const caixas = [...sec.querySelectorAll('input[name="concluidas"]')];
       const completa = caixas.length > 0 && caixas.every((i) => i.checked);
       sec.classList.toggle('completa', completa);
-      if (!completa) sec.classList.remove('recolhida');
+      // período incompleto se abre sozinho, a não ser que a pessoa o tenha fechado
+      if (!completa && !sec.classList.contains('fechada-a-mao')) sec.classList.remove('recolhida');
       const botao = sec.querySelector('.etapa-alternar');
-      botao.hidden = !completa;
+      botao.hidden = false;
       botao.setAttribute('aria-expanded', String(!sec.classList.contains('recolhida')));
     });
     plano.aplicar(caixa, feitas, (c) => satisfeita(c, feitas));
@@ -1402,11 +1403,34 @@ function desenharTrilha(caixa, estrutura) {
     caixa.querySelectorAll('.etapa.completa').forEach((sec) => sec.classList.add('recolhida'));
     atualizar();
   };
+  // abre ou fecha as disciplinas de um período, com a altura acompanhando
+  const alternarPeriodo = (sec) => {
+    const itens = sec.querySelector('.etapa-itens');
+    const botao = sec.querySelector('.etapa-alternar');
+    const fechar = !sec.classList.contains('recolhida');
+    itens.getAnimations().forEach((a) => a.cancel());
+    sec.classList.toggle('fechada-a-mao', fechar);
+    botao?.setAttribute('aria-expanded', String(!fechar));
+    if (semAnimacao()) { sec.classList.toggle('recolhida', fechar); return; }
+    const suave = { duration: 280, easing: 'cubic-bezier(.45,0,.2,1)' };
+    itens.style.overflow = 'hidden';
+    if (fechar) {
+      const h = itens.getBoundingClientRect().height;
+      itens.animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], suave)
+        .finished.then(() => { sec.classList.add('recolhida'); itens.style.overflow = ''; }, () => { itens.style.overflow = ''; });
+    } else {
+      sec.classList.remove('recolhida');
+      const h = itens.getBoundingClientRect().height;
+      itens.animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], suave)
+        .finished.then(() => { itens.style.overflow = ''; }, () => { itens.style.overflow = ''; });
+    }
+  };
   caixa.onclick = (e) => {
-    const alternar = e.target.closest('.etapa-alternar');
+    // a seta ou o nome do período (o número de horas ao lado só mostra a dica)
+    const alternar = e.target.closest('.etapa-alternar')
+      || (!e.target.closest('small') && e.target.closest('.etapa[data-etapa] h4'));
     if (alternar) {
-      alternar.closest('.etapa').classList.toggle('recolhida');
-      alternar.setAttribute('aria-expanded', String(!alternar.closest('.etapa').classList.contains('recolhida')));
+      alternarPeriodo(alternar.closest('.etapa'));
       return;
     }
     // o ponto do período marca (ou desmarca) todas as disciplinas dele
@@ -1450,7 +1474,7 @@ function desenharTrilha(caixa, estrutura) {
   trilhaAtual = {
     marcar(codigos, { animar = false } = {}) {
       const lista = new Set(codigos);
-      caixa.querySelectorAll('.etapa').forEach((sec) => sec.classList.remove('recolhida', 'recolhendo'));
+      caixa.querySelectorAll('.etapa').forEach((sec) => sec.classList.remove('recolhida', 'recolhendo', 'fechada-a-mao'));
       const novas = [];
       caixa.querySelectorAll('input').forEach((i) => {
         if (lista.has(i.value) && !i.checked) novas.push(i.closest('.etiqueta'));
