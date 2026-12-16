@@ -2328,6 +2328,7 @@ function prepararLigacoes() {
   const palcos = [...document.querySelectorAll('.cadeia-palco[data-cadeia]')];
   if (palcos.length === 0) return;
   const desenhar = () => palcos.forEach((p) => desenharLigacoes(p, cadeiasNaTela[Number(p.dataset.cadeia)]));
+  redesenharLigacoes = desenhar;
   requestAnimationFrame(desenhar);
   document.fonts?.ready.then(desenhar);
   observador = new ResizeObserver(desenhar);
@@ -2530,6 +2531,7 @@ function posicionarTraco() {
 // a partir dela, em cascata.
 // ---------------------------------------------------------------------
 let transicaoCadeia = null;
+let redesenharLigacoes = () => {};
 const noPrincipal = () => document.querySelector('#resultado .no-alvo, #resultado .no-fonte');
 function sairCadeia(modo) {
   transicaoCadeia = null;
@@ -2590,9 +2592,19 @@ function entrarCadeia() {
       { duration: 380, delay: atraso + passo * 70, easing: suave, fill: 'backwards' });
     passo++;
   });
-  const fim = atraso + passo * 70 + 200;
-  resposta.querySelectorAll('.ligacoes').forEach((svg) => svg.animate([{ opacity: 0 }, { opacity: 1 }],
-    { duration: 360, delay: fim, fill: 'backwards' }));
+  // as ligações só são medidas quando tudo parou no lugar (medidas no meio
+  // do movimento, sairiam tortas); até lá ficam escondidas
+  const svgs = [...resposta.querySelectorAll('.ligacoes')];
+  svgs.forEach((svg) => { svg.style.opacity = '0'; });
+  const movendo = [principal, ...colunas].filter(Boolean).flatMap((el) => el.getAnimations());
+  Promise.all(movendo.map((a) => a.finished.catch(() => {}))).then(() => {
+    if (!resposta.isConnected) return;
+    redesenharLigacoes();
+    svgs.forEach((svg) => {
+      svg.style.opacity = '';
+      svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
+    });
+  });
   resposta.querySelectorAll('.resumo, .dica-clique, .bloco-grade > h3').forEach((el) => el.animate(
     [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
     { duration: 320, delay: 60, easing: suave, fill: 'backwards' }));

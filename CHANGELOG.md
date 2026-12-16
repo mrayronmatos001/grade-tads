@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.41.1 — 16/12/2026
+
+- **Linhas do fluxo tortas depois de trocar entre "Precisa antes" e "Libera depois"**: as ligações eram medidas enquanto as disciplinas ainda estavam se movendo, e ficavam presas nas posições do meio da animação. Agora elas ficam escondidas durante o movimento, são desenhadas quando tudo para no lugar e aparecem com um esmaecer suave.
+
 ## 2.41.0 — 16/12/2026
 
 - **Troca animada entre "Precisa antes" e "Libera depois"**: o sublinhado agora é um traço só, que desliza de uma palavra para a outra e muda de verde para azul. O conteúdo embaixo também anima: a disciplina escolhida viaja do lugar antigo para o novo (da direita para a esquerda no computador, de baixo para o topo no celular), o resto sai e as colunas novas entram em cascata a partir dela. Quem pede menos movimento no sistema vê a troca sem animação.
