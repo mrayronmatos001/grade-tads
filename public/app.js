@@ -2351,10 +2351,13 @@ function prepararLigacoes() {
   const palcos = [...document.querySelectorAll('.cadeia-palco[data-cadeia]')];
   if (palcos.length === 0) return;
   const desenhar = () => palcos.forEach((p) => desenharLigacoes(p, cadeiasNaTela[Number(p.dataset.cadeia)]));
+  // durante a troca antes/depois as colunas ainda estão se mexendo: medir agora
+  // deixaria o desenho torto e maior que a área (e a barra de rolagem aparece)
+  const desenharSeParado = () => { if (!$('#resultado').classList.contains('em-troca')) desenhar(); };
   redesenharLigacoes = desenhar;
-  requestAnimationFrame(desenhar);
-  document.fonts?.ready.then(desenhar);
-  observador = new ResizeObserver(desenhar);
+  requestAnimationFrame(desenharSeParado);
+  document.fonts?.ready.then(desenharSeParado);
+  observador = new ResizeObserver(desenharSeParado);
   palcos.forEach((p) => observador.observe(p));
 }
 

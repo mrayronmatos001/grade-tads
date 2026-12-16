@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.41.3 — 16/12/2026
+
+- **Sem barra verde na troca para "Libera depois"**: a área do fluxo mostrava barras de rolagem no meio da animação, porque as ligações eram medidas com as colunas ainda deslocadas. Agora a rolagem fica escondida durante a troca e as ligações só são medidas quando tudo para.
+
 ## 2.41.2 — 16/12/2026
 
 - **Transição "Precisa antes" ↔ "Libera depois" refeita**: a anterior escurecia o resultado, deixava um cartão vazio por um instante, cortava a disciplina na borda do fluxo e fazia a página pular. Agora o resto da cadeia some de leve, a disciplina escolhida vira um cartão flutuante que viaja inteiro até o novo lugar trocando de cor no caminho (verde ↔ azul), os cartões da frase e do resultado mudam de altura com suavidade, as colunas novas entram a partir dela e as ligações acendem por último.

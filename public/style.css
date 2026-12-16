@@ -2986,3 +2986,5 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 /* durante a troca antes/depois o resultado não esmaece (a transição cuida disso) */
 .resposta.carregando.em-troca { opacity: 1; }
 .no-voando { transition: none !important; animation: none !important; box-sizing: border-box; overflow: hidden; }
+/* sem barra de rolagem aparecendo no meio da troca antes/depois */
+.resposta.em-troca .cadeia { overflow: hidden; }
