@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.42.2 — 16/12/2026
+
+- **Celular voltou ao normal**: a 2.42.0 trouxe uma regra para o computador que também valia no celular e tirava a barra de abas de baixo da tela e o seletor de tema do canto. Agora essas regras valem só no computador.
+- **Fundo do botão de tema aparece no celular**: ele era escondido junto com os rótulos dos botões (que no celular mostram só o ícone).
+
 ## 2.42.1 — 16/12/2026
 
 - **Botão e tema trocam juntos**: antes, o fundo do botão deslizava primeiro e só depois a tela mudava de cor. Agora os dois fazem parte da mesma transição, no mesmo relógio: a tela muda de cor enquanto o fundo do botão desliza, com a curva do botão ajustada (medida quadro a quadro) para acompanhar a mudança de cor e os dois chegarem juntos.

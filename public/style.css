@@ -2994,7 +2994,8 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 .trilha .etapa[data-etapa] h4 small { cursor: help; }
 
 /* 2.42: a aba escolhida tem um fundo único que desliza entre os botões */
-#tipos { position: relative; }
+/* no computador a barra precisa ser a referência da pílula; no celular ela já é fixa embaixo */
+@media (min-width: 721px) { #tipos { position: relative; } }
 #tipos .tipo { position: relative; z-index: 1; transition: color 280ms ease, border-color 280ms ease, background-color 280ms ease; }
 #tipos .tipo[aria-selected="true"] { background: transparent; border-color: transparent; }
 .tipos-pilula {
@@ -3022,7 +3023,8 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
 /* seletor de tema: o fundo do botão escolhido desliza */
-.temas { position: relative; }
+/* no celular o seletor já é absoluto no canto (e serve de referência); no computador, relativo */
+@media (min-width: 721px) { .temas { position: relative; } }
 .temas button { position: relative; z-index: 1; transition: color 300ms ease; }
 .temas button[aria-checked="true"] { background: transparent; }
 .temas-pilula {
@@ -3048,3 +3050,5 @@ body.com-inicio .broto-area, body.com-inicio .missao-foco, body.com-inicio .miss
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }
+/* o fundo do botão é um span: não pode sumir junto com os rótulos no celular */
+.temas .temas-pilula { display: block; }
