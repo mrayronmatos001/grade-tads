@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.42.6 — 17/12/2026
+
+- **Horas complementares no celular**: a contagem de atividades quebrava no meio ("3 / atividades") quando o nome da categoria era longo, como em "Participação em eventos". No celular, as categorias, as optativas e o título da seção agora mostram o nome inteiro numa linha e a contagem embaixo, todas com a mesma altura.
+- **Setas das categorias**: com a seção aberta, as setas das categorias fechadas apontavam para cima (a regra que gira a seta da seção pegava as de dentro também). Agora cada seta segue só a própria categoria.
+
 ## 2.42.5 — 16/12/2026
 
 - **Painel mais fácil de ler**: todas as listas (Primeiros passos, O que fizeram, Disciplinas mais tocadas, Ementas mais abertas, Botões mais usados) passaram a um formato só: nome por extenso, número grande à direita e uma barra fina embaixo, do tamanho de cada item em relação ao maior. O texto não fica mais por cima de faixas coloridas.

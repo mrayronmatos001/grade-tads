@@ -1562,7 +1562,7 @@ body.com-detalhe { padding-bottom: 150px; }
 }
 .optativas summary::-webkit-details-marker { display: none; }
 .optativas summary:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; border-radius: 16px; }
-.optativas[open] .comp-seta { transform: rotate(180deg); }
+.optativas[open] > summary .comp-seta { transform: rotate(180deg); }
 .opt-titulo { font-family: var(--display); font-weight: 700; font-size: 1.02rem; color: var(--tinta); }
 .optativas summary:hover .opt-titulo { color: var(--baoba-texto, var(--baoba)); }
 .opt-meta { margin-left: auto; font-size: 0.85rem; color: var(--tinta-suave); }
@@ -3067,3 +3067,19 @@ html { -webkit-tap-highlight-color: transparent; }
 .adm-lista li.destaque .adm-lista-icone { background: var(--baoba); }
 .adm-lista li.destaque .adm-lista-icone svg { stroke: #fff; }
 .adm-lista li.destaque .adm-lista-nome { font-weight: 600; }
+
+/* contagens nunca quebram no meio ("3 / atividades"); o nome é que quebra */
+.comp-conta, .opt-meta { white-space: nowrap; }
+.comp-titulo, .opt-titulo { min-width: 0; }
+@media (max-width: 720px) {
+  /* no celular, "180 h exigidas · 33 atividades" vai para a linha de baixo do título */
+  .optativas > summary { flex-wrap: wrap; row-gap: 4px; }
+  .optativas > summary .opt-titulo { flex: 1; }
+  .optativas > summary .comp-seta { order: 2; }
+  .optativas > summary .opt-meta { order: 3; flex-basis: 100%; margin-left: 0; }
+  /* as categorias seguem o mesmo arranjo: nome inteiro numa linha, contagem embaixo */
+  .comp-grupo > summary { flex-wrap: wrap; row-gap: 2px; }
+  .comp-grupo > summary .comp-titulo { flex: 1; }
+  .comp-grupo > summary .comp-seta { order: 2; }
+  .comp-grupo > summary .comp-conta { order: 3; flex-basis: 100%; margin-left: 0; font-size: 0.82rem; }
+}
