@@ -1376,24 +1376,15 @@ function desenharTrilha(caixa, estrutura) {
     }
     return lista;
   };
-  // reprovada segundo o histórico (e ainda sem aprovação): não pode ser dada como concluída sozinha
-  const reprovadaNoHistorico = (c) => (historico?.reprovadas || historico?.reprovadasPorNota || []).includes(c);
-  // marcar uma disciplina como concluída marca junto os pré-requisitos sem alternativa (em cadeia);
-  // destes, os que o histórico mostra reprovados barram a marcação
-  const barradasPeloHistorico = (codigo, feitas, vistos = new Set()) => {
-    const lista = [];
-    prerequisitosNaGrade(estrutura, codigo).forEach((g) => {
-      if (g.some((alt) => feitas.has(alt)) || g.length !== 1 || vistos.has(g[0])) return;
-      vistos.add(g[0]);
-      if (reprovadaNoHistorico(g[0])) lista.push(g[0]);
-      else lista.push(...barradasPeloHistorico(g[0], feitas, vistos));
-    });
-    return lista;
+  // os pré-requisitos que ainda faltam ("A" ou "A ou B" quando há alternativa)
+  const avisoFaltam = (codigo, feitas) => {
+    const faltam = prerequisitosNaGrade(estrutura, codigo).filter((g) => !g.some((alt) => feitas.has(alt)))
+      .map((g) => g.map((alt) => bonito(nomeDe(alt))).join(' ou '));
+    return {
+      titulo: `Falta concluir ${faltam.join(' e ')}`,
+      texto: faltam.length > 1 || /\sou\s/.test(faltam[0] || '') ? `Pré-requisitos de ${bonito(nomeDe(codigo))}` : `Pré-requisito de ${bonito(nomeDe(codigo))}`,
+    };
   };
-  const avisoBarrada = (codigo, barradas) => ({
-    titulo: `Falta concluir ${barradas.map((x) => bonito(nomeDe(x))).join(' e ')}`,
-    texto: `Pré-requisito de ${bonito(nomeDe(codigo))}`,
-  });
   const podeJunto = (c, feitas) => !satisfeita(c, feitas) && (pendentesJunto(c, feitas) || []).length > 0;
   const liberada = (c, feitas) => satisfeita(c, feitas) || podeJunto(c, feitas);
   const textoJunto = (c, feitas) => {
@@ -1515,16 +1506,12 @@ function desenharTrilha(caixa, estrutura) {
         else if ((toquesSemMural[codigo] - (codigo === primeiraSemMural ? 1 : 0)) % 3 === 0) motivo = porque;
       }
     }
-    const barradas = entrada.checked ? [] : barradasPeloHistorico(codigo, marcadas());
     if (plano.tem(codigo)) {
       plano.remover(codigo);
-      // ia para concluída, mas o histórico mostra o pré-requisito reprovado:
-      // sai do mural, volta a liberada e o aviso explica
-      if (barradas.length) motivo = avisoBarrada(codigo, barradas);
-      else {
-        entrada.checked = true;
-        marcarExigidas(codigo);
-      }
+      // ia para concluída, mas falta concluir um pré-requisito (ela estava no
+      // mural pela regra da reprovação por nota): sai do mural e o aviso explica
+      if (!satisfeita(codigo, marcadas())) motivo = avisoFaltam(codigo, marcadas());
+      else entrada.checked = true;
     } else if (entrada.checked) {
       entrada.checked = false;
       desmarcarDependentes();
@@ -1551,11 +1538,9 @@ function desenharTrilha(caixa, estrutura) {
         marcarExigidas(codigo);
         plano.foiConcluida();
       }
-    } else if (barradas.length) {
-      motivo = avisoBarrada(codigo, barradas);
     } else {
-      entrada.checked = true;
-      marcarExigidas(codigo);
+      // bloqueada: não marca nada; o aviso diz qual pré-requisito falta concluir
+      motivo = avisoFaltam(codigo, marcadas());
     }
     atualizar();
     if (motivo) avisoCentral(motivo.titulo, motivo.texto);

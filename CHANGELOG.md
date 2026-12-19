@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.45.2 — 19/12/2026
+
+- **Disciplina bloqueada não é mais marcada como concluída por um toque**: antes, tocar numa disciplina bloqueada a marcava como concluída e marcava junto, sozinho, o pré-requisito (ex.: marcar Projetos Aplicados II marcava Projetos Aplicados I). Agora nada é marcado e aparece o aviso "Falta concluir Projetos Aplicados I · Pré-requisito de Projetos Aplicados II" (com alternativas, "A ou B"). Vale com ou sem histórico importado. Marcar o período inteiro pelo ponto do período continua marcando tudo de uma vez.
+- A disciplina que estava no mural pela regra da reprovação por nota, ao ser tocada para concluir, sai do mural e mostra o mesmo aviso, sem marcar a reprovada como concluída.
+
 ## 2.45.1 — 19/12/2026
 
 - **Aviso de pré-requisito reprovado**: ao marcar como concluída uma disciplina cujo pré-requisito o histórico importado mostra reprovado (e ainda não aprovado), o sistema não marca mais o pré-requisito como concluído junto. A disciplina não é marcada e aparece o aviso "Falta concluir Projetos Aplicados I · Pré-requisito de Projetos Aplicados II". Se ela estava no mural ("Vou cursar"), sai dele e volta a liberada. Vale também para a cadeia (um pré-requisito do pré-requisito). Sem histórico importado, nada muda: marcar uma disciplina continua marcando junto os pré-requisitos.
