@@ -147,6 +147,14 @@ async function passarAvisos(page) {
   }
 }
 
+// "Semestre atual: 2026.2", no topo do portal do discente
+async function semestreAtual(page) {
+  await page.goto(`${SIGAA}/verPortalDiscente.do`, { waitUntil: 'domcontentloaded' });
+  const texto = await page.evaluate(() => document.querySelector('.periodo-atual')?.textContent || '').catch(() => '');
+  const m = /(20\d{2})\s*[.\/-]\s*([1-4])/.exec(texto);
+  return m ? `${m[1]}.${m[2]}` : null;
+}
+
 async function capturarSolicitacoes(page, pasta) {
   await abrirDoMenu(page, ACAO_SOLICITACOES, 'Consultar Turmas do Próx. Semestre');
   const lerTabela = () => tabelaDa(page, 'table.listagem');
@@ -229,8 +237,12 @@ async function main() {
   page.setDefaultTimeout(30000);
   try {
     await entrar(page, cfg);
+    const atual = await semestreAtual(page);
+    if (atual) log(`semestre atual no SIGAA: ${atual}`);
     const periodos = await capturarSolicitacoes(page, cfg.pastaDrive);
-    await capturarCalendario(page, cfg.pastaDrive, periodos);
+    // calendário: o semestre em andamento, o próximo (o da matrícula) e o seguinte
+    const doCalendario = [...new Set([atual, ...periodos].filter(Boolean))].sort();
+    await capturarCalendario(page, cfg.pastaDrive, doCalendario);
     log('pronto');
   } catch (e) {
     if (!/login/.test(e.message)) await guardarFalha(page, 'falha');
