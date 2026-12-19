@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 2.46.0 — 19/12/2026
+
+- **Conferência semanal do SIGAA lendo as páginas reais**:
+  - **Calendário**: o PDF do calendário universitário agora é lido direito (antes as letras acentuadas vinham separadas e o período não era achado). O início e o fim do período letivo vêm da tabela "Datas limites", e a matrícula, a rematrícula e a matrícula extraordinária vêm do texto de cada mês.
+  - **Turmas**: a Consulta de Turmas pública da UFRN mostra só número da turma, docente e local, sem horário e sem vagas. A conferência agora conta as turmas de cada disciplina do curso e avisa no painel quando o SIGAA tem disciplina ou número de turmas diferente do site (selo "Conferir"). Horário e vagas não são trocados sozinhos, porque não aparecem nessa consulta.
+  - O painel diz quais disciplinas do site não aparecem na consulta da EAJ (podem ser oferecidas por outra unidade) e separa "a página veio sem a tabela" (erro) de "ainda não publicado".
+
 ## 2.45.2 — 19/12/2026
 
 - **Disciplina bloqueada não é mais marcada como concluída por um toque**: antes, tocar numa disciplina bloqueada a marcava como concluída e marcava junto, sozinho, o pré-requisito (ex.: marcar Projetos Aplicados II marcava Projetos Aplicados I). Agora nada é marcado e aparece o aviso "Falta concluir Projetos Aplicados I · Pré-requisito de Projetos Aplicados II" (com alternativas, "A ou B"). Vale com ou sem histórico importado. Marcar o período inteiro pelo ponto do período continua marcando tudo de uma vez.

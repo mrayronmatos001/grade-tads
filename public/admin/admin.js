@@ -57,7 +57,7 @@ async function mostrarPainel() {
 
 // ---------- conferência com o SIGAA ----------
 const SITUACAO_SIGAA = {
-  igual: ['ok', 'Igual'], atualizado: ['novo', 'Atualizado'], erro: ['erro', 'Erro'],
+  igual: ['ok', 'Igual'], atualizado: ['novo', 'Atualizado'], erro: ['erro', 'Erro'], diferente: ['atencao', 'Conferir'],
   'sem-dados': ['neutro', 'Não publicado'], suspeita: ['erro', 'Suspeita'],
 };
 const quandoSigaa = (iso) => new Date(iso).toLocaleString('pt-BR', {
@@ -75,9 +75,14 @@ function parteSigaa(titulo, parte) {
     ? `<li><span>${nomeDisc(m.codigo)} <em>${TIPO_MUD[m.tipo] || ''}</em></span><s>${esc(m.antes)}</s><b>${esc(m.depois)}</b></li>`
     : `<li><span>${esc(m.campo)}</span><s>${esc(m.antes)}</s><b>${esc(m.depois)}</b></li>`)).join('')}</ul>` : '';
   const texto = parte.texto ? esc(parte.texto)
-    : parte.situacao === 'igual' ? (parte.total ? `${parte.total} turmas de ${parte.disciplinas} disciplinas conferidas` : 'Datas conferidas') : '';
+    : parte.total ? `${parte.total} turmas de ${parte.disciplinas} disciplinas${parte.situacao === 'igual' ? (parte.semHorario ? ', as mesmas do site' : ' conferidas') : ''}`
+      : parte.situacao === 'igual' ? 'Datas conferidas' : '';
   const falta = parte.faltando?.length ? ` · não achei no PDF: ${esc(parte.faltando.join(', '))}` : '';
-  return `<div class="adm-sigaa-parte"><div class="adm-sigaa-linha"><strong>${titulo}</strong>${selo(parte.situacao)}<small>${texto}${falta}</small></div>${lista}</div>`;
+  const notas = [
+    parte.semHorario ? 'O SIGAA público não mostra horário nem vagas: aqui só se confere quais disciplinas têm turma e quantas. Horário e vagas vêm da Lista de Solicitações.' : '',
+    parte.fora?.length ? `Não aparecem na consulta da EAJ (podem ser oferecidas por outra unidade): ${parte.fora.map((c) => nomeDisc(c)).join(', ')}.` : '',
+  ].filter(Boolean).map((n) => `<p class="adm-sigaa-nota">${n}</p>`).join('');
+  return `<div class="adm-sigaa-parte"><div class="adm-sigaa-linha"><strong>${titulo}</strong>${selo(parte.situacao)}<small>${texto}${falta}</small></div>${lista}${notas}</div>`;
 }
 function detalhesSigaa(det) {
   const periodos = (det?.periodos || []).map((p) => `

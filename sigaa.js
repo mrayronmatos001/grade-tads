@@ -180,35 +180,42 @@ function lerFormulario(html) {
   return { action, campos, selects, botao };
 }
 
-// a tabela de resultado: linha "agrupador" = disciplina; linhas seguintes = turmas
+// a tabela de resultado: a linha da disciplina ("TAD0001 - NOME", com a lupa)
+// e, embaixo, uma linha por turma. Na UFRN as colunas são Código (nº da turma),
+// Ano-Período, Docente e Local: o público não vê horário nem vagas.
 function lerTurmas(html) {
   const ini = html.search(/<table[^>]*class\s*=\s*["'][^"']*\blistagem\b/i);
-  if (ini < 0) return [];
-  const fim = html.indexOf('</table>', ini);
-  const tabela = html.slice(ini, fim > 0 ? fim : undefined);
+  if (ini < 0) return { achouTabela: false, turmas: [] };
+  const fim = html.lastIndexOf('</table>');
+  const tabela = html.slice(ini, fim > ini ? fim : undefined);
   const cabecalhos = [...tabela.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)].map((m) => semAcento(textoDe(m[1])));
-  const idxHorario = cabecalhos.findIndex((c) => /HORARIO/.test(c));
-  const idxVagas = cabecalhos.findIndex((c) => /VAGAS OFERTADAS|CAPACIDADE|^VAGAS$|CAP\.?$/.test(c));
-  const idxSituacao = cabecalhos.findIndex((c) => /SITUACAO|STATUS/.test(c));
+  const idx = (re) => cabecalhos.findIndex((c) => re.test(c));
+  const idxHorario = idx(/HORARIO/);
+  const idxVagas = idx(/VAGAS OFERTADAS|CAPACIDADE|^VAGAS$|CAP\.?$/);
+  const idxSituacao = idx(/SITUACAO|STATUS/);
+  const idxDocente = idx(/DOCENTE|PROFESSOR/);
+  const idxLocal = idx(/^LOCAL$/);
   const turmas = [];
   let disciplina = null;
   for (const m of tabela.matchAll(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/gi)) {
-    const classe = atributo(m[1], 'class') || '';
+    if (/<th\b/i.test(m[2])) continue;
     const celulas = [...m[2].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((c) => textoDe(c[1]));
-    if (/agrupador/i.test(classe) || (celulas.length === 1 && /\b[A-Z]{3}\d{4}\b/.test(celulas[0]))) {
-      const cod = /\b([A-Z]{3}\d{4})\b/.exec(textoDe(m[2]));
-      disciplina = cod ? cod[1] : null;
-      continue;
-    }
-    if (!disciplina || celulas.length < 2) continue;
     const linha = celulas.join(' | ');
+    const ehTurma = celulas.some((c) => /^\d{1,3}$/.test(c)) || !!horarioLimpo(linha) || /\b\d{4}\.\d\b/.test(linha);
+    const cod = /\b([A-Z]{3}\d{4})\b/.exec(linha);
+    if (cod && !ehTurma) { disciplina = cod[1]; continue; }
+    if (!disciplina || !ehTurma || celulas.length < 2) continue;
     if (/CANCELAD/i.test(idxSituacao >= 0 ? celulas[idxSituacao] || '' : linha)) continue;
-    const fonteHorario = idxHorario >= 0 && celulas[idxHorario] ? celulas[idxHorario] : linha;
-    const h = horarioLimpo(fonteHorario);
-    if (!h) continue;
-    turmas.push({ codigo: disciplina, h, vagas: vagasDe(idxVagas >= 0 ? celulas[idxVagas] : '', linha) });
+    turmas.push({
+      codigo: disciplina,
+      turma: (celulas.find((c) => /^\d{1,3}$/.test(c)) || '').padStart(2, '0'),
+      docente: idxDocente >= 0 ? celulas[idxDocente] || '' : '',
+      local: idxLocal >= 0 ? celulas[idxLocal] || '' : '',
+      h: horarioLimpo(idxHorario >= 0 && celulas[idxHorario] ? celulas[idxHorario] : linha),
+      vagas: vagasDe(idxVagas >= 0 ? celulas[idxVagas] : '', linha),
+    });
   }
-  return turmas;
+  return { achouTabela: true, turmas };
 }
 
 // "35M23 (22/02/2027 - 10/07/2027)" -> "35M23"; "4M45 6M23" fica igual
@@ -254,12 +261,14 @@ async function buscarTurmas(ano, periodo, codigosValidos) {
   const corpo = new URLSearchParams([...valores]).toString();
   const destino = new URL(form.action || URL_TURMAS, pagina.url).toString();
   const resultado = await nav.pedir(destino, { metodo: 'POST', corpo, referer: pagina.url });
-  const todas = lerTurmas(resultado.texto);
+  const { achouTabela, turmas: todas } = lerTurmas(resultado.texto);
   const doCurso = todas.filter((t) => codigosValidos.has(t.codigo));
-  const ofertas = {};
-  doCurso.forEach((t) => { (ofertas[t.codigo] ||= []).push({ h: t.h, vagas: t.vagas }); });
-  Object.values(ofertas).forEach((lista) => lista.sort((a, b) => a.h.localeCompare(b.h)));
-  return { ofertas, totalUnidade: todas.length, totalCurso: doCurso.length };
+  const porDisciplina = {};
+  doCurso.forEach((t) => { (porDisciplina[t.codigo] ||= []).push({ turma: t.turma, docente: t.docente, h: t.h, vagas: t.vagas }); });
+  // o SIGAA público da UFRN não mostra horário: só dá para conferir quais disciplinas têm turma e quantas
+  const temHorario = doCurso.length > 0 && doCurso.every((t) => t.h);
+  const semResultado = !achouTabela && /NENHUMA TURMA|NAO FORAM ENCONTRAD/.test(semAcento(textoDe(resultado.texto)));
+  return { porDisciplina, temHorario, achouTabela, semResultado, totalUnidade: todas.length, totalCurso: doCurso.length };
 }
 
 // ---------------------------------------------------------------------
@@ -275,60 +284,117 @@ async function linhasDoPdf(bytes) {
   const linhas = [];
   for (let p = 1; p <= doc.numPages; p++) {
     const itens = (await (await doc.getPage(p)).getTextContent()).items
-      .filter((i) => i.str && i.str.trim()).map((i) => ({ s: i.str, x: i.transform[4], y: i.transform[5] }))
+      .filter((i) => i.str && i.str.trim()).map((i) => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width || 0 }))
       .sort((a, b) => b.y - a.y || a.x - b.x);
     const grupos = [];
     for (const it of itens) {
       const g = grupos.find((l) => Math.abs(l.y - it.y) < 3.5);
       if (g) g.itens.push(it); else grupos.push({ y: it.y, itens: [it] });
     }
-    grupos.forEach((g) => linhas.push(g.itens.sort((a, b) => a.x - b.x).map((i) => i.s.trim()).join(' ').replace(/\s+/g, ' ')));
+    // o PDF da UFRN quebra as letras acentuadas em pedaços ("CALEND", "Á", "RIO"):
+    // pedaços colados na linha (distância menor que ~1 pt) se juntam sem espaço
+    grupos.forEach((g) => {
+      const itensLinha = g.itens.sort((a, b) => a.x - b.x);
+      let texto = '';
+      itensLinha.forEach((it, k) => {
+        const ant = itensLinha[k - 1];
+        const colado = ant && it.x - (ant.x + ant.w) < 1.2 && !/\s$/.test(ant.s) && !/^\s/.test(it.s);
+        texto += (k === 0 ? '' : colado ? '' : ' ') + (colado ? it.s : it.s.trim());
+      });
+      linhas.push(texto.replace(/\s+/g, ' ').trim());
+    });
   }
   return linhas;
 }
 
-// "11 a 18", "23 e 24", "01/03 a 19/03", "26" no começo de uma linha
+// "11 a 18", "23 e 24", "12 a 05/03", "26" no começo de uma linha (com ou sem texto depois)
 const RE_DIAS = /^(\d{1,2})(?:\/(\d{1,2}))?(?:\s*(?:a|e|à)\s*(\d{1,2})(?:\/(\d{1,2}))?)?(?:\s+(\S.*))?$/i;
+const RE_MES = /^(JANEIRO|FEVEREIRO|MARCO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\s*(?:(?:[/-]|DE)\s*(\d{4}))?\s*$/;
 
-function analisarCalendario(linhas) {
-  const texto = linhas.join('\n');
-  const anoTitulo = Number((/CALEND[AÁ]RIO UNIVERSIT[AÁ]RIO\s+(\d{4})/i.exec(texto) || [])[1]) || null;
+// Cada mês do PDF é uma tabela "dia | atividade". O texto da atividade pode
+// ocupar várias linhas e o dia fica centralizado na célula: aparece numa linha
+// do meio, sozinho, ou no começo de uma das linhas. Por isso as atividades são
+// montadas como frases (terminam em ponto) e o dia que aparece no meio de uma
+// frase é dela.
+function eventosDoCalendario(linhas, anoTitulo) {
   const eventos = [];
   let mes = null;
   let ano = anoTitulo;
+  let atual = null;
+  const fechar = () => { if (atual && atual.texto.trim()) eventos.push(atual); atual = null; };
   for (const bruta of linhas) {
     const linha = bruta.trim();
+    if (!linha) continue;
     const sem = semAcento(linha);
-    const cab = /^(JANEIRO|FEVEREIRO|MARCO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\b\s*(?:(?:[/-]|DE)\s*(\d{4}))?\s*$/.exec(sem);
-    if (cab) { mes = MESES.indexOf(cab[1]) + 1; if (cab[2]) ano = Number(cab[2]); continue; }
+    const cab = RE_MES.exec(sem);
+    if (cab) { fechar(); mes = MESES.indexOf(cab[1]) + 1; if (cab[2]) ano = Number(cab[2]); continue; }
+    if (/^[A-Z]+\/[A-Z]+$/.test(sem)) { fechar(); mes = null; continue; }   // "JANEIRO/FEVEREIRO": sem dias fixos
+    if (!mes || !ano) continue;
     const d = RE_DIAS.exec(linha);
-    if (d && mes && ano) {
+    let texto = linha;
+    let dias = null;
+    if (d) {
       const mesIni = d[2] ? Number(d[2]) : mes;
       const mesFim = d[4] ? Number(d[4]) : (d[2] && !d[3] ? Number(d[2]) : mes);
-      const diaFim = d[3] ? Number(d[3]) : Number(d[1]);
-      eventos.push({ ini: dataISO(ano, mesIni, Number(d[1])), fim: dataISO(ano, mesFim, diaFim), texto: d[5] || '' });
-      continue;
+      const anoFim = mesFim < mesIni ? ano + 1 : ano;
+      dias = { ini: dataISO(ano, mesIni, Number(d[1])), fim: dataISO(anoFim, mesFim, d[3] ? Number(d[3]) : Number(d[1])) };
+      texto = d[5] || '';
     }
-    // continuação do texto do evento anterior (as linhas do PDF quebram)
-    if (eventos.length && !/^(DATAS|CALEND|ANEXO|RESOLU|MINIST|UNIVERSIDADE)/.test(sem)) eventos[eventos.length - 1].texto += ` ${linha}`;
+    if (!atual || atual.fechada) { fechar(); atual = { texto: '', dias: null, fechada: false }; }
+    if (dias && !atual.dias) atual.dias = dias;
+    if (texto) {
+      atual.texto += (atual.texto ? ' ' : '') + texto;
+      if (/\.\s*$/.test(texto)) atual.fechada = true;
+    }
   }
+  fechar();
+  return eventos.filter((e) => e.dias && e.dias.ini && e.dias.fim);
+}
+
+// tabela "DATAS LIMITES DOS PERÍODOS LETIVOS": início das aulas e consolidação final de cada período
+function limitesDosPeriodos(linhas) {
+  const r = {};
+  const idxCab = linhas.findIndex((l) => (l.match(/\b\d{4}\.\d\b/g) || []).length >= 2 && /RECESSO/i.test(semAcento(l)));
+  if (idxCab < 0) return r;
+  const periodos = linhas[idxCab].match(/\b\d{4}\.\d\b/g);
+  const datas = (l) => [...l.matchAll(/\b(\d{2})\/(\d{2})\/(\d{2,4})\b/g)].map((m) => dataISO(m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]), Number(m[2]), Number(m[1])));
+  const linhaDe = (rotulo) => {
+    for (let i = idxCab + 1; i < Math.min(linhas.length, idxCab + 25); i++) {
+      if (!rotulo.test(semAcento(linhas[i]))) continue;
+      for (let j = i; j < Math.min(linhas.length, i + 3); j++) {
+        const ds = datas(linhas[j]);
+        if (ds.length === periodos.length) return ds;
+      }
+    }
+    return null;
+  };
+  const inicio = linhaDe(/INICIO DAS/);
+  const fim = linhaDe(/CONSOLIDACAO/);
+  periodos.forEach((per, k) => {
+    if (inicio?.[k] && fim?.[k]) r[per] = [inicio[k], fim[k]];
+  });
+  return r;
+}
+
+function analisarCalendario(linhas) {
+  const texto = linhas.join('\n');
+  const anoTitulo = Number((/CALENDARIO UNIVERSITARIO\s+(\d{4})/.exec(semAcento(texto)) || [])[1]) || null;
   const r = {};
   const marcar = (per, campo, ini, fim) => {
     r[per] ||= {};
-    if (campo === 'letivo') r[per].letivo = [ini || r[per].letivo?.[0], fim || r[per].letivo?.[1]];
-    else if (!r[per][campo]) r[per][campo] = [ini, fim];
+    if (!r[per][campo]) r[per][campo] = [ini, fim];
   };
-  for (const e of eventos) {
+  // período letivo: a tabela do começo traz o início das aulas e a consolidação final
+  Object.entries(limitesDosPeriodos(linhas)).forEach(([per, [ini, fim]]) => marcar(per, 'letivo', ini, fim));
+  for (const e of eventosDoCalendario(linhas, anoTitulo)) {
     const t = semAcento(e.texto);
     const per = (/(\d{4}\.\d)/.exec(t) || [])[1];
-    if (!per) continue;
-    if (/INICIO DO PERIODO LETIVO/.test(t)) marcar(per, 'letivo', e.ini, null);
-    else if (/(TERMINO|FIM|ENCERRAMENTO) DO PERIODO LETIVO/.test(t)) marcar(per, 'letivo', null, e.fim);
-    else if (/MATRICULA EXTRAORDINARIA/.test(t) && !/DEFERIMENTO|PROCESSAMENTO|ANALISE/.test(t)) marcar(per, 'extraordinaria', e.ini, e.fim);
-    else if (/SOLICITACAO DE REMATRICULA|REMATRICULA PELOS ALUNOS|REMATRICULA EM COMPONENTES/.test(t) && !/DEFERIMENTO|PROCESSAMENTO|ANALISE|R\.?O\.?D\.?A|OBSERVACAO DE DESEMPENHO/.test(t)) marcar(per, 'rematricula', e.ini, e.fim);
-    else if (/SOLICITACAO DE MATRICULA PELOS ALUNOS REGULARES/.test(t)) marcar(per, 'matricula', e.ini, e.fim);
+    if (!per || /ESPECIAL DE FERIAS/.test(t)) continue;
+    if (/^SOLICITACAO DE MATRICULA PELOS ALUNOS REGULARES/.test(t)) marcar(per, 'matricula', e.dias.ini, e.dias.fim);
+    else if (/^SOLICITACAO DE REMATRICULA PELOS ALUNOS REGULARES/.test(t)) marcar(per, 'rematricula', e.dias.ini, e.dias.fim);
+    else if (/^MATRICULA EXTRAORDINARIA/.test(t)) marcar(per, 'extraordinaria', e.dias.ini, e.dias.fim);
   }
-  // só datas válidas, com início antes do fim
+  // só datas válidas, do ano certo, com início antes do fim
   for (const per of Object.keys(r)) {
     for (const campo of Object.keys(r[per])) {
       const [a, b] = r[per][campo] || [];
@@ -353,6 +419,16 @@ async function buscarCalendario() {
 // ---------------------------------------------------------------------
 // Comparação e gravação
 // ---------------------------------------------------------------------
+// sem horário (o caso da UFRN): compara só quais disciplinas têm turma e quantas
+function diferencasDisciplinas(antes = {}, sigaa = {}) {
+  const r = [];
+  const n = (x) => `${x} ${x === 1 ? 'turma' : 'turmas'}`;
+  Object.keys(sigaa).sort().forEach((c) => {
+    if (!antes[c]) r.push({ codigo: c, tipo: 'nova', antes: 'sem turma no site', depois: `${n(sigaa[c].length)} no SIGAA` });
+    else if (antes[c].length !== sigaa[c].length) r.push({ codigo: c, tipo: 'mudou', antes: `${n(antes[c].length)} no site`, depois: `${n(sigaa[c].length)} no SIGAA` });
+  });
+  return r;
+}
 const textoTurmas = (lista) => (lista || []).map((t) => `${t.h}${t.vagas != null ? ` (${t.vagas} vagas)` : ''}`).join(' · ') || 'sem turma';
 function diferencasTurmas(antes = {}, depois = {}) {
   const codigos = [...new Set([...Object.keys(antes), ...Object.keys(depois)])].sort();
@@ -403,6 +479,7 @@ async function conferir(origem = 'manual') {
   const periodos = periodosAlvo(Object.keys(emUso.ofertas));
   const detalhes = { periodos: [], erros: [] };
   let mudou = false;
+  let diferente = false;   // turmas diferentes do SIGAA que precisam de conferência manual
 
   // turmas
   let codigos = new Set();
@@ -415,14 +492,30 @@ async function conferir(origem = 'manual') {
     try {
       const [ano, p] = per.split('.');
       const r = await buscarTurmas(ano, p, codigos);
-      if (r.totalCurso === 0) {
-        item.turmas = { situacao: 'sem-dados', texto: r.totalUnidade ? `A EAJ tem ${r.totalUnidade} turmas, mas nenhuma do curso.` : 'O SIGAA ainda não tem turmas publicadas para este período.' };
-      } else if (r.totalCurso < MINIMO_TURMAS) {
-        item.turmas = { situacao: 'suspeita', texto: `Só ${r.totalCurso} turmas do curso: leitura suspeita, nada foi trocado.` };
+      if (!r.achouTabela && !r.semResultado) {
+        item.turmas = { situacao: 'erro', texto: 'A página de resultado do SIGAA veio sem a tabela de turmas: o formato pode ter mudado.' };
+        detalhes.erros.push(`Turmas ${per}: página sem a tabela de turmas`);
+      } else if (r.totalUnidade === 0) {
+        item.turmas = { situacao: 'sem-dados', texto: 'O SIGAA ainda não tem turmas publicadas para este período.' };
+      } else if (r.totalCurso === 0) {
+        item.turmas = { situacao: 'sem-dados', texto: `A EAJ tem ${r.totalUnidade} turmas neste período, mas nenhuma do curso.` };
+      } else if (r.temHorario && r.totalCurso >= MINIMO_TURMAS) {
+        // SIGAA com horário e vagas: atualiza sozinho
+        const ofertas = {};
+        Object.entries(r.porDisciplina).forEach(([c, ts]) => { ofertas[c] = ts.map((t) => ({ h: t.h, vagas: t.vagas })).sort((a, b) => a.h.localeCompare(b.h)); });
+        const mud = diferencasTurmas(emUso.ofertas[per], ofertas);
+        item.turmas = { situacao: mud.length ? 'atualizado' : 'igual', total: r.totalCurso, disciplinas: Object.keys(ofertas).length, mudancas: mud };
+        if (mud.length) { await gravar(`ofertas:${per}`, ofertas); mudou = true; }
       } else {
-        const mud = diferencasTurmas(emUso.ofertas[per], r.ofertas);
-        item.turmas = { situacao: mud.length ? 'atualizado' : 'igual', total: r.totalCurso, disciplinas: Object.keys(r.ofertas).length, mudancas: mud };
-        if (mud.length) { await gravar(`ofertas:${per}`, r.ofertas); mudou = true; }
+        // SIGAA público da UFRN: sem horário e vagas. Só confere e avisa; quem não
+        // aparece pode ser de outra unidade (ex.: oferecida por outro centro)
+        const mud = diferencasDisciplinas(emUso.ofertas[per], r.porDisciplina);
+        const fora = Object.keys(emUso.ofertas[per] || {}).filter((c) => !r.porDisciplina[c]).sort();
+        item.turmas = {
+          situacao: mud.length ? 'diferente' : 'igual', total: r.totalCurso, disciplinas: Object.keys(r.porDisciplina).length,
+          mudancas: mud, semHorario: true, fora,
+        };
+        if (mud.length) diferente = true;
       }
     } catch (e) {
       item.turmas = { situacao: 'erro', texto: e.message };
@@ -457,9 +550,14 @@ async function conferir(origem = 'manual') {
   }
 
   const nMud = detalhes.periodos.reduce((s, i) => s + (i.turmas?.mudancas?.length || 0) + (i.calendario?.mudancas?.length || 0), 0);
-  const situacao = detalhes.erros.length && !mudou ? 'erro' : mudou ? 'atualizado' : 'igual';
+  const nAplic = detalhes.periodos.reduce((s, i) => s + (i.turmas?.situacao === 'atualizado' ? i.turmas.mudancas.length : 0) + (i.calendario?.mudancas?.length || 0), 0);
+  const nConf = nMud - nAplic;
+  const situacao = detalhes.erros.length && !mudou && !diferente ? 'erro' : mudou ? 'atualizado' : diferente ? 'diferente' : 'igual';
+  const partes = [];
+  if (nAplic) partes.push(`${nAplic} ${nAplic === 1 ? 'mudança aplicada' : 'mudanças aplicadas'} no site`);
+  if (nConf) partes.push(`${nConf} ${nConf === 1 ? 'diferença nas turmas para conferir' : 'diferenças nas turmas para conferir'}`);
   const resumo = situacao === 'erro' ? `Não consegui ler o SIGAA: ${detalhes.erros[0]}`
-    : mudou ? `${nMud} ${nMud === 1 ? 'mudança aplicada' : 'mudanças aplicadas'} no site${detalhes.erros.length ? ` (com ${detalhes.erros.length} aviso${detalhes.erros.length > 1 ? 's' : ''})` : ''}.`
+    : partes.length ? `${partes.join('; ')}${detalhes.erros.length ? ` (com ${detalhes.erros.length} aviso${detalhes.erros.length > 1 ? 's' : ''})` : ''}.`
       : 'Tudo igual ao SIGAA.';
   const [reg] = await executar({
     texto: `INSERT INTO sigaa_consulta (origem, situacao, resumo, detalhes) VALUES ($1, $2, $3, $4::jsonb)
@@ -482,5 +580,5 @@ async function historico(limite = 15) {
 module.exports = {
   conferir, historico, atualizacoes, dadosEmUso,
   // expostos para teste
-  _teste: { lerFormulario, lerTurmas, horarioLimpo, analisarCalendario, linhasDoPdf, diferencasTurmas, diferencasCalendario, periodosAlvo, planejamentoBase },
+  _teste: { lerFormulario, lerTurmas, diferencasDisciplinas, eventosDoCalendario, limitesDosPeriodos, horarioLimpo, analisarCalendario, linhasDoPdf, diferencasTurmas, diferencasCalendario, periodosAlvo, planejamentoBase },
 };

@@ -3130,3 +3130,9 @@ html { -webkit-tap-highlight-color: transparent; }
   .adm-sigaa-mud li { grid-template-columns: 1fr 1fr; }
   .adm-sigaa-mud li > span { grid-column: 1 / -1; }
 }
+
+.adm-selo.atencao { background: color-mix(in srgb, #d97706 16%, transparent); color: #a15c05; }
+:root[data-tema="escuro"] .adm-selo.atencao { color: #f5b35c; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .adm-selo.atencao { color: #f5b35c; } }
+.adm-sigaa-nota { margin: 8px 0 0; font-size: 0.8rem; color: var(--tinta-suave); line-height: 1.45; }
+.adm-sigaa-nota code { font-size: 0.72rem; }
