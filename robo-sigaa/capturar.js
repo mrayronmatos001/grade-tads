@@ -109,7 +109,7 @@ async function guardarFalha(page, nome) {
 
 async function entrar(page, cfg) {
   await page.goto(`${SIGAA}/verTelaLogin.do`, { waitUntil: 'domcontentloaded' });
-  const senha = page.locator('input[type="password"]').first();
+  const senha = page.locator('input[type="password"]:visible').first();
   if (!(await senha.count())) return; // já está dentro
   // o campo de login é o do MESMO formulário da senha (a página pode ter outros campos de texto)
   const form = page.locator('form', { has: page.locator('input[type="password"]') }).first();
@@ -127,12 +127,24 @@ async function entrar(page, cfg) {
     }),
   ]);
   await page.waitForTimeout(1500);
-  if (await page.locator('input[type="password"]').count()) {
+  // só conta campo de senha VISÍVEL: telas de aviso têm um escondido (janela de declaração)
+  if (await page.locator('input[type="password"]:visible').count()) {
     await guardarFalha(page, 'falha-login');
     // não tenta de novo: várias tentativas erradas podem bloquear o login
     throw new Error('O SIGAA não aceitou o login (o robô não tenta de novo). Veja falha-login.png na pasta do config.');
   }
   log('login ok');
+  await passarAvisos(page);
+}
+
+// depois de entrar, o SIGAA pode mostrar avisos (ex.: consolidação de turmas) com "Continuar >>"
+async function passarAvisos(page) {
+  for (let i = 0; i < 5 && /telaAviso/i.test(page.url()); i++) {
+    const continuar = page.locator('input[type="submit"][value*="Continuar"], a:has-text("Continuar")').first();
+    if (!(await continuar.count())) break;
+    await navegar(page, () => continuar.evaluate((b) => b.click()));
+    log('aviso do SIGAA: continuar');
+  }
 }
 
 async function capturarSolicitacoes(page, pasta) {

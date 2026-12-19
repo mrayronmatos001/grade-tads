@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.47.2 — 19/12/2026
+
+- **Robô do SIGAA**: depois do login, o SIGAA pode abrir uma tela de aviso (ex.: consolidação de turmas) que tem um campo de senha escondido; o robô achava que o login tinha falhado. Agora só conta campos de senha visíveis e clica em "Continuar" nos avisos.
+
 ## 2.47.1 — 19/12/2026
 
 - **Robô do SIGAA**: o login agora é digitado no campo do mesmo formulário da senha (antes podia cair em outro campo de texto da página) e o formulário é enviado mesmo com o aviso de cookies na frente. Quando algo dá errado, o robô guarda um print e as mensagens da tela (nunca o que foi digitado) em `%LOCALAPPDATA%\robo-sigaa`, para facilitar o ajuste.
