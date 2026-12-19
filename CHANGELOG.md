@@ -3,6 +3,7 @@
 ## 2.47.2 — 19/12/2026
 
 - **Robô do SIGAA**: depois do login, o SIGAA pode abrir uma tela de aviso (ex.: consolidação de turmas) que tem um campo de senha escondido; o robô achava que o login tinha falhado. Agora só conta campos de senha visíveis e clica em "Continuar" nos avisos.
+- **Robô do SIGAA**: a tela Ensino › Calendário Acadêmico é uma lista de calendários; o robô agora clica na lupa do "Calendário Geral" do semestre certo.
 
 ## 2.47.1 — 19/12/2026
 

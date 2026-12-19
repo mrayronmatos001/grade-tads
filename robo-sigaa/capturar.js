@@ -172,8 +172,28 @@ async function capturarSolicitacoes(page, pasta) {
 async function capturarCalendario(page, pasta, periodos) {
   for (const per of periodos) {
     await abrirDoMenu(page, ACAO_CALENDARIO, 'Calendário Acadêmico');
+    if (process.env.ROBO_DIAGNOSTICO) await guardarFalha(page, `tela-calendario-${per}`);
     const [a, p] = per.split('.');
-    // a tela pode pedir o ano e o período antes de mostrar o calendário
+    // a tela é uma "Lista de Calendários": clica na lupa do CALENDÁRIO GERAL do semestre
+    const naLista = await page.evaluate((alvo) => {
+      const linhas = [...document.querySelectorAll('tr')];
+      const titulo = new RegExp(`Calend[aá]rio\\s+${alvo.replace('.', '\\.')}(?!\\d)`, 'i');
+      const i = linhas.findIndex((l) => titulo.test(l.textContent));
+      if (i < 0) return 'sem-semestre';
+      for (let j = i + 1; j < linhas.length && !/Calend[aá]rio\s+\d{4}\.\d/i.test(linhas[j].textContent); j++) {
+        if (/CALEND[AÁ]RIO GERAL/i.test(linhas[j].textContent)) {
+          const link = linhas[j].querySelector('a');
+          if (link) { setTimeout(() => link.click(), 0); return 'clicou'; }
+        }
+      }
+      return 'sem-lupa';
+    }, per).catch(() => 'erro');
+    if (naLista === 'clicou') await page.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {});
+    else if (naLista === 'sem-semestre' && await page.locator('text=/Lista de Calend/i').count()) {
+      log(`calendário ${per}: ainda não está na lista do SIGAA`);
+      continue;
+    }
+    // em outra versão do SIGAA a tela pode pedir o ano e o período
     const campoAno = page.locator('input[type="text"][name*="ano" i], input[type="text"][id*="ano" i]').first();
     if (await campoAno.count()) {
       await campoAno.fill(a);
@@ -187,7 +207,11 @@ async function capturarCalendario(page, pasta, periodos) {
     }
     const tabela = await tabelaDa(page, 'table.visualizacao');
     const mostrado = tabela && (/(20\d{2})\s*\/\s*([1-4])/.exec(tabela.replace(/<[^>]+>/g, ' ')) || []).slice(1).join('.');
-    if (!tabela || mostrado !== per) { log(`calendário ${per}: a tela mostrou ${mostrado || 'outra coisa'}, não salvei`); continue; }
+    if (!tabela || mostrado !== per) {
+      log(`calendário ${per}: a tela mostrou ${mostrado || 'outra coisa'}, não salvei`);
+      await guardarFalha(page, `falha-calendario-${per}`);
+      continue;
+    }
     salvar(pasta, `calendario-${per}.html`, tabela, `Calendário Acadêmico ${per}`);
   }
 }
