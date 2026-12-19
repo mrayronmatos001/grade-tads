@@ -27,6 +27,11 @@ de Sistemas da UFRN (estruturas 2015 e 2019).
   semestre da disciplina que ele libera; ao escolher "Vou cursar" nela, a
   reprovada entra junto no mural. Reprovação com falta (REPF, REPMF, REPNF) não
   dá esse direito.
+- **Conferência semanal com o SIGAA:** toda segunda, o servidor lê as páginas
+  públicas do SIGAA (Consulta Pública de Turmas da EAJ e o Calendário
+  Universitário em PDF), compara com os horários e datas do site e, se algo
+  mudou, atualiza sozinho. Cada consulta fica registrada no painel `/admin`,
+  que também tem o botão "Consultar agora".
 - **Mural da matrícula:** um toque numa disciplina liberada a coloca no
   mural do próximo semestre (azul), e o segundo a marca como concluída. As turmas mostram os horários; as que chocam
   com o mural ficam em vermelho. O mural pode ser baixado como imagem.

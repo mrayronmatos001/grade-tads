@@ -52,8 +52,69 @@ async function mostrarPainel() {
   $('#entrar').hidden = true;
   $('#painelAdmin').hidden = false;
   $('#sair').hidden = false;
-  await Promise.all([carregar(), carregarUso()]);
+  await Promise.all([carregar(), carregarUso(), carregarSigaa()]);
 }
+
+// ---------- conferência com o SIGAA ----------
+const SITUACAO_SIGAA = {
+  igual: ['ok', 'Igual'], atualizado: ['novo', 'Atualizado'], erro: ['erro', 'Erro'],
+  'sem-dados': ['neutro', 'Não publicado'], suspeita: ['erro', 'Suspeita'],
+};
+const quandoSigaa = (iso) => new Date(iso).toLocaleString('pt-BR', {
+  timeZone: 'America/Fortaleza', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+}).replace(',', '');
+const selo = (sit) => { const [cls, txt] = SITUACAO_SIGAA[sit] || ['neutro', sit]; return `<span class="adm-selo ${cls}">${esc(txt)}</span>`; };
+const nomeDisc = (c) => `<code>${esc(c)}</code> ${esc(nomesDisciplinas?.[c.toLowerCase()] ? bonito(nomesDisciplinas[c.toLowerCase()]) : '')}`;
+const TIPO_MUD = { nova: 'turma nova', saiu: 'saiu', mudou: 'mudou' };
+
+// o que uma parte (turmas ou calendário) achou num período
+function parteSigaa(titulo, parte) {
+  if (!parte) return '';
+  const mud = parte.mudancas || [];
+  const lista = mud.length ? `<ul class="adm-sigaa-mud">${mud.map((m) => (m.codigo
+    ? `<li><span>${nomeDisc(m.codigo)} <em>${TIPO_MUD[m.tipo] || ''}</em></span><s>${esc(m.antes)}</s><b>${esc(m.depois)}</b></li>`
+    : `<li><span>${esc(m.campo)}</span><s>${esc(m.antes)}</s><b>${esc(m.depois)}</b></li>`)).join('')}</ul>` : '';
+  const texto = parte.texto ? esc(parte.texto)
+    : parte.situacao === 'igual' ? (parte.total ? `${parte.total} turmas de ${parte.disciplinas} disciplinas conferidas` : 'Datas conferidas') : '';
+  const falta = parte.faltando?.length ? ` · não achei no PDF: ${esc(parte.faltando.join(', '))}` : '';
+  return `<div class="adm-sigaa-parte"><div class="adm-sigaa-linha"><strong>${titulo}</strong>${selo(parte.situacao)}<small>${texto}${falta}</small></div>${lista}</div>`;
+}
+function detalhesSigaa(det) {
+  const periodos = (det?.periodos || []).map((p) => `
+    <div class="adm-sigaa-periodo"><h3>${esc(p.periodo)}</h3>${parteSigaa('Turmas', p.turmas)}${parteSigaa('Calendário', p.calendario)}</div>`).join('');
+  return periodos || '<p class="adm-uso-vazio">Sem detalhes.</p>';
+}
+async function carregarSigaa() {
+  const corpo = $('#sigaaCorpo');
+  try {
+    if (!nomesDisciplinas) await carregarNomes().catch(() => {});
+    const { consultas } = await api('/sigaa');
+    if (!consultas.length) {
+      corpo.innerHTML = '<p class="adm-uso-vazio">Nenhuma consulta ainda. A primeira roda na próxima segunda, ou agora, pelo botão.</p>';
+      return;
+    }
+    const [ultima, ...antes] = consultas;
+    corpo.innerHTML = `
+      <div class="adm-sigaa-ultima">${selo(ultima.situacao)}<span>${esc(ultima.resumo)}</span>
+        <small>${esc(quandoSigaa(ultima.executada_em))} · ${ultima.origem === 'agendada' ? 'automática' : 'manual'}</small></div>
+      ${detalhesSigaa(ultima.detalhes)}
+      ${antes.length ? `<details class="adm-sigaa-hist"><summary>Consultas anteriores <small>${antes.length}</small></summary>
+        <ol>${antes.map((c) => `<li><details><summary>${selo(c.situacao)}<span>${esc(c.resumo)}</span>
+          <small>${esc(quandoSigaa(c.executada_em))} · ${c.origem === 'agendada' ? 'automática' : 'manual'}</small></summary>
+          ${detalhesSigaa(c.detalhes)}</details></li>`).join('')}</ol></details>` : ''}`;
+  } catch (e) {
+    corpo.innerHTML = `<p class="adm-uso-vazio">Não foi possível ler as consultas: ${esc(e.message)}</p>`;
+  }
+}
+$('#consultarSigaa').addEventListener('click', async (e) => {
+  const b = e.currentTarget;
+  b.disabled = true;
+  b.textContent = 'Consultando o SIGAA…';
+  try { await api('/sigaa/consultar', { method: 'POST' }); } catch { /* o erro fica registrado na consulta */ }
+  b.disabled = false;
+  b.textContent = 'Consultar agora';
+  carregarSigaa();
+});
 
 // ---------- acessos (contagem anônima) ----------
 const NOMES_EVENTO = {
@@ -122,7 +183,7 @@ async function carregarNomes() {
 }
 const MINUSCULAS = new Set(['e', 'de', 'da', 'do', 'das', 'dos', 'a', 'o', 'em', 'para', 'na', 'no', 'com']);
 const bonito = (t) => String(t || '').toLowerCase().split(' ')
-  .map((p, i) => (i && MINUSCULAS.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1))).join(' ');
+  .map((p, i) => (/^(i|ii|iii|iv|v|vi)$/.test(p) ? p.toUpperCase() : i && MINUSCULAS.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1))).join(' ');
 const textoSlug = (t) => t.replace(/_/g, ' ');
 function nomeDoAlvo(alvo) {
   const [tipo, ...resto] = alvo.split(':');
@@ -366,12 +427,12 @@ function barras(lista, cor = 'var(--menta)', unidade = '') {
   if (!lista.length) return '<p class="adm-uso-vazio">Nada ainda.</p>';
   const max = Math.max(1, ...lista.map((e) => e.total));
   const comIcone = lista.some((e) => e.icone);
-  return `<ul class="adm-lista${comIcone ? ' com-icone' : ''}">${lista.map((e) => `
+  return `<ul class="adm-rank${comIcone ? ' com-icone' : ''}">${lista.map((e) => `
     <li class="${e.destaque ? 'destaque' : ''}" data-dica="${esc(e.dica || e.rotulo)}: ${num(e.total)}${unidade}">
-      ${comIcone ? `<span class="adm-lista-icone"><svg viewBox="0 0 24 24" aria-hidden="true">${e.icone || ''}</svg></span>` : ''}
-      <span class="adm-lista-nome">${e.codigo ? `<code>${esc(e.codigo)}</code>` : ''}${esc(e.rotulo)}</span>
+      ${comIcone ? `<span class="adm-rank-icone"><svg viewBox="0 0 24 24" aria-hidden="true">${e.icone || ''}</svg></span>` : ''}
+      <span class="adm-rank-nome">${e.codigo ? `<code>${esc(e.codigo)}</code>` : ''}${esc(e.rotulo)}</span>
       <b>${num(e.total)}</b>
-      <i class="adm-lista-barra"><i style="width:${Math.max(2, (e.total / max) * 100)}%;background:${e.cor || cor}"></i></i>
+      <i class="adm-rank-barra"><i style="width:${Math.max(2, (e.total / max) * 100)}%;background:${e.cor || cor}"></i></i>
     </li>`).join('')}</ul>`;
 }
 

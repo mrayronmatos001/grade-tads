@@ -391,17 +391,37 @@ function registrarUso(evento) {
 }
 window.registrarUso = registrarUso;
 
+// junta o que a conferência com o SIGAA atualizou aos dados de public/planejamento.js
+function aplicarAtualizacaoPlanejamento(dados) {
+  const P = window.PLANEJAMENTO;
+  if (!dados || !P) return;
+  Object.entries(dados.ofertas || {}).forEach(([per, turmas]) => {
+    if (turmas && typeof turmas === 'object' && Object.keys(turmas).length) P.OFERTAS[per] = turmas;
+  });
+  P.CALENDARIO ||= {};
+  Object.entries(dados.calendario || {}).forEach(([per, datas]) => {
+    if (datas && typeof datas === 'object') P.CALENDARIO[per] = { ...(P.CALENDARIO[per] || {}), ...datas };
+  });
+}
+
 async function iniciar() {
   try {
     if (!sessionStorage.getItem('grade_visita')) { sessionStorage.setItem('grade_visita', '1'); registrarUso('visita'); }
   } catch { /* sem sessionStorage: não conta */ }
   prepararTemas();
   prepararDetalhe();
+  // horários e datas atualizados pela conferência semanal com o SIGAA
+  // (no máximo 3 s de espera; sem resposta, valem os de public/planejamento.js)
+  const atualizacaoPlanejamento = Promise.race([
+    fetch('/api/planejamento').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    new Promise((ok) => setTimeout(() => ok(null), 3000)),
+  ]);
   try {
     consultas = await (await fetch('/api/consultas')).json();
     const r = await fetch('/api/opcoes');
     if (!r.ok) throw new Error((await r.json()).erro);
     opcoes = await r.json();
+    aplicarAtualizacaoPlanejamento(await atualizacaoPlanejamento);
     // só a grade em vigor: a de 2015 não é mais oferecida
     opcoes.estruturas = [...(opcoes.estruturas || [])].sort().reverse().slice(0, 1);
   } catch (e) {

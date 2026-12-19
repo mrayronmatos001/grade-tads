@@ -143,4 +143,15 @@ router.post('/limpeza', seguro(async (req, res) => {
   res.json({ apagadas: apagadas.length });
 }));
 
+// conferência com o SIGAA: registro das consultas e botão "Consultar agora"
+router.get('/sigaa', seguro(async (req, res) => {
+  res.json(await require('./sigaa').historico(15));
+}));
+let consultando = null;
+router.post('/sigaa/consultar', seguro(async (req, res) => {
+  // um clique por vez: um segundo clique espera a mesma consulta
+  consultando ||= require('./sigaa').conferir('manual').finally(() => { consultando = null; });
+  res.json(await consultando);
+}));
+
 module.exports = router;

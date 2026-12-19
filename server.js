@@ -312,6 +312,34 @@ a{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:999px;bac
 </html>`);
 });
 
+// ---------------------------------------------------------------------
+// Conferência semanal com o SIGAA (ver sigaa.js)
+// ---------------------------------------------------------------------
+const sigaa = require('./sigaa');
+// horários e datas atualizados pela conferência; o navegador junta com public/planejamento.js
+app.get('/api/planejamento', async (req, res) => {
+  try {
+    const { ofertas, calendario, atualizado_em } = await sigaa.atualizacoes();
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json({ ofertas, calendario, atualizado_em });
+  } catch (e) {
+    res.json({ ofertas: {}, calendario: {}, atualizado_em: null });   // sem banco: fica a base
+  }
+});
+// chamada pela Vercel uma vez por semana (vercel.json). Com CRON_SECRET configurado,
+// só a Vercel consegue chamar; sem ele, a rota só roda se a última consulta tiver mais de 6 h.
+app.get('/api/cron/sigaa', async (req, res) => {
+  if (config.cronSegredo && req.headers.authorization !== `Bearer ${config.cronSegredo}`) {
+    return res.status(401).json({ erro: 'Não autorizado.' });
+  }
+  try {
+    res.json(await sigaa.conferir('agendada'));
+  } catch (e) {
+    console.error('[sigaa]', e.message);
+    res.status(500).json({ erro: e.message });
+  }
+});
+
 // Área administrativa (a página fica em public/admin/; os dados, aqui)
 app.use('/api/admin', admin);
 

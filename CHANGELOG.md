@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 2.45.0 — 19/12/2026
+
+- **Conferência semanal com o SIGAA**: toda segunda às 7h (agendada na Vercel, `vercel.json`), o servidor lê as páginas públicas do SIGAA, sem login: a Consulta Pública de Turmas da Escola Agrícola de Jundiaí (horário e vagas de cada turma do curso) e o PDF do Calendário Universitário (matrícula, rematrícula, período letivo e matrícula extraordinária). Confere o período em andamento e o próximo.
+- **Atualização automática**: quando a leitura é confiável (pelo menos 5 turmas do curso; datas válidas e do ano certo) e algo mudou, os novos horários e datas são gravados no banco (`sigaa_dados`) e o site passa a usá-los por cima de `public/planejamento.js`. Turmas de outros cursos da EAJ e turmas canceladas são ignoradas. Se o SIGAA não responder ou mudar de formato, nada muda no site e o erro fica registrado.
+- **Controle no painel**: nova seção "Conferência com o SIGAA" no `/admin`, com a situação da última consulta, o que mudou em cada período (antes e depois) e as consultas anteriores; o botão "Consultar agora" roda na hora.
+- Variável opcional `CRON_SECRET` na Vercel: com ela, só a própria Vercel consegue disparar a consulta agendada. Sem ela, a rota só roda se a última consulta tiver mais de 6 horas.
+- Novas tabelas `sigaa_consulta` e `sigaa_dados` (criadas sozinhas; também em `sql/atualizacao_sigaa.sql`). Nova dependência no servidor: `pdfjs-dist` (Apache-2.0), para ler o PDF do calendário.
+- Painel: as listas de barras passaram a usar a classe `adm-rank`, para não se misturar com a lista de sugestões; nomes com algarismos romanos aparecem certos ("Projetos Aplicados II").
+
 ## 2.44.0 — 19/12/2026
 
 - **Regra da reprovação por nota em "O que posso cursar"**: quem reprovou só por nota num pré-requisito (situação REP ou REPN no histórico) pode cursá-lo de novo no mesmo semestre da disciplina que ele libera, quando ela tiver turma. Exemplo: reprovou por nota em Projetos Aplicados I e Projetos Aplicados II foi ofertada no semestre: as duas podem ir para o mural. A disciplina que depende aparece como liberada, com a dica "Junto com…"; ao tocar em "Vou cursar" nela, a reprovada entra junto no mural, e se a reprovada não tiver turma ou chocar horário, nenhuma das duas entra e o motivo aparece. Se a reprovada sair do mural, a outra sai junto. Reprovação que envolve falta (REPF, REPMF, REPNF) não dá esse direito; vale a situação da tentativa mais recente. A regra usa o histórico importado (quem importou antes desta versão precisa importar de novo).

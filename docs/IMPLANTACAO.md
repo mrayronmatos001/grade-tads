@@ -9,6 +9,7 @@
 | `PG_SSL` | `true` para exigir SSL (padrão `true` com `DATABASE_URL`) |
 | `PORT` | Porta local do servidor (padrão 3000) |
 | `ADMIN_SENHA` | Senha da área `/admin`. Sem ela, a área fica desativada |
+| `CRON_SECRET` | Opcional. Segredo que a Vercel envia ao chamar a conferência semanal com o SIGAA (`/api/cron/sigaa`); com ele, ninguém mais consegue disparar a consulta. Gere um texto aleatório longo |
 | `CONTATO_EMAIL` | Opcional. Substitui os e-mails de contato escritos nos Termos e na Política de Privacidade (separados por vírgula) |
 
 Localmente, copie `.env.example` para `.env`. O `.env` nunca deve ir para o

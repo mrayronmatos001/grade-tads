@@ -70,6 +70,8 @@ Instaladas pelo npm a partir do `package.json`:
 | `pg-pool@3.14.0` | MIT |
 | `pg-protocol@1.16.1` | MIT |
 | `pg-types@2.2.0` | MIT |
+| `pdfjs-dist@4.10.38` (leitura do PDF do Calendário Universitário no servidor) | Apache-2.0 |
+| `@napi-rs/canvas` (dependência opcional do `pdfjs-dist`) | MIT |
 | `pg@8.23.1` | MIT |
 | `pgpass@1.0.5` | MIT |
 | `postgres-array@2.0.0` | MIT |

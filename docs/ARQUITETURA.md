@@ -32,6 +32,10 @@ Navegador (public/)  ──HTTP──▶  Servidor Express (server.js)  ──SQ
 | `/api/admin/sugestoes` | GET | Lista as sugestões (filtro `?status=`) e a contagem por situação |
 | `/api/admin/sugestoes/:id` | PATCH / DELETE | Muda a situação `{ status }` ou apaga |
 | `/api/admin/limpeza` | POST | Apaga as sugestões com mais de 12 meses |
+| `/api/admin/sigaa` | GET | Registro das últimas consultas ao SIGAA e as atualizações em uso |
+| `/api/admin/sigaa/consultar` | POST | Roda a conferência com o SIGAA na hora (botão "Consultar agora") |
+| `/api/planejamento` | GET | Horários das turmas e datas do calendário atualizados pela conferência (o navegador junta com `public/planejamento.js`) |
+| `/api/cron/sigaa` | GET | Conferência semanal, chamada pela Vercel (`vercel.json`, segunda 7h). Com `CRON_SECRET`, só a Vercel chama; sem ele, só roda se a última consulta tiver mais de 6 h |
 
 As rotas `/api/admin/*` (exceto sessão e login) exigem um cookie de sessão
 assinado com HMAC a partir da `ADMIN_SENHA`. Trocar a senha encerra todas as
@@ -83,6 +87,9 @@ banco diretamente com o usuário do PostgreSQL.
 | `server.js` | Rotas da API e entrega da página |
 | `consultas.js` | Consultas SQL e formatação das respostas |
 | `banner.js` | Desenha o banner do desempenho (1200×627) para a capa do link no LinkedIn (`/d` e `/api/banner.png`), com as fontes de `fonts/` |
+| `sigaa.js` | Conferência semanal com o SIGAA (páginas públicas, sem login): lê a Consulta Pública de Turmas da EAJ e o PDF do Calendário Universitário, compara com o que o site usa e, quando a leitura é confiável (pelo menos 5 turmas do curso, datas válidas) e algo mudou, grava a atualização em `sigaa_dados`; cada consulta fica em `sigaa_consulta`. Se a leitura falhar, nada muda |
+| `vercel.json` | Agenda a conferência com o SIGAA (toda segunda, 10h UTC = 7h em Natal) |
+| `sql/atualizacao_sigaa.sql` | Atualização de um banco existente: tabelas da conferência com o SIGAA (o servidor também cria sozinho) |
 | `uso.js` | Contagem de uso anônima (`POST /api/uso`): soma por dia, hora, evento e tipo de aparelho na tabela `uso_contagem` (criada sozinha se faltar); resumo para o painel do admin |
 | `public/balao.js` | Balão de dica no visual do site para `title`/`data-dica` (página principal e admin) |
 | `public/navegacao.js` | Conta, de forma anônima, onde clicam (`clique:aba|zona|alvo`), o caminho entre abas e onde saem; envia em lote para `/api/uso` |
@@ -100,7 +107,7 @@ banco diretamente com o usuário do PostgreSQL.
 | `sql/atualizacao_solicitacoes.sql` | Atualização de um banco existente: aceita pedidos de novo curso (tipo NOVO_CURSO) |
 | `public/index.html`, `app.js`, `style.css` | A página |
 | `public/complementares.js` | Tabela das atividades complementares (resolução do colegiado). Para atualizar, edite este arquivo |
-| `public/planejamento.js` | Oferta de turmas por semestre (código de horário do SIGAA e vagas) e áreas das disciplinas do gráfico de desempenho. Para um semestre novo, acrescente uma chave em `OFERTAS` |
+| `public/planejamento.js` | Oferta de turmas por semestre (código de horário do SIGAA e vagas) e áreas das disciplinas do gráfico de desempenho. Para um semestre novo, acrescente uma chave em `OFERTAS`. A conferência semanal com o SIGAA atualiza horários e datas pelo banco, por cima deste arquivo |
 | `public/missoes.js` | Primeiros passos: um broto no canto da tela cresce a cada missão e vira a árvore do logotipo (`img/arvore-tads.png`) no fim; as oito missões (pré-requisitos, o que libera, ementa, optativas, horas complementares, marcar cursadas, planejar, baixar o mural) surgem uma de cada vez num cartão, com um ponto discreto onde tocar, e se completam sozinhas quando a pessoa faz a ação; progresso em `localStorage` (`grade_missoes`), cada missão feita conta `acao:missao_<id>` |
 | `public/plano.js` | Mural da matrícula (encaixe de turmas, choques, imagem PNG) e gráfico de desempenho por área |
 | `public/sw.js`, `public/manifest.webmanifest` | PWA: service worker (cache e modo offline) e manifesto do app. A constante `VERSAO` do `sw.js` deve acompanhar o `?v=` dos arquivos |

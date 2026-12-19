@@ -22,6 +22,8 @@ module.exports = {
 
   // senha da área /admin; sem ela, a área fica desativada
   adminSenha: process.env.ADMIN_SENHA || '',
+  // segredo que a Vercel envia ao chamar a conferência semanal com o SIGAA (opcional)
+  cronSegredo: process.env.CRON_SECRET || '',
 
   postgres: process.env.DATABASE_URL
     ? {
