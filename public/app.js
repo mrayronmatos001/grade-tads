@@ -1151,6 +1151,9 @@ function analisarHistorico(linhas) {
     if (regs.some((r) => APROVADO.includes(r.situacao))) aprovados.push(codigo);
     else if (regs.some((r) => r.situacao === 'MATR')) matriculados.push(codigo);
   }
+  // cursando de novo uma disciplina reprovada: a nota da reprovação não entra na média
+  // (a disciplina aparece no desempenho como "cursando", sem nota, até ter a nova)
+  matriculados.forEach((c) => { delete notas[c]; });
   // reprovada só por nota (REP/REPN) na tentativa mais recente: a regra da UFRN
   // permite cursá-la de novo junto com a que ela libera. Reprovação que envolve
   // falta (REPF, REPMF, REPNF) não dá esse direito.
@@ -1234,7 +1237,9 @@ function aplicarHistorico() {
   const estrutura = $('#frase input[name="estrutura"]')?.value;
   const naGrade = new Set([...(opcoes.componentes[estrutura] || []), ...((opcoes.optativas || {})[estrutura] || [])].map((c) => c.codigo));
   const concluidas = [...historico.aprovados, ...(historico.contarMatriculadas ? historico.matriculados : [])];
-  if (!historico.notasImportadas) { Desempenho.importar(historico.notas, historico.mc); historico.notasImportadas = true; guardarHistorico(); }
+  if (!historico.notasImportadas) { Desempenho.importar(historico.notas, historico.mc); historico.notasImportadas = true; historico.cursandoSemNota = true; guardarHistorico(); }
+  // histórico importado antes da 2.48: tirava a nota da reprovação de quem está cursando de novo
+  if (!historico.cursandoSemNota) { Desempenho.esquecer(historico.matriculados || []); historico.cursandoSemNota = true; guardarHistorico(); }
   if (!historico.aplicado) {
     // na importação, os cartões se preenchem em sequência (na troca da chave, não)
     trilhaAtual.marcar(concluidas.filter((c) => naGrade.has(c)), { animar: !historico.jaAnimou });
@@ -1481,7 +1486,7 @@ function desenharTrilha(caixa, estrutura) {
       if (feitas.has(c) || !podeJunto(c, feitas) || el.classList.contains('conflito') || el.classList.contains('sem-turma')) return;
       el.dataset.dica = textoJunto(c, feitas);
     });
-    Desempenho.desenhar(estrutura, feitas);
+    Desempenho.desenhar(estrutura, feitas, historico?.matriculados || []);
     Plano.guardado.gravar(CHAVE_PLANO, { estrutura, feitas: [...feitas], plano: plano.estado() });
     atualizarProgresso(estrutura, feitas);
     mostrarDisponiveis(estrutura, feitas);

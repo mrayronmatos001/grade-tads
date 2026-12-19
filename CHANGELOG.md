@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.48.0 — 19/12/2026
+
+- **Desempenho mostra o que está sendo cursado**: as disciplinas em curso no histórico (MATR) aparecem na área delas com a etiqueta "cursando", sem nota. Elas só entram na média quando tiverem nota, e dá para digitar uma nota parcial.
+- **Reprovada que está sendo cursada de novo não pesa na média**: a nota da reprovação sai do cálculo enquanto a disciplina estiver em curso. A média usa só as notas disponíveis no histórico. Quem importou o histórico antes desta versão tem a nota corrigida sozinha, sem precisar importar de novo.
+
 ## 2.47.2 — 19/12/2026
 
 - **Robô do SIGAA**: depois do login, o SIGAA pode abrir uma tela de aviso (ex.: consolidação de turmas) que tem um campo de senha escondido; o robô achava que o login tinha falhado. Agora só conta campos de senha visíveis e clica em "Continuar" nos avisos.
