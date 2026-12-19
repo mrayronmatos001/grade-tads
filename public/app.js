@@ -1057,6 +1057,8 @@ const APROVADO = ['APR', 'APRN', 'TRANS', 'DISP', 'INCORP', 'CUMP'];
 // aprovada, mas sem nota dada pelo TADS; no desempenho conta como 7,0
 const APROVEITAMENTO = ['TRANS', 'DISP', 'INCORP', 'CUMP'];
 const NOTA_APROVEITAMENTO = 7;
+const REPROVACAO = ['REP', 'REPN', 'REPF', 'REPMF', 'REPNF'];
+const POR_NOTA = ['REP', 'REPN'];   // reprovação só por nota (sem falta)
 const SITUACOES = 'APRN|APR|TRANS|DISP|INCORP|CUMP|REPMF|REPNF|REPF|REPN|REP|MATR|TRANC|CANC|REC';
 let historico = null;      // resultado da última importação
 let trilhaAtual = null;    // funções da linha do tempo em uso
@@ -1129,13 +1131,22 @@ function analisarHistorico(linhas) {
     if (regs.some((r) => APROVADO.includes(r.situacao))) aprovados.push(codigo);
     else if (regs.some((r) => r.situacao === 'MATR')) matriculados.push(codigo);
   }
+  // reprovada só por nota (REP/REPN) na tentativa mais recente: a regra da UFRN
+  // permite cursá-la de novo junto com a que ela libera. Reprovação que envolve
+  // falta (REPF, REPMF, REPNF) não dá esse direito.
+  const reprovadasPorNota = [];
+  for (const [codigo, regs] of Object.entries(registros)) {
+    if (aprovados.includes(codigo)) continue;
+    const ultima = regs.filter((r) => REPROVACAO.includes(r.situacao)).pop();
+    if (ultima && POR_NOTA.includes(ultima.situacao)) reprovadasPorNota.push(codigo);
+  }
   const periodoMatr = Object.values(registros).flat().filter((r) => r.situacao === 'MATR')
     .map((r) => r.periodo).filter(Boolean).sort().pop() || null;
   return {
     ehTads: /AN[ÁA]LISE E DESENVOLVIMENTO DE SISTEMAS/i.test(texto),
     anoCurriculo: curriculo ? curriculo[1] : null,
     primeiroNome: nome ? bonito(nome[1].trim().split(' ')[0]) : null,
-    aprovados, matriculados, periodoMatr, notas,
+    aprovados, matriculados, periodoMatr, notas, reprovadasPorNota,
     mc: mc ? Number(mc[1]) : null,
   };
 }
@@ -1327,6 +1338,28 @@ function desenharTrilha(caixa, estrutura) {
   const satisfeita = (codigo, feitas) =>
     prerequisitosNaGrade(estrutura, codigo).every((g) => g.some((alt) => feitas.has(alt)));
   const caixaDe = (codigo) => caixa.querySelector(`input[value="${codigo}"]`);
+  // Regra da reprovação por nota: quem reprovou SÓ POR NOTA num pré-requisito
+  // pode cursá-lo de novo no mesmo semestre da disciplina que ele libera (se ela
+  // tiver turma). Reprovou por falta, não pode. Vem do histórico importado.
+  const reprovadaPorNota = (c) => (historico?.reprovadasPorNota || []).includes(c);
+  // os pré-requisitos que teriam de ser cursados junto (ou null, se algum grupo
+  // não fecha nem assim); lista vazia = já está liberada do jeito normal
+  const pendentesJunto = (codigo, feitas) => {
+    const lista = [];
+    for (const g of prerequisitosNaGrade(estrutura, codigo)) {
+      if (g.some((alt) => feitas.has(alt))) continue;
+      const alt = g.find(reprovadaPorNota);
+      if (!alt) return null;
+      lista.push(alt);
+    }
+    return lista;
+  };
+  const podeJunto = (c, feitas) => !satisfeita(c, feitas) && (pendentesJunto(c, feitas) || []).length > 0;
+  const liberada = (c, feitas) => satisfeita(c, feitas) || podeJunto(c, feitas);
+  const textoJunto = (c, feitas) => {
+    const juntas = (pendentesJunto(c, feitas) || []).map((x) => bonito(nomeDe(x)));
+    return `Junto com ${juntas.join(' e ')}: você reprovou só por nota, então pode cursar ${juntas.length > 1 ? 'todas' : 'as duas'} no mesmo semestre`;
+  };
 
   // marcar uma disciplina marca o que ela exige (quando não há alternativa)
   const marcarExigidas = (codigo) => {
@@ -1360,7 +1393,7 @@ function desenharTrilha(caixa, estrutura) {
       const c = el.dataset.codigo;
       const grupos = prerequisitosNaGrade(estrutura, c);
       const feita = feitas.has(c);
-      const livre = satisfeita(c, feitas);
+      const livre = liberada(c, feitas);
       el.classList.toggle('concluida', feita);
       el.classList.toggle('liberada', !feita && livre);
       el.classList.toggle('bloqueada', !feita && !livre);
@@ -1374,7 +1407,7 @@ function desenharTrilha(caixa, estrutura) {
     let horasOptPlano = 0;
     caixa.querySelectorAll('.etiqueta-opt').forEach((el) => {
       const feita = feitas.has(el.dataset.codigo);
-      const livre = satisfeita(el.dataset.codigo, feitas);
+      const livre = liberada(el.dataset.codigo, feitas);
       el.classList.toggle('concluida', feita);
       el.classList.toggle('bloqueada', !feita && !livre);
       el.querySelector('.estado').textContent = feita ? 'Concluída' : !livre ? 'Bloqueada' : '';
@@ -1409,7 +1442,14 @@ function desenharTrilha(caixa, estrutura) {
       botao.hidden = false;
       botao.setAttribute('aria-expanded', String(!sec.classList.contains('recolhida')));
     });
-    plano.aplicar(caixa, feitas, (c) => satisfeita(c, feitas));
+    // no mural, a "liberada junto" só fica enquanto a reprovada também estiver nele
+    plano.aplicar(caixa, feitas, (c) => liberada(c, feitas),
+      (c) => satisfeita(c, feitas) || (podeJunto(c, feitas) && pendentesJunto(c, feitas).every((x) => plano.tem(x))));
+    caixa.querySelectorAll('.etiqueta').forEach((el) => {
+      const c = el.dataset.codigo;
+      if (feitas.has(c) || !podeJunto(c, feitas) || el.classList.contains('conflito') || el.classList.contains('sem-turma')) return;
+      el.dataset.dica = textoJunto(c, feitas);
+    });
     Desempenho.desenhar(estrutura, feitas);
     Plano.guardado.gravar(CHAVE_PLANO, { estrutura, feitas: [...feitas], plano: plano.estado() });
     atualizarProgresso(estrutura, feitas);
@@ -1424,6 +1464,7 @@ function desenharTrilha(caixa, estrutura) {
     // liberada que não pode ir para o mural (sem turma ou choque): explica o
     // motivo no primeiro toque desse tipo; depois, só a cada 3 toques na mesma
     let motivo = null;
+    let aviso = null;
     if (!plano.tem(codigo) && satisfeita(codigo, marcadas())) {
       const porque = plano.porQueNao(codigo);
       if (porque) {
@@ -1441,6 +1482,21 @@ function desenharTrilha(caixa, estrutura) {
     } else if (entrada.checked) {
       entrada.checked = false;
       desmarcarDependentes();
+    } else if (podeJunto(codigo, marcadas())) {
+      // liberada pela regra da reprovação por nota: entra no mural junto com a
+      // reprovada; se uma das duas não couber, nenhuma entra e o motivo aparece
+      const novas = pendentesJunto(codigo, marcadas()).filter((x) => !plano.tem(x));
+      const naoCabe = novas.find((x) => !plano.adicionar(x));
+      if (naoCabe) {
+        const porque = plano.porQueNao(naoCabe);
+        novas.forEach((x) => plano.remover(x));
+        motivo = { titulo: `Precisa cursar junto ${bonito(nomeDe(naoCabe))}`, texto: porque ? porque.titulo : 'Ela não cabe no mural' };
+      } else if (!plano.adicionar(codigo)) {
+        motivo = plano.porQueNao(codigo);
+        novas.forEach((x) => plano.remover(x));
+      } else if (novas.length) {
+        aviso = { titulo: `${novas.map((x) => bonito(nomeDe(x))).join(' e ')} entrou junto`, texto: 'Reprovou só por nota: pode cursar as duas' };
+      }
     } else if (satisfeita(codigo, marcadas())) {
       // sem turma no semestre ou chocando horário, não entra no mural:
       // o toque segue o ciclo e marca como concluída (antes não fazia nada)
@@ -1455,6 +1511,7 @@ function desenharTrilha(caixa, estrutura) {
     }
     atualizar();
     if (motivo) avisoCentral(motivo.titulo, motivo.texto);
+    else if (aviso) avisoCentral(aviso.titulo, aviso.texto);
   };
   caixa.onchange = null;
   // recolhe os períodos já completos (depois de importar o histórico ou ao reabrir a página)
@@ -1559,16 +1616,18 @@ function desenharTrilha(caixa, estrutura) {
       }, fim);
     },
   };
+  // o histórico guardado vem antes do primeiro desenho: a regra da reprovação
+  // por nota depende dele para mostrar o que já pode ser cursado junto
+  if (!historico) {
+    const guardado = lerHistoricoGuardado();
+    if (guardado) historico = { ...guardado, aplicado: true, notasImportadas: true };
+  }
   if (doMesmo?.feitas?.length) {
     const lista = new Set(doMesmo.feitas);
     caixa.querySelectorAll('input').forEach((i) => (i.checked = lista.has(i.value)));
   }
   atualizar();
   if (doMesmo?.feitas?.length) recolherCompletos();
-  if (!historico) {
-    const guardado = lerHistoricoGuardado();
-    if (guardado) historico = { ...guardado, aplicado: true, notasImportadas: true };
-  }
   aplicarHistorico();
 }
 

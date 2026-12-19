@@ -136,8 +136,9 @@
       estado: () => ({ periodo, planejadas: Object.fromEntries(planejadas) }),
 
       // chamado a cada atualização da linha do tempo
-      aplicar(caixa, feitas, livre) {
-        [...planejadas.keys()].forEach((c) => { if (feitas.has(c) || !livre(c)) planejadas.delete(c); });
+      // livre: pode ser escolhida; manter: pode continuar no mural (padrão: a mesma regra)
+      aplicar(caixa, feitas, livre, manter = livre) {
+        [...planejadas.keys()].forEach((c) => { if (feitas.has(c) || !manter(c)) planejadas.delete(c); });
         const temOferta = Object.keys(oferta()).length > 0;
         caixa.querySelectorAll('.etiqueta').forEach((el) => {
           const c = el.dataset.codigo;

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.44.0 — 19/12/2026
+
+- **Regra da reprovação por nota em "O que posso cursar"**: quem reprovou só por nota num pré-requisito (situação REP ou REPN no histórico) pode cursá-lo de novo no mesmo semestre da disciplina que ele libera, quando ela tiver turma. Exemplo: reprovou por nota em Projetos Aplicados I e Projetos Aplicados II foi ofertada no semestre: as duas podem ir para o mural. A disciplina que depende aparece como liberada, com a dica "Junto com…"; ao tocar em "Vou cursar" nela, a reprovada entra junto no mural, e se a reprovada não tiver turma ou chocar horário, nenhuma das duas entra e o motivo aparece. Se a reprovada sair do mural, a outra sai junto. Reprovação que envolve falta (REPF, REPMF, REPNF) não dá esse direito; vale a situação da tentativa mais recente. A regra usa o histórico importado (quem importou antes desta versão precisa importar de novo).
+- O histórico guardado no navegador passa a ser lido antes do primeiro desenho da tela.
+
 ## 2.43.0 — 19/12/2026
 
 - **Novo nome: Sistema de Acompanhamento de Trajetória Acadêmica**, no lugar de "Grade curricular" no cabeçalho, na tela de escolha do curso, no título da aba do navegador, no aplicativo instalado (o atalho na tela inicial continua "Grades"), nas páginas de termos, privacidade e no painel. No celular o nome fica um pouco menor, para caber em duas linhas ao lado do seletor de tema.

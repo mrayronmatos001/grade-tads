@@ -22,6 +22,11 @@ de Sistemas da UFRN (estruturas 2015 e 2019).
   Embaixo ficam as optativas e as horas complementares (o que conta e quanto vale, com busca).
 - **O que posso cursar:** marcação das disciplinas concluídas ou importação do
   histórico do SIGAA em PDF, lido no próprio navegador; tocar no ponto de um período marca (ou desmarca) o período inteiro.
+  Com o histórico importado, vale a regra da reprovação por nota: quem reprovou
+  só por nota num pré-requisito (REP/REPN) pode cursá-lo de novo no mesmo
+  semestre da disciplina que ele libera; ao escolher "Vou cursar" nela, a
+  reprovada entra junto no mural. Reprovação com falta (REPF, REPMF, REPNF) não
+  dá esse direito.
 - **Mural da matrícula:** um toque numa disciplina liberada a coloca no
   mural do próximo semestre (azul), e o segundo a marca como concluída. As turmas mostram os horários; as que chocam
   com o mural ficam em vermelho. O mural pode ser baixado como imagem.
