@@ -9,6 +9,8 @@
 | `PG_SSL` | `true` para exigir SSL (padrão `true` com `DATABASE_URL`) |
 | `PORT` | Porta local do servidor (padrão 3000) |
 | `ADMIN_SENHA` | Senha da área `/admin`. Sem ela, a área fica desativada |
+| `GOOGLE_CONTA_SERVICO` | Opcional. Conteúdo do `.json` da conta de serviço do Google (só leitura do Drive) que lê a pasta do robô do SIGAA. Pode ser o JSON inteiro ou em base64 |
+| `DRIVE_PASTA_ID` | Opcional. Id da pasta do Drive onde o robô (`robo-sigaa/`) salva as páginas; compartilhe a pasta com o e-mail da conta de serviço como "Leitor" |
 | `CRON_SECRET` | Opcional. Segredo que a Vercel envia ao chamar a conferência semanal com o SIGAA (`/api/cron/sigaa`); com ele, ninguém mais consegue disparar a consulta. Gere um texto aleatório longo |
 | `CONTATO_EMAIL` | Opcional. Substitui os e-mails de contato escritos nos Termos e na Política de Privacidade (separados por vírgula) |
 

@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 2.47.0 — 19/12/2026
+
+- **Robô do SIGAA**: como a consulta pública de turmas não mostra horário nem vagas, agora um robô no computador do administrador (`robo-sigaa/`) entra no SIGAA uma vez por semana e salva numa pasta do Google Drive a **Lista de Solicitações** (Ensino › Consultar Turmas do Próx. Semestre) e a tela do **Calendário Acadêmico**. Só as tabelas são salvas, sem nome, login ou e-mail. O login fica só no computador, fora do repositório.
+- **Conferência semanal lê a pasta do Drive**: com essas páginas, o site troca sozinho horários, vagas e as datas de matrícula, rematrícula, matrícula extraordinária e período letivo. Sem elas, continua usando as páginas públicas. O painel diz de onde veio cada dado e avisa se a pasta não estiver configurada ou estiver vazia.
+- A leitura do Drive usa uma conta de serviço só de leitura (variáveis `GOOGLE_CONTA_SERVICO` e `DRIVE_PASTA_ID`), sem pacote novo no site.
+
 ## 2.46.0 — 19/12/2026
 
 - **Conferência semanal do SIGAA lendo as páginas reais**:

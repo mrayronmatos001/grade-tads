@@ -1,0 +1,180 @@
+// =====================================================================
+// Robô do SIGAA: roda no computador do Ayron (agendado no Windows).
+//
+// Entra no SIGAA com o login guardado SÓ neste computador, abre
+//   Ensino › Consultar Turmas do Próx. Semestre  (Lista de Solicitações)
+//   Ensino › Calendário Acadêmico
+// e salva na pasta do Google Drive apenas as tabelas de turmas e de datas
+// (nada do cabeçalho da página: sem nome, login ou e-mail).
+// O site lê essa pasta toda segunda-feira e atualiza horários e datas.
+//
+// Configuração: %LOCALAPPDATA%\robo-sigaa\config.json (fora do OneDrive e
+// do repositório), criada na primeira execução. Veja o LEIA-ME.md.
+// =====================================================================
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const SIGAA = process.env.ROBO_SIGAA_URL || 'https://sigaa.ufrn.br/sigaa';
+const PASTA_CONFIG = process.env.ROBO_CONFIG_DIR
+  || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.config'), 'robo-sigaa');
+const ARQ_CONFIG = path.join(PASTA_CONFIG, 'config.json');
+const ARQ_LOG = path.join(PASTA_CONFIG, 'robo.log');
+const ACAO_SOLICITACOES = 'form_menu_discente_discente_menu:A]#{ solicitacaoTurma.iniciarListaSolicitacoesCursoPortalDiscente }';
+const ACAO_CALENDARIO = 'form_menu_discente_discente_menu:A]#{calendario.iniciarBusca}';
+
+function log(msg) {
+  const linha = `${new Date().toLocaleString('pt-BR')}  ${msg}`;
+  console.log(linha);
+  try { fs.mkdirSync(PASTA_CONFIG, { recursive: true }); fs.appendFileSync(ARQ_LOG, linha + '\n'); } catch { /* sem log em arquivo */ }
+}
+
+function lerConfig() {
+  if (!fs.existsSync(ARQ_CONFIG)) {
+    fs.mkdirSync(PASTA_CONFIG, { recursive: true });
+    fs.writeFileSync(ARQ_CONFIG, JSON.stringify({
+      usuario: '',
+      senha: '',
+      pastaDrive: 'G:\\Meu Drive\\robo-sigaa',
+    }, null, 2));
+    throw new Error(`Criei ${ARQ_CONFIG}. Abra esse arquivo, preencha usuario, senha e pastaDrive, e rode de novo.`);
+  }
+  const c = JSON.parse(fs.readFileSync(ARQ_CONFIG, 'utf8'));
+  if (!c.usuario || !c.senha) throw new Error(`Preencha usuario e senha em ${ARQ_CONFIG}.`);
+  if (!c.pastaDrive || !fs.existsSync(c.pastaDrive)) throw new Error(`A pasta do Drive "${c.pastaDrive}" não existe. Confira pastaDrive em ${ARQ_CONFIG}.`);
+  return c;
+}
+
+const proximo = (per) => { const [a, p] = per.split('.').map(Number); return p >= 2 ? `${a + 1}.1` : `${a}.${p + 1}`; };
+
+function salvar(pasta, nome, tabelaHtml, descricao) {
+  const conteudo = `<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>${descricao}</title></head>
+<body>
+<!-- salvo pelo robô do SIGAA em ${new Date().toISOString()} -->
+${tabelaHtml}
+</body></html>
+`;
+  const final = path.join(pasta, nome);
+  const temp = final + '.tmp';
+  fs.writeFileSync(temp, conteudo, 'utf8');
+  fs.renameSync(temp, final); // troca de uma vez: o Drive nunca sobe um arquivo pela metade
+  log(`salvo: ${nome}`);
+}
+
+// HTML só da tabela pedida (sem esperar: a página já carregou)
+const tabelaDa = (page, seletor) => page.evaluate((sel) => document.querySelector(sel)?.outerHTML || null, seletor).catch(() => null);
+
+// faz uma ação que troca de página e espera a página nova carregar
+async function navegar(page, acao) {
+  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), acao()]);
+}
+
+// o menu do SIGAA (JSCookMenu) envia o formulário com a ação escolhida
+async function abrirDoMenu(page, acao, textoMenu) {
+  await page.goto(`${SIGAA}/verPortalDiscente.do`, { waitUntil: 'domcontentloaded' });
+  const temMenu = await page.evaluate(() => !!document.forms.form_menu_discente?.jscook_action).catch(() => false);
+  if (temMenu) {
+    await navegar(page, () => page.evaluate((a) => {
+      const f = document.forms.form_menu_discente;
+      f.jscook_action.value = a;
+      f.submit();
+    }, acao));
+    return;
+  }
+  // plano B: pelo próprio menu
+  await page.getByText('Ensino', { exact: true }).first().hover();
+  await navegar(page, () => page.getByText(textoMenu, { exact: true }).first().click());
+}
+
+async function entrar(page, cfg) {
+  await page.goto(`${SIGAA}/verTelaLogin.do`, { waitUntil: 'domcontentloaded' });
+  const senha = page.locator('input[type="password"]').first();
+  if (!(await senha.count())) return; // já está dentro
+  const usuario = page.locator('input[name="user.login"], input[name="username"], input[type="text"]').first();
+  await usuario.fill(cfg.usuario);
+  await senha.fill(cfg.senha);
+  const botao = page.locator('form:has(input[type="password"]) :is(input[type="submit"], button[type="submit"], button:not([type]))').first();
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}),
+    (await botao.count()) ? botao.click() : senha.evaluate((e) => e.form.submit()),
+  ]);
+  await page.waitForTimeout(1500);
+  if (await page.locator('input[type="password"]').count()) {
+    // não tenta de novo: várias tentativas erradas podem bloquear o login
+    throw new Error('O SIGAA recusou o login. Confira usuario e senha no config.json (o robô não tenta de novo).');
+  }
+  log('login ok');
+}
+
+async function capturarSolicitacoes(page, pasta) {
+  await abrirDoMenu(page, ACAO_SOLICITACOES, 'Consultar Turmas do Próx. Semestre');
+  const lerTabela = () => tabelaDa(page, 'table.listagem');
+  const ano = page.locator('input[name$=":ano"]').first();
+  const periodo = page.locator('input[name$=":periodo"]').first();
+  if (!(await ano.count())) throw new Error('A tela "Consultar Turmas do Próx. Semestre" mudou: não achei o campo de ano.');
+  const inicial = `${await ano.inputValue()}.${await periodo.inputValue()}`;
+  for (const per of [inicial, proximo(inicial)]) {
+    const [a, p] = per.split('.');
+    if (`${await ano.inputValue()}.${await periodo.inputValue()}` !== per) {
+      await ano.fill(a);
+      await periodo.fill(p);
+      await navegar(page, () => page.locator('input[type="submit"][value*="Filtrar"]').first().click());
+    }
+    const tabela = await lerTabela();
+    const linhas = tabela ? (tabela.match(/[A-Z]{3}\d{4}/g) || []).length : 0;
+    if (!linhas) { log(`solicitações ${per}: nenhuma turma ainda`); continue; }
+    salvar(pasta, `solicitacoes-${per}.html`, tabela, `Lista de Solicitações ${per}`);
+  }
+  return [inicial, proximo(inicial)];
+}
+
+async function capturarCalendario(page, pasta, periodos) {
+  for (const per of periodos) {
+    await abrirDoMenu(page, ACAO_CALENDARIO, 'Calendário Acadêmico');
+    const [a, p] = per.split('.');
+    // a tela pode pedir o ano e o período antes de mostrar o calendário
+    const campoAno = page.locator('input[type="text"][name*="ano" i], input[type="text"][id*="ano" i]').first();
+    if (await campoAno.count()) {
+      await campoAno.fill(a);
+      const campoPer = page.locator('input[type="text"][name*="periodo" i], select[name*="periodo" i], input[type="text"][name*="semestre" i]').first();
+      if (await campoPer.count()) {
+        if ((await campoPer.evaluate((e) => e.tagName)) === 'SELECT') await campoPer.selectOption(p);
+        else await campoPer.fill(p);
+      }
+      const botao = page.locator('input[type="submit"]:not([value*="Cancelar"]):not([value*="Voltar"])').first();
+      if (await botao.count()) await navegar(page, () => botao.click());
+    }
+    const tabela = await tabelaDa(page, 'table.visualizacao');
+    const mostrado = tabela && (/(20\d{2})\s*\/\s*([1-4])/.exec(tabela.replace(/<[^>]+>/g, ' ')) || []).slice(1).join('.');
+    if (!tabela || mostrado !== per) { log(`calendário ${per}: a tela mostrou ${mostrado || 'outra coisa'}, não salvei`); continue; }
+    salvar(pasta, `calendario-${per}.html`, tabela, `Calendário Acadêmico ${per}`);
+  }
+}
+
+async function main() {
+  const cfg = lerConfig();
+  let chromium;
+  try { ({ chromium } = require('playwright-core')); } catch {
+    throw new Error('Falta instalar o robô: abra esta pasta no terminal e rode "npm install".');
+  }
+  const navegador = await chromium.launch(process.env.ROBO_EXECUTAVEL
+    ? { executablePath: process.env.ROBO_EXECUTAVEL, headless: true }
+    : { channel: 'msedge', headless: true });
+  const page = await navegador.newPage();
+  page.setDefaultTimeout(30000);
+  try {
+    await entrar(page, cfg);
+    const periodos = await capturarSolicitacoes(page, cfg.pastaDrive);
+    await capturarCalendario(page, cfg.pastaDrive, periodos);
+    log('pronto');
+  } finally {
+    await page.goto(`${SIGAA}/logar.do?dispatch=logOff`).catch(() => {});
+    await navegador.close();
+  }
+}
+
+main().catch((e) => {
+  log(`ERRO: ${e.message}`);
+  process.exitCode = 1;
+});

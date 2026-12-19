@@ -79,6 +79,9 @@ function parteSigaa(titulo, parte) {
       : parte.situacao === 'igual' ? 'Datas conferidas' : '';
   const falta = parte.faltando?.length ? ` · não achei no PDF: ${esc(parte.faltando.join(', '))}` : '';
   const notas = [
+    parte.fonte === 'drive' && parte.capturada ? `Da Lista de Solicitações do SIGAA salva pelo robô em ${esc(quandoSigaa(parte.capturada))}.` : '',
+    parte.fonte === 'drive' && !parte.capturada ? 'Da tela do Calendário Acadêmico do SIGAA salva pelo robô.' : '',
+    parte.fonte === 'pdf' ? 'Do PDF do calendário universitário.' : '',
     parte.semHorario ? 'O SIGAA público não mostra horário nem vagas: aqui só se confere quais disciplinas têm turma e quantas. Horário e vagas vêm da Lista de Solicitações.' : '',
     parte.fora?.length ? `Não aparecem na consulta da EAJ (podem ser oferecidas por outra unidade): ${parte.fora.map((c) => nomeDisc(c)).join(', ')}.` : '',
   ].filter(Boolean).map((n) => `<p class="adm-sigaa-nota">${n}</p>`).join('');
@@ -87,7 +90,11 @@ function parteSigaa(titulo, parte) {
 function detalhesSigaa(det) {
   const periodos = (det?.periodos || []).map((p) => `
     <div class="adm-sigaa-periodo"><h3>${esc(p.periodo)}</h3>${parteSigaa('Turmas', p.turmas)}${parteSigaa('Calendário', p.calendario)}</div>`).join('');
-  return periodos || '<p class="adm-uso-vazio">Sem detalhes.</p>';
+  const d = det?.drive;
+  const avisoDrive = !d ? ''
+    : !d.configurado ? '<p class="adm-sigaa-nota">A pasta do Drive do robô ainda não está configurada: horários e vagas não são atualizados sozinhos.</p>'
+      : !d.erro && !d.arquivos?.length ? '<p class="adm-sigaa-nota">A pasta do Drive do robô está vazia: o robô ainda não rodou.</p>' : '';
+  return (periodos + avisoDrive) || '<p class="adm-uso-vazio">Sem detalhes.</p>';
 }
 async function carregarSigaa() {
   const corpo = $('#sigaaCorpo');

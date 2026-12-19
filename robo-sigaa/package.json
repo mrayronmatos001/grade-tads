@@ -1,0 +1,9 @@
+{
+  "name": "robo-sigaa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Salva no Google Drive a Lista de Solicitações e o Calendário Acadêmico do SIGAA para o Sistema de Acompanhamento de Trajetória Acadêmica",
+  "main": "capturar.js",
+  "scripts": { "start": "node capturar.js" },
+  "dependencies": { "playwright-core": "1.49.1" }
+}

@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { executar } = require('./db');
+const drive = require('./drive');
 
 const SIGAA = process.env.SIGAA_URL || 'https://sigaa.ufrn.br/sigaa';   // trocável só para testes
 const URL_HOME = `${SIGAA}/public/home.jsf`;
@@ -411,6 +412,79 @@ function dataISO(a, m, d) {
   return `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
+// ---------------------------------------------------------------------
+// Páginas do SIGAA (área do aluno) que o robô do computador deixa no Drive
+// ---------------------------------------------------------------------
+const PERIODO_RE = /\b(20\d{2})\s*[-./]\s*([1-4])\b/;
+const periodoDe = (t) => { const m = PERIODO_RE.exec(t || ''); return m ? `${m[1]}.${m[2]}` : null; };
+
+// Ensino › Consultar Turmas do Próx. Semestre: "Lista de Solicitações"
+// colunas: Ano-Período | Componente | Tipo | Situação | Horário | Vagas
+function lerSolicitacoes(html) {
+  const ini = html.search(/<table[^>]*class\s*=\s*["'][^"']*\blistagem\b/i);
+  if (ini < 0 || !/Lista de Solicita/i.test(decodificar(html))) return null;
+  const tabela = html.slice(ini, html.indexOf('</table>', ini) + 8);
+  const turmas = [];
+  for (const m of tabela.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const c = [...m[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((x) => textoDe(x[1]));
+    if (c.length < 6) continue;
+    const codigo = (/\b([A-Z]{3}\d{4})\b/.exec(c[1]) || [])[1];
+    const periodo = periodoDe(c[0]);
+    if (!codigo || !periodo) continue;
+    if (/NEGAD|CANCELAD|REMOVID|INDEFERID/.test(semAcento(c[3]))) continue;
+    turmas.push({ periodo, codigo, h: horarioLimpo(c[4]), vagas: /^\d{1,3}$/.test(c[5]) ? Number(c[5]) : null });
+  }
+  const periodo = turmas[0]?.periodo || periodoDe(textoDe((/value="(20\d{2})"[\s\S]{0,400}?value="([1-4])"/.exec(html) || []).join('-')));
+  return { periodo, turmas: turmas.filter((t) => t.periodo === periodo) };
+}
+
+// Ensino › Calendário Acadêmico: tabela "Dados do Calendário Acadêmico"
+function lerCalendarioSigaa(html) {
+  if (!/Dados do Calend/i.test(decodificar(html))) return null;
+  const linhas = {};
+  for (const m of html.matchAll(/<tr\b[^>]*>\s*<th\b[^>]*>([\s\S]*?)<\/th>\s*<td\b[^>]*>([\s\S]*?)<\/td>/gi)) {
+    linhas[semAcento(textoDe(m[1])).replace(/:$/, '').trim()] = textoDe(m[2]);
+  }
+  const periodo = periodoDe(linhas['ANO/SEMESTRE']);
+  if (!periodo) return null;
+  const intervalo = (t) => {
+    const d = [...String(t || '').matchAll(/(\d{2})\/(\d{2})\/(\d{4})/g)].map((x) => dataISO(Number(x[3]), Number(x[2]), Number(x[1])));
+    return d.length === 2 && d[0] && d[1] ? d : null;
+  };
+  const campos = { letivo: 'PERIODO LETIVO', matricula: 'MATRICULA ONLINE', rematricula: 'REMATRICULA', extraordinaria: 'MATRICULA EXTRAORDINARIA' };
+  const datas = {};
+  const anoPer = Number(periodo.slice(0, 4));
+  for (const [campo, rotulo] of Object.entries(campos)) {
+    const par = intervalo(linhas[rotulo]);
+    // o SIGAA às vezes tem erro de digitação no ano (ex.: 23/02/2025 para 2027): descarta
+    const ok = (iso) => Number(iso.slice(0, 4)) >= anoPer - 1 && Number(iso.slice(0, 4)) <= anoPer;
+    if (par && ok(par[0]) && ok(par[1]) && par[0] <= par[1]) datas[campo] = par;
+  }
+  return { periodo, datas };
+}
+
+// lê a pasta do Drive: para cada período, a página mais nova de cada tipo
+async function paginasDoDrive() {
+  const r = { configurado: drive.configurado(), solicitacoes: {}, calendario: {}, arquivos: [], erro: null };
+  if (!r.configurado) return r;
+  try {
+    const arquivos = await drive.listarPaginas(20);
+    for (const a of arquivos) {
+      const html = await drive.baixar(a);
+      const quando = a.modifiedTime;
+      const sol = lerSolicitacoes(html);
+      const cal = !sol && lerCalendarioSigaa(html);
+      const tipo = sol ? 'solicitacoes' : cal ? 'calendario' : null;
+      r.arquivos.push({ nome: a.name, quando, tipo, periodo: (sol || cal)?.periodo || null });
+      if (sol?.periodo && !r.solicitacoes[sol.periodo]) r.solicitacoes[sol.periodo] = { ...sol, quando, nome: a.name };
+      if (cal?.periodo && !r.calendario[cal.periodo]) r.calendario[cal.periodo] = { ...cal, quando, nome: a.name };
+    }
+  } catch (e) {
+    r.erro = e.message;
+  }
+  return r;
+}
+
 async function buscarCalendario() {
   const { bytes } = await navegador().pedir(URL_CALENDARIO, { binario: true });
   return analisarCalendario(await linhasDoPdf(bytes));
@@ -476,10 +550,15 @@ async function conferir(origem = 'manual') {
     }
   }
   const emUso = await dadosEmUso();
-  const periodos = periodosAlvo(Object.keys(emUso.ofertas));
   const detalhes = { periodos: [], erros: [] };
   let mudou = false;
   let diferente = false;   // turmas diferentes do SIGAA que precisam de conferência manual
+
+  // páginas da área do aluno que o robô do computador deixou no Drive
+  const paginas = await paginasDoDrive();
+  detalhes.drive = { configurado: paginas.configurado, erro: paginas.erro, arquivos: paginas.arquivos.slice(0, 6) };
+  if (paginas.erro) detalhes.erros.push(`Drive: ${paginas.erro}`);
+  const periodos = [...new Set([...periodosAlvo(Object.keys(emUso.ofertas)), ...Object.keys(paginas.solicitacoes)])].sort();
 
   // turmas
   let codigos = new Set();
@@ -490,6 +569,21 @@ async function conferir(origem = 'manual') {
     const item = { periodo: per, turmas: null, calendario: null };
     detalhes.periodos.push(item);
     try {
+      const doDrive = paginas.solicitacoes[per];
+      const turmasDrive = doDrive ? doDrive.turmas.filter((t) => !codigos.size || codigos.has(t.codigo)) : [];
+      if (turmasDrive.length >= MINIMO_TURMAS) {
+        // Lista de Solicitações (área do aluno, salva pelo robô): tem horário e vagas
+        const ofertas = {};
+        turmasDrive.forEach((t) => { (ofertas[t.codigo] ||= []).push({ h: t.h, vagas: t.vagas }); });
+        Object.values(ofertas).forEach((l) => l.sort((a, b) => a.h.localeCompare(b.h)));
+        const mud = diferencasTurmas(emUso.ofertas[per], ofertas);
+        item.turmas = {
+          situacao: mud.length ? 'atualizado' : 'igual', total: turmasDrive.length, disciplinas: Object.keys(ofertas).length,
+          mudancas: mud, fonte: 'drive', capturada: doDrive.quando,
+        };
+        if (mud.length) { await gravar(`ofertas:${per}`, ofertas); mudou = true; }
+        continue;
+      }
       const [ano, p] = per.split('.');
       const r = await buscarTurmas(ano, p, codigos);
       if (!r.achouTabela && !r.semResultado) {
@@ -525,10 +619,18 @@ async function conferir(origem = 'manual') {
 
   // calendário
   try {
-    const cal = await buscarCalendario();
+    let cal = { ano: null, periodos: {} };
+    try {
+      cal = await buscarCalendario();
+    } catch (e) {
+      // sem o PDF, ainda dá para usar a tela do calendário salva no Drive
+      if (!Object.keys(paginas.calendario).length) throw e;
+      detalhes.erros.push(`Calendário (PDF): ${e.message}`);
+    }
     detalhes.calendarioAno = cal.ano;
     for (const item of detalhes.periodos) {
-      const achado = cal.periodos[item.periodo];
+      const telaSigaa = paginas.calendario[item.periodo]?.datas;
+      const achado = telaSigaa || cal.periodos[item.periodo] ? { ...(cal.periodos[item.periodo] || {}), ...(telaSigaa || {}) } : null;
       if (!achado) {
         item.calendario = { situacao: 'sem-dados', texto: cal.ano ? `O calendário publicado (${cal.ano}) não traz este período.` : 'Não achei este período no calendário.' };
         continue;
@@ -536,7 +638,7 @@ async function conferir(origem = 'manual') {
       const atual = emUso.calendario[item.periodo] || {};
       const mud = diferencasCalendario(atual, achado);
       const faltando = CAMPOS_CALENDARIO.filter((c) => !achado[c]).map((c) => NOME_CAMPO[c]);
-      item.calendario = { situacao: mud.length ? 'atualizado' : 'igual', mudancas: mud, faltando };
+      item.calendario = { situacao: mud.length ? 'atualizado' : 'igual', mudancas: mud, faltando, fonte: telaSigaa ? 'drive' : 'pdf' };
       if (mud.length) {
         const novo = { ...atual };
         CAMPOS_CALENDARIO.forEach((c) => { if (achado[c]) novo[c] = achado[c]; });
@@ -580,5 +682,5 @@ async function historico(limite = 15) {
 module.exports = {
   conferir, historico, atualizacoes, dadosEmUso,
   // expostos para teste
-  _teste: { lerFormulario, lerTurmas, diferencasDisciplinas, eventosDoCalendario, limitesDosPeriodos, horarioLimpo, analisarCalendario, linhasDoPdf, diferencasTurmas, diferencasCalendario, periodosAlvo, planejamentoBase },
+  _teste: { lerSolicitacoes, lerCalendarioSigaa, paginasDoDrive, lerFormulario, lerTurmas, diferencasDisciplinas, eventosDoCalendario, limitesDosPeriodos, horarioLimpo, analisarCalendario, linhasDoPdf, diferencasTurmas, diferencasCalendario, periodosAlvo, planejamentoBase },
 };

@@ -87,7 +87,9 @@ banco diretamente com o usuário do PostgreSQL.
 | `server.js` | Rotas da API e entrega da página |
 | `consultas.js` | Consultas SQL e formatação das respostas |
 | `banner.js` | Desenha o banner do desempenho (1200×627) para a capa do link no LinkedIn (`/d` e `/api/banner.png`), com as fontes de `fonts/` |
-| `sigaa.js` | Conferência semanal com o SIGAA (páginas públicas, sem login): lê a Consulta Pública de Turmas da EAJ e o PDF do Calendário Universitário, compara com o que o site usa e, quando a leitura é confiável (pelo menos 5 turmas do curso, datas válidas) e algo mudou, grava a atualização em `sigaa_dados`; cada consulta fica em `sigaa_consulta`. Se a leitura falhar, nada muda |
+| `sigaa.js` | Conferência semanal com o SIGAA. Se a pasta do Drive do robô tiver a Lista de Solicitações e o Calendário Acadêmico (área do aluno), usa essas páginas, que trazem horário, vagas e todas as datas. Sem elas, usa as páginas públicas: lê a Consulta Pública de Turmas da EAJ e o PDF do Calendário Universitário, compara com o que o site usa e, quando a leitura é confiável (pelo menos 5 turmas do curso, datas válidas) e algo mudou, grava a atualização em `sigaa_dados`; cada consulta fica em `sigaa_consulta`. Se a leitura falhar, nada muda |
+| `drive.js` | Lê a pasta do Google Drive do robô do SIGAA com uma conta de serviço (só leitura; token pedido com JWT assinado pelo `crypto` do Node, sem pacote extra) |
+| `robo-sigaa/` | Robô que roda no computador do administrador (não vai para a Vercel): entra no SIGAA, salva a Lista de Solicitações e o Calendário Acadêmico (só as tabelas) na pasta do Drive. Veja `robo-sigaa/LEIA-ME.md` |
 | `vercel.json` | Agenda a conferência com o SIGAA (toda segunda, 10h UTC = 7h em Natal) |
 | `sql/atualizacao_sigaa.sql` | Atualização de um banco existente: tabelas da conferência com o SIGAA (o servidor também cria sozinho) |
 | `uso.js` | Contagem de uso anônima (`POST /api/uso`): soma por dia, hora, evento e tipo de aparelho na tabela `uso_contagem` (criada sozinha se faltar); resumo para o painel do admin |
