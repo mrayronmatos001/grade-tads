@@ -1155,8 +1155,10 @@ function analisarHistorico(linhas) {
   // permite cursá-la de novo junto com a que ela libera. Reprovação que envolve
   // falta (REPF, REPMF, REPNF) não dá esse direito.
   const reprovadasPorNota = [];
+  const reprovadas = [];     // qualquer reprovação e ainda sem aprovação
   for (const [codigo, regs] of Object.entries(registros)) {
     if (aprovados.includes(codigo)) continue;
+    if (regs.some((r) => REPROVACAO.includes(r.situacao))) reprovadas.push(codigo);
     const ultima = regs.filter((r) => REPROVACAO.includes(r.situacao)).pop();
     if (ultima && POR_NOTA.includes(ultima.situacao)) reprovadasPorNota.push(codigo);
   }
@@ -1166,7 +1168,7 @@ function analisarHistorico(linhas) {
     ehTads: /AN[ÁA]LISE E DESENVOLVIMENTO DE SISTEMAS/i.test(texto),
     anoCurriculo: curriculo ? curriculo[1] : null,
     primeiroNome: nome ? bonito(nome[1].trim().split(' ')[0]) : null,
-    aprovados, matriculados, periodoMatr, notas, reprovadasPorNota,
+    aprovados, matriculados, periodoMatr, notas, reprovadasPorNota, reprovadas,
     mc: mc ? Number(mc[1]) : null,
   };
 }
@@ -1374,6 +1376,24 @@ function desenharTrilha(caixa, estrutura) {
     }
     return lista;
   };
+  // reprovada segundo o histórico (e ainda sem aprovação): não pode ser dada como concluída sozinha
+  const reprovadaNoHistorico = (c) => (historico?.reprovadas || historico?.reprovadasPorNota || []).includes(c);
+  // marcar uma disciplina como concluída marca junto os pré-requisitos sem alternativa (em cadeia);
+  // destes, os que o histórico mostra reprovados barram a marcação
+  const barradasPeloHistorico = (codigo, feitas, vistos = new Set()) => {
+    const lista = [];
+    prerequisitosNaGrade(estrutura, codigo).forEach((g) => {
+      if (g.some((alt) => feitas.has(alt)) || g.length !== 1 || vistos.has(g[0])) return;
+      vistos.add(g[0]);
+      if (reprovadaNoHistorico(g[0])) lista.push(g[0]);
+      else lista.push(...barradasPeloHistorico(g[0], feitas, vistos));
+    });
+    return lista;
+  };
+  const avisoBarrada = (codigo, barradas) => ({
+    titulo: `Falta concluir ${barradas.map((x) => bonito(nomeDe(x))).join(' e ')}`,
+    texto: `Pré-requisito de ${bonito(nomeDe(codigo))}`,
+  });
   const podeJunto = (c, feitas) => !satisfeita(c, feitas) && (pendentesJunto(c, feitas) || []).length > 0;
   const liberada = (c, feitas) => satisfeita(c, feitas) || podeJunto(c, feitas);
   const textoJunto = (c, feitas) => {
@@ -1495,10 +1515,16 @@ function desenharTrilha(caixa, estrutura) {
         else if ((toquesSemMural[codigo] - (codigo === primeiraSemMural ? 1 : 0)) % 3 === 0) motivo = porque;
       }
     }
+    const barradas = entrada.checked ? [] : barradasPeloHistorico(codigo, marcadas());
     if (plano.tem(codigo)) {
       plano.remover(codigo);
-      entrada.checked = true;
-      marcarExigidas(codigo);
+      // ia para concluída, mas o histórico mostra o pré-requisito reprovado:
+      // sai do mural, volta a liberada e o aviso explica
+      if (barradas.length) motivo = avisoBarrada(codigo, barradas);
+      else {
+        entrada.checked = true;
+        marcarExigidas(codigo);
+      }
     } else if (entrada.checked) {
       entrada.checked = false;
       desmarcarDependentes();
@@ -1525,6 +1551,8 @@ function desenharTrilha(caixa, estrutura) {
         marcarExigidas(codigo);
         plano.foiConcluida();
       }
+    } else if (barradas.length) {
+      motivo = avisoBarrada(codigo, barradas);
     } else {
       entrada.checked = true;
       marcarExigidas(codigo);

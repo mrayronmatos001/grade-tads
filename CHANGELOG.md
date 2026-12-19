@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.45.1 — 19/12/2026
+
+- **Aviso de pré-requisito reprovado**: ao marcar como concluída uma disciplina cujo pré-requisito o histórico importado mostra reprovado (e ainda não aprovado), o sistema não marca mais o pré-requisito como concluído junto. A disciplina não é marcada e aparece o aviso "Falta concluir Projetos Aplicados I · Pré-requisito de Projetos Aplicados II". Se ela estava no mural ("Vou cursar"), sai dele e volta a liberada. Vale também para a cadeia (um pré-requisito do pré-requisito). Sem histórico importado, nada muda: marcar uma disciplina continua marcando junto os pré-requisitos.
+- O histórico importado passa a guardar todas as disciplinas reprovadas e ainda não aprovadas (antes, só as reprovadas por nota).
+
 ## 2.45.0 — 19/12/2026
 
 - **Conferência semanal com o SIGAA**: toda segunda às 7h (agendada na Vercel, `vercel.json`), o servidor lê as páginas públicas do SIGAA, sem login: a Consulta Pública de Turmas da Escola Agrícola de Jundiaí (horário e vagas de cada turma do curso) e o PDF do Calendário Universitário (matrícula, rematrícula, período letivo e matrícula extraordinária). Confere o período em andamento e o próximo.
