@@ -1,5 +1,5 @@
 // =====================================================================
-// Grade TADS: a pergunta é uma frase com lacunas; a resposta é uma
+// Sistema de Acompanhamento de Trajetória Acadêmica (Grade TADS): a pergunta é uma frase com lacunas; a resposta é uma
 // corrida entre os bancos, seguida da tabela de cada um.
 // =====================================================================
 
@@ -175,7 +175,7 @@ function abrirInicio(primeiraVez = false) {
               <rect x="3.5" y="15.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="15.5" width="7" height="5" rx="1.5"/>
               <path d="M7 8.5v7M7 12h7.5a2.5 2.5 0 0 1 2.5 2.5v1"/></svg>
           </span>
-          <strong>Grade curricular</strong>
+          <strong>Sistema de Acompanhamento de Trajetória Acadêmica</strong>
           <button type="button" class="inicio-fechar" aria-label="Fechar">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>

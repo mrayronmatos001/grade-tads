@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Grades",
+  "name": "Sistema de Acompanhamento de Trajetória Acadêmica",
   "short_name": "Grades",
-  "description": "Grade curricular, pré-requisitos e o que você pode cursar.",
+  "description": "Pré-requisitos, grade por período e o que você pode cursar, para cursos que usam o SIGAA.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "/",

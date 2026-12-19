@@ -318,7 +318,7 @@ app.use('/api/admin', admin);
 // Localmente, sobe o servidor; na Vercel, o app é exportado e vira uma função
 if (require.main === module) {
   app.listen(config.porta, () => {
-    console.log(`Grade curricular rodando em http://localhost:${config.porta}`);
+    console.log(`Sistema de Acompanhamento de Trajetória Acadêmica rodando em http://localhost:${config.porta}`);
   });
 }
 

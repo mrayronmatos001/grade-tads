@@ -3083,3 +3083,8 @@ html { -webkit-tap-highlight-color: transparent; }
   .comp-grupo > summary .comp-seta { order: 2; }
   .comp-grupo > summary .comp-conta { order: 3; flex-basis: 100%; margin-left: 0; font-size: 0.82rem; }
 }
+/* 2.43: o nome "Sistema de Acompanhamento de Trajetória Acadêmica" é longo:
+   no celular fica menor, para caber em duas linhas ao lado do seletor de tema */
+@media (max-width: 720px) {
+  .marca-texto strong { font-size: 0.9rem; line-height: 1.22; letter-spacing: -0.005em; text-wrap: balance; }
+}

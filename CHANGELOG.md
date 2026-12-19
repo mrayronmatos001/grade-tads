@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 2.43.0 — 19/12/2026
+
+- **Novo nome: Sistema de Acompanhamento de Trajetória Acadêmica**, no lugar de "Grade curricular" no cabeçalho, na tela de escolha do curso, no título da aba do navegador, no aplicativo instalado (o atalho na tela inicial continua "Grades"), nas páginas de termos, privacidade e no painel. No celular o nome fica um pouco menor, para caber em duas linhas ao lado do seletor de tema.
+- **Termos de Uso genéricos**, não mais focados só no TADS: o serviço passa a ser descrito como ferramenta para cursos de universidades que usam o SIGAA, desenvolvida a partir de demanda de projeto no componente Fundamentos e Técnicas de Ciências de Dados do TADS/UFRN; "documentos oficiais da UFRN" virou "da instituição de ensino"; a seção 3 virou "Relação com as instituições" (o serviço não é o sistema oficial de nenhuma instituição nem substitui o SIGAA); os desenvolvedores passam a ser chamados de "Autores".
+- **Propriedade intelectual (provisório)**: "O software e suas partes constituintes estão em processo de registro no INPI, em co-autoria UFRN/AGIR, EAJ e os autores." Este texto deve ser trocado quando o registro for finalizado.
+
 ## 2.42.6 — 17/12/2026
 
 - **Horas complementares no celular**: a contagem de atividades quebrava no meio ("3 / atividades") quando o nome da categoria era longo, como em "Participação em eventos". No celular, as categorias, as optativas e o título da seção agora mostram o nome inteiro numa linha e a contagem embaixo, todas com a mesma altura.
