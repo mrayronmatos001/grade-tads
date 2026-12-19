@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.47.1 — 19/12/2026
+
+- **Robô do SIGAA**: o login agora é digitado no campo do mesmo formulário da senha (antes podia cair em outro campo de texto da página) e o formulário é enviado mesmo com o aviso de cookies na frente. Quando algo dá errado, o robô guarda um print e as mensagens da tela (nunca o que foi digitado) em `%LOCALAPPDATA%\robo-sigaa`, para facilitar o ajuste.
+
 ## 2.47.0 — 19/12/2026
 
 - **Robô do SIGAA**: como a consulta pública de turmas não mostra horário nem vagas, agora um robô no computador do administrador (`robo-sigaa/`) entra no SIGAA uma vez por semana e salva numa pasta do Google Drive a **Lista de Solicitações** (Ensino › Consultar Turmas do Próx. Semestre) e a tela do **Calendário Acadêmico**. Só as tabelas são salvas, sem nome, login ou e-mail. O login fica só no computador, fora do repositório.

@@ -87,22 +87,50 @@ async function abrirDoMenu(page, acao, textoMenu) {
   await navegar(page, () => page.getByText(textoMenu, { exact: true }).first().click());
 }
 
+// guarda o que a tela mostrou quando algo dá errado (print e mensagens da página,
+// nunca o que foi digitado), para entender o problema
+async function guardarFalha(page, nome) {
+  try {
+    await page.screenshot({ path: path.join(PASTA_CONFIG, `${nome}.png`), fullPage: true });
+    const info = await page.evaluate(() => ({
+      endereco: location.href.split('?')[0],
+      titulo: document.title,
+      mensagens: [...document.querySelectorAll('.erros, #msgErro, .alert, .error, .erro, .warning, .info, ul.erros li')]
+        .map((e) => e.innerText.trim()).filter(Boolean).slice(0, 5),
+      formularios: [...document.forms].map((f) => ({
+        acao: (f.getAttribute('action') || '').split('?')[0],
+        campos: [...f.elements].map((e) => `${e.tagName.toLowerCase()}${e.type ? ':' + e.type : ''}${e.name ? ' ' + e.name : ''}`).slice(0, 15),
+      })),
+    }));
+    fs.writeFileSync(path.join(PASTA_CONFIG, `${nome}.txt`), JSON.stringify(info, null, 2));
+    log(`detalhes salvos em ${path.join(PASTA_CONFIG, nome)}.png e .txt`);
+  } catch { /* sem detalhes */ }
+}
+
 async function entrar(page, cfg) {
   await page.goto(`${SIGAA}/verTelaLogin.do`, { waitUntil: 'domcontentloaded' });
   const senha = page.locator('input[type="password"]').first();
   if (!(await senha.count())) return; // já está dentro
-  const usuario = page.locator('input[name="user.login"], input[name="username"], input[type="text"]').first();
-  await usuario.fill(cfg.usuario);
+  // o campo de login é o do MESMO formulário da senha (a página pode ter outros campos de texto)
+  const form = page.locator('form', { has: page.locator('input[type="password"]') }).first();
+  let usuario = form.locator('input[name="user.login"]');
+  if (!(await usuario.count())) usuario = form.locator('input[type="text"], input[type="email"], input:not([type])');
+  await usuario.first().fill(cfg.usuario);
   await senha.fill(cfg.senha);
-  const botao = page.locator('form:has(input[type="password"]) :is(input[type="submit"], button[type="submit"], button:not([type]))').first();
+  // envia pelo próprio formulário (um aviso de cookies na frente não atrapalha)
   await Promise.all([
     page.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}),
-    (await botao.count()) ? botao.click() : senha.evaluate((e) => e.form.submit()),
+    senha.evaluate((campo) => {
+      const f = campo.form;
+      const botao = f.querySelector('input[type="submit"], button[type="submit"], button:not([type])');
+      if (botao) botao.click(); else f.submit();
+    }),
   ]);
   await page.waitForTimeout(1500);
   if (await page.locator('input[type="password"]').count()) {
+    await guardarFalha(page, 'falha-login');
     // não tenta de novo: várias tentativas erradas podem bloquear o login
-    throw new Error('O SIGAA recusou o login. Confira usuario e senha no config.json (o robô não tenta de novo).');
+    throw new Error('O SIGAA não aceitou o login (o robô não tenta de novo). Veja falha-login.png na pasta do config.');
   }
   log('login ok');
 }
@@ -168,6 +196,9 @@ async function main() {
     const periodos = await capturarSolicitacoes(page, cfg.pastaDrive);
     await capturarCalendario(page, cfg.pastaDrive, periodos);
     log('pronto');
+  } catch (e) {
+    if (!/login/.test(e.message)) await guardarFalha(page, 'falha');
+    throw e;
   } finally {
     await page.goto(`${SIGAA}/logar.do?dispatch=logOff`).catch(() => {});
     await navegador.close();
