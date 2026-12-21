@@ -1707,8 +1707,19 @@ body.com-inicio { overflow: hidden; }
 .inicio-logo-curso img { width: 42px; height: 42px; object-fit: contain; }
 .opt-rodape { margin: 12px 0 0; font-size: 0.78rem; color: var(--tinta-suave); }
 .opt-corpo > .opt-grupo:first-child { margin-top: 4px; }
-/* "Instalar o app" no rodapé: link como os outros (só aparece quando o navegador permite instalar) */
-.rodape-link[hidden] { display: none; }
+/* "Instalar o app": botão destacado numa linha só dele, acima dos links do rodapé
+   (só aparece quando o navegador permite instalar; sem ele, a linha some) */
+.rodape-instalar { margin: 0 0 10px; }
+.rodape-instalar:not(:has(.instalar-app:not([hidden]))) { display: none; }
+.instalar-app {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px;
+  font: inherit; font-size: 0.85rem; font-weight: 700;
+  color: var(--baoba-texto, var(--baoba)); background: transparent;
+  border: 1.5px solid var(--menta); border-radius: 999px; cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.instalar-app:hover { background: var(--menta); color: #fff; }
+.instalar-app[hidden] { display: none; }
 
 /* =====================================================================
    Desempenho

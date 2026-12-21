@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.48.2 — 21/12/2026
+
+- **Rodapé**: "Instalar o app" volta a ser o botão destacado, agora centralizado numa linha só dele, acima dos links (antes ficava no meio dos links). Quando o navegador não permite instalar, a linha some.
+
 ## 2.48.1 — 21/12/2026
 
 - **Rodapé**: "Instalar o app" deixou de ser um botão com borda no meio dos links e virou um link igual aos outros, no fim da linha (depois de "Primeiros passos"). Continua aparecendo só quando o navegador permite instalar.
