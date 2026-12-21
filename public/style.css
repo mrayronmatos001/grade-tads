@@ -1371,7 +1371,7 @@ body.com-detalhe { padding-bottom: 150px; }
   /* sugestões e rodapé */
   .sug-enviar { width: 100%; }
   .rodape { padding: 8px 16px 32px; }
-  .rodape a { display: inline-block; padding: 6px 0; }
+  .rodape a, .rodape .rodape-link { display: inline-block; padding: 6px 0; }
 }
 
 /* área /admin no celular */
@@ -1707,13 +1707,8 @@ body.com-inicio { overflow: hidden; }
 .inicio-logo-curso img { width: 42px; height: 42px; object-fit: contain; }
 .opt-rodape { margin: 12px 0 0; font-size: 0.78rem; color: var(--tinta-suave); }
 .opt-corpo > .opt-grupo:first-child { margin-top: 4px; }
-.instalar-app {
-  margin-left: 12px; padding: 4px 12px;
-  font: inherit; font-size: 0.85rem; font-weight: 700;
-  color: var(--baoba-texto, var(--baoba)); background: transparent;
-  border: 1.5px solid var(--menta); border-radius: 999px; cursor: pointer;
-}
-.instalar-app[hidden] { display: none; }
+/* "Instalar o app" no rodapé: link como os outros (só aparece quando o navegador permite instalar) */
+.rodape-link[hidden] { display: none; }
 
 /* =====================================================================
    Desempenho
