@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 2.49.0 — 23/12/2026
+
+- **Pedido de outro curso com anexos**: além dos links do PPC e da grade, quem pede um curso novo pode anexar a **logo do curso** (PNG, JPG, SVG ou WEBP, até 300 KB), o **calendário acadêmico** e o **resultado da consulta de turmas do próximo semestre** (PDF, imagem ou página salva do SIGAA, até 1,2 MB cada).
+- **Página salva do SIGAA vai só com as tabelas**: o próprio navegador tira o topo da página (nome, login e e-mail de quem salvou) antes de enviar.
+- **Anexos no painel**: o pedido mostra a logo em miniatura e os outros arquivos para baixar. O tipo de cada arquivo é conferido pelo conteúdo, eles só abrem com login no painel, nada roda na origem do site (nem um SVG com script) e são apagados junto com o pedido. Tabela nova `sugestao_arquivo` (criada sozinha; script em `sql/atualizacao_anexos.sql`).
+- Política de Privacidade atualizada para citar os anexos.
+
 ## 2.48.3 — 23/12/2026
 
 - **"Libera depois"**: a dica embaixo da cadeia foi reescrita. Antes dizia que a disciplina escolhida "é uma das opções aceitas" mesmo quando não havia nenhuma linha tracejada. Agora explica a linha tracejada só quando ela aparece ("a disciplina aceita mais de um pré-requisito, e basta concluir um deles"), e cita "também liberada por" só quando o cartão mostra outras opções.

@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const express = require('express');
 const config = require('./config');
 const { executar } = require('./db');
+const anexos = require('./anexos');
 
 const router = express.Router();
 const COOKIE = 'grade_admin';
@@ -103,12 +104,22 @@ router.get('/sugestoes', async (req, res) => {
               LIMIT 500`,
       valores: [status],
     });
+    const porPedido = await anexos.listar(lista.filter((s) => s.tipo === 'NOVO_CURSO').map((s) => s.id));
+    lista.forEach((s) => { if (porPedido[s.id]) s.arquivos = porPedido[s.id]; });
     const contagem = await executar({ texto: 'SELECT status, COUNT(*)::int AS total FROM sugestao GROUP BY status' });
     res.json({ sugestoes: lista, contagem: Object.fromEntries(contagem.map((c) => [c.status, c.total])) });
   } catch (e) {
     res.status(500).json({ erro: 'Não foi possível ler as sugestões. Confira se a tabela sugestao existe.' });
   }
 });
+
+// anexos de um pedido de curso (logo, calendário, turmas)
+router.get('/sugestoes/:id/arquivos/:arquivo', seguro(async (req, res) => {
+  const id = Number(req.params.id);
+  const arquivo = Number(req.params.arquivo);
+  if (!Number.isInteger(id) || !Number.isInteger(arquivo)) return res.status(400).json({ erro: 'Arquivo inválido.' });
+  await anexos.enviar(res, id, arquivo);
+}));
 
 router.patch('/sugestoes/:id', seguro(async (req, res) => {
   const id = Number(req.params.id);

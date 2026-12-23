@@ -9,12 +9,15 @@ const config = require('./config');
 const consultas = require('./consultas');
 const { executar, status } = require('./db');
 const admin = require('./admin');
+const anexos = require('./anexos');
 // ementas das optativas: do PPC e, para as criadas depois dele, do SIGAA
 const { PPC: EMENTAS_PPC, SIGAA: EMENTAS_SIGAA } = require('./ementas_optativas.json');
 const EMENTAS_OPTATIVAS = { ...EMENTAS_PPC, ...EMENTAS_SIGAA };
 const FONTE_EMENTA = Object.fromEntries(Object.keys(EMENTAS_SIGAA).map((c) => [c, 'SIGAA']));
 
 const app = express();
+// o pedido de outro curso pode trazer anexos (logo, calendário, turmas): até ~4 MB
+app.use('/api/solicitacoes', express.json({ limit: '4mb' }));
 app.use(express.json({ limit: '20kb' }));
 // compacta as respostas (o JSON das opções cai de ~32 KB para ~6 KB)
 app.use(compression());
@@ -209,6 +212,8 @@ app.post('/api/solicitacoes', async (req, res) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ erro: 'Informe um e-mail válido, para combinarmos o envio do PPC e da grade.' });
   }
+  const { arquivos, erro: erroAnexo } = anexos.validar(corpo.arquivos);
+  if (erroAnexo) return res.status(400).json({ erro: erroAnexo });
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (!podeEnviar(ip)) {
     return res.status(429).json({ erro: 'Você enviou várias mensagens seguidas. Tente de novo em alguns minutos.' });
@@ -221,13 +226,21 @@ app.post('/api/solicitacoes', async (req, res) => {
     `PPC: ${linkPpc || 'não informado'}`,
     `Grade curricular com pré-requisitos: ${linkGrade || 'não informado'}`,
     observacao && `Observações: ${observacao}`,
+    arquivos.length && `Anexos: ${arquivos.map((a) => anexos.TIPOS[a.tipo].rotulo.toLowerCase()).join(', ')}`,
   ].filter(Boolean).join('\n');
 
   try {
-    await executar({
-      texto: 'INSERT INTO sugestao (tipo, mensagem, nome, email) VALUES ($1, $2, $3, $4)',
+    const [novo] = await executar({
+      texto: 'INSERT INTO sugestao (tipo, mensagem, nome, email) VALUES ($1, $2, $3, $4) RETURNING id',
       valores: ['NOVO_CURSO', mensagem, nome, email],
     });
+    try {
+      await anexos.gravar(novo.id, arquivos);
+    } catch (e) {
+      // o pedido fica, mesmo se os anexos falharem: o e-mail serve para combinar o envio
+      console.error('Falha ao salvar anexos do pedido:', e.message);
+      return res.status(201).json({ ok: true, aviso: 'O pedido foi enviado, mas os arquivos não. Vamos combinar o envio por e-mail.' });
+    }
     res.status(201).json({ ok: true });
   } catch (e) {
     console.error('Falha ao salvar pedido de curso:', e.message);

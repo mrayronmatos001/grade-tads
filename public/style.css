@@ -3142,3 +3142,23 @@ html { -webkit-tap-highlight-color: transparent; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .adm-selo.atencao { color: #f5b35c; } }
 .adm-sigaa-nota { margin: 8px 0 0; font-size: 0.8rem; color: var(--tinta-suave); line-height: 1.45; }
 .adm-sigaa-nota code { font-size: 0.72rem; }
+
+/* anexos do pedido de outro curso */
+.sug-anexos { display: grid; gap: 12px; margin: 0; padding: 14px; border: 1.5px dashed var(--linha); border-radius: 14px; min-width: 0; }
+.sug-anexos legend { padding: 0 6px; font-weight: 700; font-size: 0.92rem; }
+.sug-anexos legend em { font-style: normal; font-weight: 500; color: var(--tinta-suave); }
+.sug-arquivo span em { display: block; font-size: 0.8rem; margin-top: 2px; }
+.sug-arquivo input[type="file"] { padding: 6px; font-size: 0.85rem; color: var(--tinta-suave); cursor: pointer; }
+.sug-arquivo input[type="file"]::file-selector-button {
+  font: inherit; font-weight: 700; margin-right: 10px; padding: 6px 14px;
+  border: 1.5px solid var(--linha); border-radius: 999px; background: var(--fundo, transparent); color: var(--tinta); cursor: pointer;
+}
+.sug-arquivo input[type="file"]:hover::file-selector-button { border-color: var(--foco); }
+.sug-anexos-nota { margin: 0; font-size: 0.8rem; color: var(--tinta-suave); }
+
+/* anexos no painel (cartão do pedido de curso) */
+.adm-anexos { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.adm-anexos a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--linha); border-radius: 999px; font-size: 0.82rem; color: var(--tinta); text-decoration: none; }
+.adm-anexos a:hover { border-color: var(--foco); }
+.adm-anexos img { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; background: #fff; }
+.adm-anexos small { color: var(--tinta-suave); }

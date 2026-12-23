@@ -598,6 +598,18 @@ async function carregar() {
   }
 }
 
+// anexos do pedido de curso: a logo aparece em miniatura; PDF e página salva baixam
+function anexosDe(s) {
+  if (!s.arquivos?.length) return '';
+  const kb = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+  return `<ul class="adm-anexos">${s.arquivos.map((a) => {
+    const url = `/api/admin/sugestoes/${s.id}/arquivos/${a.id}`;
+    const img = a.tipo === 'LOGO' && /^image\//.test(a.mime) ? `<img src="${url}" alt="">` : '';
+    const abrir = /^image\//.test(a.mime) ? 'target="_blank" rel="noopener"' : `download="${esc(a.nome)}"`;
+    return `<li><a href="${url}" ${abrir}>${img}<span>${esc(a.rotulo)}</span><small>${esc(a.nome.split('.').pop().toUpperCase())} · ${kb(a.tamanho)}</small></a></li>`;
+  }).join('')}</ul>`;
+}
+
 function cartao(s) {
   const data = new Date(s.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   const autor = [s.nome && esc(s.nome), s.email && `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`].filter(Boolean).join(' · ');
@@ -608,6 +620,7 @@ function cartao(s) {
         <span class="adm-data">#${s.id} · ${data}</span>
       </header>
       <p class="adm-mensagem">${esc(s.mensagem)}</p>
+      ${anexosDe(s)}
       <p class="adm-autor">${autor || 'Anônimo'}</p>
       <footer>
         <div class="adm-status" role="group" aria-label="Situação da sugestão">

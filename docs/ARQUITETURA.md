@@ -88,6 +88,7 @@ banco diretamente com o usuário do PostgreSQL.
 | `consultas.js` | Consultas SQL e formatação das respostas |
 | `banner.js` | Desenha o banner do desempenho (1200×627) para a capa do link no LinkedIn (`/d` e `/api/banner.png`), com as fontes de `fonts/` |
 | `sigaa.js` | Conferência semanal com o SIGAA. Se a pasta do Drive do robô tiver a Lista de Solicitações e o Calendário Acadêmico (área do aluno), usa essas páginas, que trazem horário, vagas e todas as datas. Sem elas, usa as páginas públicas: lê a Consulta Pública de Turmas da EAJ e o PDF do Calendário Universitário, compara com o que o site usa e, quando a leitura é confiável (pelo menos 5 turmas do curso, datas válidas) e algo mudou, grava a atualização em `sigaa_dados`; cada consulta fica em `sigaa_consulta`. Se a leitura falhar, nada muda |
+| `anexos.js` | Anexos do pedido de outro curso (logo, calendário acadêmico, consulta de turmas): confere o tipo pelo conteúdo do arquivo, guarda na tabela `sugestao_arquivo` (apagados junto com o pedido) e entrega só ao `/admin`, sem executar nada na origem do site |
 | `drive.js` | Lê a pasta do Google Drive do robô do SIGAA com uma conta de serviço (só leitura; token pedido com JWT assinado pelo `crypto` do Node, sem pacote extra) |
 | `robo-sigaa/` | Robô que roda no computador do administrador (não vai para a Vercel): entra no SIGAA, salva a Lista de Solicitações e o Calendário Acadêmico (só as tabelas) na pasta do Drive. Veja `robo-sigaa/LEIA-ME.md` |
 | `vercel.json` | Agenda a conferência com o SIGAA (toda segunda, 10h UTC = 7h em Natal) |

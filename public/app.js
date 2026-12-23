@@ -267,7 +267,8 @@ function passoPedido(uni) {
     ${htmlVoltar(uni ? `Cursos da ${esc(uni.sigla)}` : 'Universidades')}
     <h1 id="inicioTitulo" tabindex="-1">Pedir a grade de outro curso</h1>
     <p class="inicio-sub">Para montar a página, precisamos do <b>PPC</b> (projeto pedagógico) e da <b>grade curricular com os pré-requisitos</b>.
-      Mande os links, se tiver. Se não tiver, deixe seu e-mail que combinamos o envio.</p>
+      Mande os links, se tiver. Se não tiver, deixe seu e-mail que combinamos o envio.
+      Se puder, anexe também a logo do curso, o calendário acadêmico e o resultado da consulta de turmas do próximo semestre.</p>
     <form class="inicio-form" novalidate>
       <div class="sug-linha">
         <label class="sug-campo"><span>Universidade</span>
@@ -281,6 +282,16 @@ function passoPedido(uni) {
         <input name="linkPpc" type="url" maxlength="400" placeholder="https://"></label>
       <label class="sug-campo"><span>Link da grade com pré-requisitos <em>(opcional, ex.: estrutura curricular no SIGAA)</em></span>
         <input name="linkGrade" type="url" maxlength="400" placeholder="https://"></label>
+      <fieldset class="sug-anexos">
+        <legend>Arquivos <em>(opcionais)</em></legend>
+        <label class="sug-campo sug-arquivo"><span>Logo do curso <em>PNG, JPG, SVG ou WEBP, até 300 KB</em></span>
+          <input name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"></label>
+        <label class="sug-campo sug-arquivo"><span>Calendário acadêmico <em>PDF, imagem ou página salva do SIGAA, até 1,2 MB</em></span>
+          <input name="calendario" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,text/html,.html,.htm"></label>
+        <label class="sug-campo sug-arquivo"><span>Consulta de turmas do próximo semestre <em>PDF, imagem ou página salva do SIGAA (Ctrl+S), até 1,2 MB</em></span>
+          <input name="turmas" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,text/html,.html,.htm"></label>
+        <p class="sug-anexos-nota">De página salva do SIGAA, só as tabelas são enviadas: seu nome, login e e-mail do topo da página ficam de fora.</p>
+      </fieldset>
       <div class="sug-linha">
         <label class="sug-campo"><span>Seu nome <em>(opcional)</em></span>
           <input name="nome" maxlength="80" autocomplete="name"></label>
@@ -300,18 +311,82 @@ function passoPedido(uni) {
   });
 }
 
+// anexos do pedido de curso: limites iguais aos do servidor
+const ANEXOS_PEDIDO = {
+  logo: { rotulo: 'A logo', max: 300 * 1024, tipos: /^image\/(png|jpeg|webp|svg\+xml)$|\.svg$/i },
+  calendario: { rotulo: 'O calendário', max: 1200 * 1024, tipos: /^(application\/pdf|image\/(png|jpeg|webp)|text\/html)$|\.html?$/i },
+  turmas: { rotulo: 'A consulta de turmas', max: 1200 * 1024, tipos: /^(application\/pdf|image\/(png|jpeg|webp)|text\/html)$|\.html?$/i },
+};
+
+// página salva do SIGAA: fica só com as tabelas (o topo tem nome, login e e-mail de quem salvou)
+function tabelasDaPagina(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  let tabelas = [...doc.querySelectorAll('table.listagem, table.visualizacao')];
+  if (!tabelas.length) tabelas = [...doc.querySelectorAll('table')].filter((t) => !t.closest('table table') && /\b[A-Z]{3}\d{4}\b|\d{2}\/\d{2}\/\d{4}/.test(t.textContent));
+  if (!tabelas.length) return null;
+  const limpas = tabelas.map((t) => {
+    const c = t.cloneNode(true);
+    c.querySelectorAll('script, style, input, button, select, textarea, img, iframe, form').forEach((x) => x.remove());
+    [c, ...c.querySelectorAll('*')].forEach((el) => [...el.attributes].forEach((a) => {
+      if (!['class', 'colspan', 'rowspan'].includes(a.name)) el.removeAttribute(a.name);
+    }));
+    return c.outerHTML;
+  });
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(doc.title || 'SIGAA')}</title></head><body>\n${limpas.join('\n')}\n</body></html>`;
+}
+
+const paraBase64 = (buf) => {
+  const bytes = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+
+async function lerAnexosPedido(form) {
+  const arquivos = {};
+  for (const [campo, regra] of Object.entries(ANEXOS_PEDIDO)) {
+    const arquivo = form.elements[campo]?.files?.[0];
+    if (!arquivo) continue;
+    if (!regra.tipos.test(arquivo.type) && !regra.tipos.test(arquivo.name)) {
+      throw Object.assign(new Error(`${regra.rotulo}: esse tipo de arquivo não é aceito.`), { campo });
+    }
+    let conteudo = await arquivo.arrayBuffer();
+    if (/html/i.test(arquivo.type) || /\.html?$/i.test(arquivo.name)) {
+      // o SIGAA manda em windows-1252; o navegador às vezes salva em UTF-8
+      let texto = new TextDecoder('utf-8').decode(conteudo);
+      if (texto.includes('\uFFFD')) texto = new TextDecoder('windows-1252').decode(conteudo);
+      const limpo = tabelasDaPagina(texto);
+      if (!limpo) throw Object.assign(new Error(`${regra.rotulo}: não achei nenhuma tabela nessa página. Salve a tela de resultado do SIGAA (Ctrl+S).`), { campo });
+      conteudo = new TextEncoder().encode(limpo).buffer;
+    }
+    if (conteudo.byteLength > regra.max) {
+      throw Object.assign(new Error(`${regra.rotulo} passa de ${Math.round(regra.max / 1024)} KB.`), { campo });
+    }
+    arquivos[campo] = { nome: arquivo.name, dados: paraBase64(conteudo) };
+  }
+  return arquivos;
+}
+
 async function enviarPedido(e) {
   e.preventDefault();
   const form = e.currentTarget;
   const status = form.querySelector('.sug-status');
   const botao = form.querySelector('.sug-enviar');
-  const dados = Object.fromEntries(new FormData(form));
+  const dados = Object.fromEntries([...new FormData(form)].filter(([, v]) => typeof v === 'string'));
   status.className = 'sug-status';
   const faltando = ['universidade', 'curso', 'email'].find((c) => !(dados[c] || '').trim());
   if (faltando) {
     status.classList.add('erro');
     status.textContent = faltando === 'email' ? 'Informe seu e-mail, para combinarmos o envio do PPC e da grade.' : `Informe ${faltando === 'curso' ? 'o curso' : 'a universidade'}.`;
     form.elements[faltando].focus();
+    return;
+  }
+  try {
+    dados.arquivos = await lerAnexosPedido(form);
+  } catch (erro) {
+    status.classList.add('erro');
+    status.textContent = erro.message;
+    form.elements[erro.campo]?.focus();
     return;
   }
   botao.disabled = true;
@@ -324,7 +399,7 @@ async function enviarPedido(e) {
     if (!r.ok) throw new Error(corpo.erro || 'Não foi possível enviar agora.');
     mostrarPasso(`
       <h1 id="inicioTitulo" tabindex="-1">Pedido enviado. Obrigado!</h1>
-      <p class="inicio-sub">Vamos analisar e responder em <b>${esc(dados.email.trim())}</b> para combinar o PPC e a grade curricular.</p>
+      <p class="inicio-sub">Vamos analisar e responder em <b>${esc(dados.email.trim())}</b> para combinar o PPC e a grade curricular.${corpo.aviso ? ` ${esc(corpo.aviso)}` : ''}</p>
       <div class="inicio-opcoes">
         <button type="button" class="inicio-opcao" data-recomecar>
           <span class="inicio-texto"><b>Voltar ao início</b><small>Ver as universidades e cursos disponíveis</small></span>
