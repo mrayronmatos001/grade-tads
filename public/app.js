@@ -266,9 +266,8 @@ function passoPedido(uni) {
   mostrarPasso(`
     ${htmlVoltar(uni ? `Cursos da ${esc(uni.sigla)}` : 'Universidades')}
     <h1 id="inicioTitulo" tabindex="-1">Pedir a grade de outro curso</h1>
-    <p class="inicio-sub">Para montar a página, precisamos do <b>PPC</b> (projeto pedagógico) e da <b>grade curricular com os pré-requisitos</b>.
-      Mande os links, se tiver. Se não tiver, deixe seu e-mail que combinamos o envio.
-      Se puder, anexe também a logo do curso, o calendário acadêmico e o resultado da consulta de turmas do próximo semestre.</p>
+    <p class="inicio-sub">Para montar a página, precisamos do <b>PPC</b> (projeto pedagógico), da <b>grade curricular com os pré-requisitos</b>,
+      da logo do curso, do calendário acadêmico e do resultado da consulta de turmas do próximo semestre. Só o seu nome e o seu e-mail são opcionais.</p>
     <form class="inicio-form" novalidate>
       <div class="sug-linha">
         <label class="sug-campo"><span>Universidade</span>
@@ -276,30 +275,30 @@ function passoPedido(uni) {
         <label class="sug-campo"><span>Curso</span>
           <input name="curso" maxlength="120" required placeholder="Ex.: Engenharia de Software"></label>
       </div>
-      <label class="sug-campo"><span>Campus ou unidade <em>(opcional)</em></span>
-        <input name="campus" maxlength="120"></label>
-      <label class="sug-campo"><span>Link do PPC <em>(opcional)</em></span>
-        <input name="linkPpc" type="url" maxlength="400" placeholder="https://"></label>
-      <label class="sug-campo"><span>Link da grade com pré-requisitos <em>(opcional, ex.: estrutura curricular no SIGAA)</em></span>
-        <input name="linkGrade" type="url" maxlength="400" placeholder="https://"></label>
+      <label class="sug-campo"><span>Campus ou unidade</span>
+        <input name="campus" maxlength="120" required></label>
+      <label class="sug-campo"><span>Link do PPC</span>
+        <input name="linkPpc" type="url" maxlength="400" required placeholder="https://"></label>
+      <label class="sug-campo"><span>Link da grade com pré-requisitos <em>(ex.: estrutura curricular no SIGAA)</em></span>
+        <input name="linkGrade" type="url" maxlength="400" required placeholder="https://"></label>
       <fieldset class="sug-anexos">
-        <legend>Arquivos <em>(opcionais)</em></legend>
+        <legend>Arquivos</legend>
         <label class="sug-campo sug-arquivo"><span>Logo do curso <em>PNG, JPG, SVG ou WEBP, até 300 KB</em></span>
-          <input name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"></label>
+          <input name="logo" type="file" required accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"></label>
         <label class="sug-campo sug-arquivo"><span>Calendário acadêmico <em>PDF, imagem ou página salva do SIGAA, até 1,2 MB</em></span>
-          <input name="calendario" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,text/html,.html,.htm"></label>
+          <input name="calendario" type="file" required accept="application/pdf,image/png,image/jpeg,image/webp,text/html,.html,.htm"></label>
         <label class="sug-campo sug-arquivo"><span>Consulta de turmas do próximo semestre <em>PDF, imagem ou página salva do SIGAA (Ctrl+S), até 1,2 MB</em></span>
-          <input name="turmas" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,text/html,.html,.htm"></label>
+          <input name="turmas" type="file" required accept="application/pdf,image/png,image/jpeg,image/webp,text/html,.html,.htm"></label>
         <p class="sug-anexos-nota">De página salva do SIGAA, só as tabelas são enviadas: seu nome, login e e-mail do topo da página ficam de fora.</p>
       </fieldset>
       <div class="sug-linha">
         <label class="sug-campo"><span>Seu nome <em>(opcional)</em></span>
           <input name="nome" maxlength="80" autocomplete="name"></label>
-        <label class="sug-campo"><span>Seu e-mail</span>
-          <input name="email" type="email" maxlength="120" required autocomplete="email"></label>
+        <label class="sug-campo"><span>Seu e-mail <em>(opcional, para avisarmos quando a página ficar pronta)</em></span>
+          <input name="email" type="email" maxlength="120" autocomplete="email"></label>
       </div>
-      <label class="sug-campo"><span>Observações <em>(opcional)</em></span>
-        <textarea name="observacao" rows="3" maxlength="800"></textarea></label>
+      <label class="sug-campo"><span>Observações</span>
+        <textarea name="observacao" rows="3" maxlength="800" required></textarea></label>
       <input class="sug-isca" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="sug-acoes">
         <button type="submit" class="sug-enviar">Enviar pedido</button>
@@ -374,11 +373,23 @@ async function enviarPedido(e) {
   const botao = form.querySelector('.sug-enviar');
   const dados = Object.fromEntries([...new FormData(form)].filter(([, v]) => typeof v === 'string'));
   status.className = 'sug-status';
-  const faltando = ['universidade', 'curso', 'email'].find((c) => !(dados[c] || '').trim());
-  if (faltando) {
+  // só nome e e-mail são opcionais
+  const OBRIGATORIOS = {
+    universidade: 'Informe a universidade.', curso: 'Informe o curso.', campus: 'Informe o campus ou a unidade.',
+    linkPpc: 'Informe o link do PPC.', linkGrade: 'Informe o link da grade com pré-requisitos.',
+    logo: 'Anexe a logo do curso.', calendario: 'Anexe o calendário acadêmico.', turmas: 'Anexe a consulta de turmas do próximo semestre.',
+    observacao: 'Escreva uma observação sobre o pedido.',
+  };
+  const faltando = Object.keys(OBRIGATORIOS).find((c) => {
+    const campo = form.elements[c];
+    return campo.type === 'file' ? !campo.files?.length : !(dados[c] || '').trim();
+  });
+  const linkRuim = !faltando && ['linkPpc', 'linkGrade'].find((c) => !/^https?:\/\/\S+\.\S+/i.test(dados[c].trim()));
+  const emailRuim = !faltando && !linkRuim && (dados.email || '').trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email.trim());
+  if (faltando || linkRuim || emailRuim) {
     status.classList.add('erro');
-    status.textContent = faltando === 'email' ? 'Informe seu e-mail, para combinarmos o envio do PPC e da grade.' : `Informe ${faltando === 'curso' ? 'o curso' : 'a universidade'}.`;
-    form.elements[faltando].focus();
+    status.textContent = faltando ? OBRIGATORIOS[faltando] : linkRuim ? 'Os links precisam começar com http:// ou https://.' : 'Confira o e-mail, ou deixe o campo em branco.';
+    form.elements[faltando || linkRuim || 'email'].focus();
     return;
   }
   try {
@@ -399,7 +410,7 @@ async function enviarPedido(e) {
     if (!r.ok) throw new Error(corpo.erro || 'Não foi possível enviar agora.');
     mostrarPasso(`
       <h1 id="inicioTitulo" tabindex="-1">Pedido enviado. Obrigado!</h1>
-      <p class="inicio-sub">Vamos analisar e responder em <b>${esc(dados.email.trim())}</b> para combinar o PPC e a grade curricular.${corpo.aviso ? ` ${esc(corpo.aviso)}` : ''}</p>
+      <p class="inicio-sub">${dados.email.trim() ? `Vamos analisar e avisar em <b>${esc(dados.email.trim())}</b> quando a página ficar pronta.` : 'Vamos analisar e montar a página do curso.'}${corpo.aviso ? ` ${esc(corpo.aviso)}` : ''}</p>
       <div class="inicio-opcoes">
         <button type="button" class="inicio-opcao" data-recomecar>
           <span class="inicio-texto"><b>Voltar ao início</b><small>Ver as universidades e cursos disponíveis</small></span>

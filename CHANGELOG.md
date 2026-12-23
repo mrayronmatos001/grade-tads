@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.49.1 — 23/12/2026
+
+- **Pedido de outro curso**: agora só o nome e o e-mail são opcionais. Universidade, curso, campus, link do PPC, link da grade com pré-requisitos, os três anexos (logo, calendário e consulta de turmas) e as observações são obrigatórios, no formulário e no servidor. O e-mail, quando informado, serve para avisar quando a página ficar pronta. Política de Privacidade ajustada.
+
 ## 2.49.0 — 23/12/2026
 
 - **Pedido de outro curso com anexos**: além dos links do PPC e da grade, quem pede um curso novo pode anexar a **logo do curso** (PNG, JPG, SVG ou WEBP, até 300 KB), o **calendário acadêmico** e o **resultado da consulta de turmas do próximo semestre** (PDF, imagem ou página salva do SIGAA, até 1,2 MB cada).

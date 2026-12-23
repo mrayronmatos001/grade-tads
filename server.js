@@ -204,16 +204,23 @@ app.post('/api/solicitacoes', async (req, res) => {
   const nome = texto(corpo.nome, 80) || null;
   const email = texto(corpo.email, 120);
 
+  // só nome e e-mail são opcionais
   if (!universidade) return res.status(400).json({ erro: 'Informe a universidade.' });
   if (!curso) return res.status(400).json({ erro: 'Informe o curso.' });
+  if (!campus) return res.status(400).json({ erro: 'Informe o campus ou a unidade.' });
   if (linkPpc === null || linkGrade === null) {
     return res.status(400).json({ erro: 'Os links precisam começar com http:// ou https://.' });
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ erro: 'Informe um e-mail válido, para combinarmos o envio do PPC e da grade.' });
+  if (!linkPpc) return res.status(400).json({ erro: 'Informe o link do PPC.' });
+  if (!linkGrade) return res.status(400).json({ erro: 'Informe o link da grade com pré-requisitos.' });
+  if (!observacao) return res.status(400).json({ erro: 'Escreva uma observação sobre o pedido.' });
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ erro: 'Confira o e-mail, ou deixe o campo em branco.' });
   }
   const { arquivos, erro: erroAnexo } = anexos.validar(corpo.arquivos);
   if (erroAnexo) return res.status(400).json({ erro: erroAnexo });
+  const falta = Object.keys(anexos.TIPOS).find((t) => !arquivos.some((a) => a.tipo === t));
+  if (falta) return res.status(400).json({ erro: `Anexe ${{ LOGO: 'a logo do curso', CALENDARIO: 'o calendário acadêmico', TURMAS: 'a consulta de turmas do próximo semestre' }[falta]}.` });
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (!podeEnviar(ip)) {
     return res.status(429).json({ erro: 'Você enviou várias mensagens seguidas. Tente de novo em alguns minutos.' });
@@ -223,8 +230,8 @@ app.post('/api/solicitacoes', async (req, res) => {
     `Universidade: ${universidade}`,
     `Curso: ${curso}`,
     campus && `Campus ou unidade: ${campus}`,
-    `PPC: ${linkPpc || 'não informado'}`,
-    `Grade curricular com pré-requisitos: ${linkGrade || 'não informado'}`,
+    `PPC: ${linkPpc}`,
+    `Grade curricular com pré-requisitos: ${linkGrade}`,
     observacao && `Observações: ${observacao}`,
     arquivos.length && `Anexos: ${arquivos.map((a) => anexos.TIPOS[a.tipo].rotulo.toLowerCase()).join(', ')}`,
   ].filter(Boolean).join('\n');
@@ -232,14 +239,14 @@ app.post('/api/solicitacoes', async (req, res) => {
   try {
     const [novo] = await executar({
       texto: 'INSERT INTO sugestao (tipo, mensagem, nome, email) VALUES ($1, $2, $3, $4) RETURNING id',
-      valores: ['NOVO_CURSO', mensagem, nome, email],
+      valores: ['NOVO_CURSO', mensagem, nome, email || null],
     });
     try {
       await anexos.gravar(novo.id, arquivos);
     } catch (e) {
       // o pedido fica, mesmo se os anexos falharem: o e-mail serve para combinar o envio
       console.error('Falha ao salvar anexos do pedido:', e.message);
-      return res.status(201).json({ ok: true, aviso: 'O pedido foi enviado, mas os arquivos não. Vamos combinar o envio por e-mail.' });
+      return res.status(201).json({ ok: true, aviso: 'O pedido foi enviado, mas os arquivos não chegaram. Se puder, mande o pedido de novo mais tarde.' });
     }
     res.status(201).json({ ok: true });
   } catch (e) {
