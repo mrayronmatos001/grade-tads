@@ -2472,6 +2472,8 @@ function desenharLiberacao(ctx, dados) {
   const grades = Object.keys(porGrade).sort().reverse();
 
   let totalGeral = 0;
+  let temTracejada = false; // alguma disciplina liberada por "um entre vários" pré-requisitos
+  let temOutras = false;    // e alguma dessas opções fica fora da cadeia (aparece no cartão)
   const blocos = grades.map((g) => {
     const cadeia = montarLiberacao(fonte, g, porGrade[g]);
     totalGeral = Math.max(totalGeral, cadeia.nos.length);
@@ -2489,11 +2491,13 @@ function desenharLiberacao(ctx, dados) {
           const soOpcao = x.entradas.every(Boolean);
           let ou = '';
           if (soOpcao) {
+            temTracejada = true;
             const naCadeia = new Set([fonte, ...cadeia.nos.map((n) => n.codigo)]);
             const grupo = prerequisitosNaGrade(g, x.codigo).find((gr) => gr.length > 1 && gr.some((c) => naCadeia.has(c)));
             const outras = (grupo || []).filter((c) => !naCadeia.has(c));
             const via = (grupo || []).filter((c) => naCadeia.has(c)).map((c) => bonito(nomeDe(c))).join(' ou ');
             if (outras.length) {
+              temOutras = true;
               ou = `<span class="no-ou" data-dica="${esc(via)} é uma das opções para cursar ${esc(bonito(nomeDe(x.codigo)))}. Também vale ${esc(outras.map((c) => bonito(nomeDe(c))).join(' ou '))}.">também liberada por ${outras.map((c) => `<b>${esc(bonito(nomeDe(c)))}</b>`).join(' ou ')}</span>`;
             }
           }
@@ -2516,7 +2520,7 @@ function desenharLiberacao(ctx, dados) {
   return `<p class="resumo">Ao concluir <strong>${esc(nomeFonte)}</strong>, você libera <strong>${plural(diretasTotal, 'disciplina', 'disciplinas')}</strong>${notaOpt} diretamente ${gradeNaFrase(ctx.estrutura)}.
       ${totalGeral > diretasTotal ? ' Seguindo a cadeia, ela abre caminho para ainda mais disciplinas depois delas.' : ''}</p>
     ${blocos}
-    <p class="dica-clique">Linha tracejada: ${esc(nomeFonte)} é uma das opções aceitas, e o cartão mostra as outras ("também liberada por..."). Toque numa disciplina para ver a cadeia dela.</p>`;
+    <p class="dica-clique">${temTracejada ? 'Linha tracejada: a disciplina aceita mais de um pré-requisito, e basta concluir um deles. ' : ''}${temOutras ? 'As outras opções aparecem no próprio cartão, em “também liberada por”. ' : ''}Toque numa disciplina para ver a cadeia dela.</p>`;
 }
 
 // Linhas entre as disciplinas, com um pulso de luz correndo pelo fluxo

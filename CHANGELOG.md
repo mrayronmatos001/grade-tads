@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.48.3 — 23/12/2026
+
+- **"Libera depois"**: a dica embaixo da cadeia foi reescrita. Antes dizia que a disciplina escolhida "é uma das opções aceitas" mesmo quando não havia nenhuma linha tracejada. Agora explica a linha tracejada só quando ela aparece ("a disciplina aceita mais de um pré-requisito, e basta concluir um deles"), e cita "também liberada por" só quando o cartão mostra outras opções.
+
 ## 2.48.2 — 21/12/2026
 
 - **Rodapé**: "Instalar o app" volta a ser o botão destacado, agora centralizado numa linha só dele, acima dos links (antes ficava no meio dos links). Quando o navegador não permite instalar, a linha some.
