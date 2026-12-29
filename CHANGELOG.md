@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.50.2 — 29/12/2026
+
+- **Cadeia de pré-requisitos sem barra de rolagem**: com quatro etapas, a cadeia passava da largura do cartão, cortava a disciplina escolhida e mostrava uma barra embaixo. Agora as colunas e o espaço entre elas encolhem para caber; a cadeia só rola se não couber nem com as colunas no mínimo (150 px). No celular, nada muda.
+
 ## 2.50.1 — 29/12/2026
 
 - **Horas complementares do BTI**: a tabela da Resolução nº 01/2019-BTI entrou no site, com a busca. São três grupos: atividades práticas (10 h por mês, até 40 h por semestre e 80 h no curso), atividades acadêmicas por evento (com os valores local, nacional e internacional) e mobilidade (40 h por semestre, até 80 h). A nota embaixo da tabela mostra a resolução de cada curso.

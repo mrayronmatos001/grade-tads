@@ -538,9 +538,10 @@ button.disc:hover { border-color: var(--menta); transform: translateY(-1px); }
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  gap: 64px;
-  width: max-content;
-  min-width: 100%;
+  gap: clamp(32px, 4.5vw, 64px);
+  /* as colunas encolhem até 150 px para caber; só abaixo disso a cadeia rola */
+  width: 100%;
+  min-width: min-content;
   padding: 4px 2px 8px;
 }
 .ligacoes { position: absolute; left: 0; top: 0; pointer-events: none; overflow: hidden; z-index: 0; }
@@ -560,7 +561,7 @@ button.disc:hover { border-color: var(--menta); transform: translateY(-1px); }
 }
 @keyframes pulso { to { stroke-dashoffset: 0; } }
 
-.coluna { display: flex; flex-direction: column; gap: 10px; width: 230px; position: relative; z-index: 1; }
+.coluna { display: flex; flex-direction: column; gap: 10px; flex: 0 1 230px; min-width: 150px; position: relative; z-index: 1; }
 .coluna-rotulo { font-size: 0.78rem; font-weight: 600; color: var(--tinta-suave); }
 .coluna-nos { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
 
@@ -599,7 +600,7 @@ button.no:hover { border-color: var(--menta); box-shadow: 0 0 0 3px color-mix(in
 
 @media (max-width: 720px) {
   .cadeia-palco { gap: 40px; }
-  .coluna { width: 180px; }
+  .coluna { flex-basis: 180px; }
 }
 @media (prefers-reduced-motion: reduce) { button.no { transition: none; } }
 
@@ -1314,7 +1315,7 @@ body.com-detalhe { padding-bottom: 150px; }
   /* pré-requisitos: a base em cima e a disciplina escolhida embaixo,
      na mesma ordem do desktop (esquerda -> direita vira cima -> baixo) */
   .cadeia-palco.cadeia-requer { flex-direction: column; }
-  .coluna { width: 100%; gap: 8px; }
+  .coluna { width: 100%; flex: none; min-width: 0; gap: 8px; }
   .coluna-nos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .coluna-alvo .coluna-nos, .coluna:has(.no-fonte) .coluna-nos { grid-template-columns: 1fr; }
   .no { padding: 9px 10px; }
