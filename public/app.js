@@ -52,10 +52,15 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // "PROGRAMACAO ORIENTADA A OBJETOS" -> "Programacao Orientada a Objetos"
-const PEQUENAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'em', 'nas', 'nos', 'na', 'no', 'para']);
+const PEQUENAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'à', 'às', 'ao', 'aos', 'o', 'em', 'nas', 'nos', 'na', 'no', 'para', 'com', 'por']);
 function bonito(texto) {
-  return String(texto ?? '').toLowerCase().split(' ').map((p, i) => {
-    if (/^(i|ii|iii|iv)$/.test(p)) return p.toUpperCase();
+  const t = String(texto ?? '');
+  // nome que já vem com maiúsculas e minúsculas (as grades novas) fica como está
+  if (/[a-zà-ú]/.test(t) && /[A-ZÀ-Ú]/.test(t)) return t;
+  const palavras = t.split(' ');
+  return palavras.map((original, i) => {
+    const p = original.toLowerCase();
+    if (i > 0 && /^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii)$/.test(p)) return p.toUpperCase();
     if (p === 'ti') return 'TI';
     if (i > 0 && PEQUENAS.has(p)) return p;
     return p.charAt(0).toUpperCase() + p.slice(1);
@@ -144,14 +149,9 @@ function prepararTemas() {
 // Tela inicial: universidade -> curso. Aparece na primeira visita e ao
 // clicar no logotipo ou em "trocar". O "+" pede a página de outro curso.
 // ---------------------------------------------------------------------
-const CATALOGO = [
-  {
-    sigla: 'UFRN', nome: 'Universidade Federal do Rio Grande do Norte', logo: 'img/ufrn-selo.png',
-    cursos: [
-      { id: 'ufrn-tads', sigla: 'TADS', nome: 'Análise e Desenvolvimento de Sistemas', unidade: 'Escola Agrícola de Jundiaí · Macaíba', logo: 'img/logo-tads-128.png' },
-    ],
-  },
-];
+// o catálogo de cursos e o curso escolhido vêm de public/curso.js
+const CATALOGO = window.CATALOGO;
+const CURSO = window.CURSO;
 const CHAVE_CURSO = 'grade_curso';
 
 function cursoEscolhido() {
@@ -245,7 +245,7 @@ function passoCursos(uni) {
           ${c.logo
             ? `<span class="inicio-logo-curso"><img src="${esc(c.logo)}" alt="${esc(c.sigla)}" width="46" height="46"></span>`
             : `<span class="inicio-sigla">${esc(c.sigla)}</span>`}
-          <span class="inicio-texto"><b>${esc(c.nome)}</b><small>${esc(c.unidade)}</small></span>
+          <span class="inicio-texto"><b>${esc(c.nome)}</b><small>${esc([c.detalhe, c.unidade].filter(Boolean).join(' · '))}</small></span>
           <svg class="inicio-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
         </button>`).join('')}
       <button type="button" class="inicio-opcao inicio-novo" data-pedido>
@@ -256,6 +256,8 @@ function passoCursos(uni) {
     passo.querySelector('[data-voltar]').addEventListener('click', passoUniversidades);
     passo.querySelectorAll('[data-curso]').forEach((b) => b.addEventListener('click', () => {
       try { localStorage.setItem(CHAVE_CURSO, b.dataset.curso); } catch { /* sem armazenamento: só fecha */ }
+      // outro curso: a página recarrega com a grade, as turmas e as marcações dele
+      if (b.dataset.curso !== CURSO.id) { registrarUso(`acao:curso_${b.dataset.curso.replace(/^ufrn-/, '').replace(/[^a-z]/g, '_')}`); location.reload(); return; }
       fecharInicio();
     }));
     passo.querySelector('[data-pedido]').addEventListener('click', () => passoPedido(uni));
@@ -481,7 +483,8 @@ window.registrarUso = registrarUso;
 function aplicarAtualizacaoPlanejamento(dados) {
   const P = window.PLANEJAMENTO;
   if (!dados || !P) return;
-  Object.entries(dados.ofertas || {}).forEach(([per, turmas]) => {
+  // as turmas que o robô traz do SIGAA são as do TADS (Lista de Solicitações da EAJ)
+  if (CURSO.codigo === 'TADS') Object.entries(dados.ofertas || {}).forEach(([per, turmas]) => {
     if (turmas && typeof turmas === 'object' && Object.keys(turmas).length) P.OFERTAS[per] = turmas;
   });
   P.CALENDARIO ||= {};
@@ -508,8 +511,10 @@ async function iniciar() {
     if (!r.ok) throw new Error((await r.json()).erro);
     opcoes = await r.json();
     aplicarAtualizacaoPlanejamento(await atualizacaoPlanejamento);
-    // só a grade em vigor: a de 2015 não é mais oferecida
-    opcoes.estruturas = [...(opcoes.estruturas || [])].sort().reverse().slice(0, 1);
+    // só as grades do curso escolhido e, delas, a em vigor (a de 2015 do TADS não é mais oferecida)
+    const doCurso = (opcoes.estruturas || []).filter((e) => (opcoes.detalhes?.[e]?.curso_codigo || 'TADS') === CURSO.codigo);
+    opcoes.estruturas = doCurso.sort().reverse().slice(0, 1);
+    if (!opcoes.estruturas.length) throw new Error(`A grade de ${CURSO.sigla} ainda não está no banco de dados.`);
   } catch (e) {
     $('#resultado').innerHTML = `<p class="vazio erro">${esc(e.message || 'Não foi possível carregar a grade.')} Tente recarregar a página em alguns segundos.</p>`;
     if (!consultas.length) return;
@@ -610,8 +615,21 @@ function htmlAtividade(item, grupo) {
 // seção recolhível da grade completa, logo abaixo das optativas
 function htmlComplementares(estrutura) {
   const grupos = window.ATIVIDADES_COMPLEMENTARES || [];
-  if (!grupos.length) return '';
   const det = (opcoes.detalhes || {})[estrutura];
+  if (!grupos.length) {
+    return det?.horas_complementares ? `
+    <details class="optativas comp-secao" id="secao-complementares">
+      <summary>
+        <span class="opt-titulo">Horas complementares</span>
+        <span class="opt-meta">${det.horas_complementares} h exigidas</span>
+        <svg class="comp-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+      </summary>
+      <div class="opt-corpo complementares">
+        <p class="comp-resumo">A tabela do que conta como atividade complementar no ${esc(CURSO.sigla)}, e quanto vale cada uma,
+          ainda não está aqui. Confira a resolução do curso com a coordenação.</p>
+      </div>
+    </details>` : '';
+  }
   const total = grupos.reduce((n, g) => n + g.itens.length, 0);
   return `
     <details class="optativas comp-secao" id="secao-complementares">
@@ -676,6 +694,14 @@ function mostrarComplementares() {
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
       <input type="search" id="buscaComp" placeholder="Procure: monitoria, estágio, hackathon…" autocomplete="off" aria-label="Procurar atividade">
     </label>`;
+  if (!grupos.length) {
+    $('#extra').innerHTML = '';
+    $('#resultado').innerHTML = `
+    <section class="complementares">
+      <p class="comp-resumo">${det ? `Você precisa de <b>${det.horas_complementares} h</b> de atividades complementares. ` : ''}A tabela do que conta e quanto vale cada atividade no ${esc(CURSO.sigla)} ainda não está aqui: confira a resolução do curso com a coordenação.</p>
+    </section>`;
+    return;
+  }
   $('#resultado').innerHTML = `
     <section class="complementares">
       <p class="comp-resumo">${det ? `Você precisa de <b>${det.horas_complementares} h</b>. ` : ''}Cada atividade vale um número de horas e tem um máximo no curso.</p>
@@ -890,7 +916,7 @@ function montarFrase() {
 // no lugar do <select> nativo, para seguir o visual da página e mostrar
 // o texto inteiro.
 // ---------------------------------------------------------------------
-const nomeGrade = (e) => `TADS ${anoDa(e)}`;
+const nomeGrade = (e) => `${CURSO.sigla} ${anoDa(e)}`;
 
 function htmlLacuna(campo) {
   if (['estrutura', 'componente', 'filtro'].includes(campo.tipo)) {
@@ -915,7 +941,7 @@ function opcoesDoCampo(campo, estrutura) {
       naFrase: campo.obrigatorio ? nomeGrade(e) : `na grade ${nomeGrade(e)}`,
     }));
     return campo.obrigatorio || grades.length === 1 ? grades : [
-      { valor: '', rotulo: 'Todas as grades', detalhe: 'TADS 2015 e TADS 2019', naFrase: 'em todas as grades' },
+      { valor: '', rotulo: 'Todas as grades', detalhe: grades.map((g) => g.rotulo).join(' e '), naFrase: 'em todas as grades' },
       ...grades,
     ];
   }
@@ -1084,13 +1110,13 @@ function componentesDaGrade(estrutura) {
 function atualizarCabecalho(estrutura) {
   const det = (opcoes.detalhes || {})[estrutura || [...opcoes.estruturas].sort().reverse()[0]];
   if (!det) return;
-  const curso = CATALOGO.flatMap((u) => u.cursos.map((c) => ({ ...c, uni: u.sigla }))).find((c) => c.id === cursoEscolhido());
+  const curso = cursoEscolhido() ? CURSO : null;
   // trocar de aba não muda a grade: o cabeçalho fica como está, e as barras
   // de horas não recomeçam do zero (só se movem se o número mudar)
   const chave = `${det.codigo}|${curso?.id || ''}`;
   if (atualizarCabecalho.chave === chave && $('#cargas .carga')) { atualizarProgresso(det.codigo); return; }
   atualizarCabecalho.chave = chave;
-  $('#nomeCurso').innerHTML = `<span class="nome-longo">${esc(`${det.curso}, ${det.instituicao}`)}</span>`
+  $('#nomeCurso').innerHTML = `<span class="nome-longo">${esc(`${curso ? curso.nome : det.curso}, ${det.instituicao}`)}</span>`
     + `<span class="nome-curto">${esc(curso ? `${curso.sigla} · ${curso.uni}` : det.curso)}</span>`;
   const enchimento = (tipo) => `<span class="carga-fill" data-progresso="${tipo}" aria-hidden="true"></span>`;
   $('#cargas').innerHTML = `
@@ -1111,7 +1137,7 @@ function atualizarProgresso(estrutura, feitas) {
   if (!det) return;
   if (!feitas) {
     try {
-      const salvo = JSON.parse(localStorage.getItem('grade_plano'));
+      const salvo = JSON.parse(localStorage.getItem(chaveCurso('grade_plano')));
       feitas = new Set(salvo && salvo.estrutura === estrutura ? salvo.feitas : []);
     } catch { feitas = new Set(); }
   }
@@ -1145,7 +1171,7 @@ function atualizarDependentes() {
 
   for (const campo of campos) {
     if (campo.tipo === 'componente') {
-      definirOpcoes(campo.nome, opcoesDoCampo(campo, estrutura), tipoAtual === 'libera' ? 'TAD0009' : 'TAD0156');
+      definirOpcoes(campo.nome, opcoesDoCampo(campo, estrutura), CURSO.exemplos?.[tipoAtual === 'libera' ? 'libera' : 'exige'] || '');
     }
     if (campo.tipo === 'filtro') definirOpcoes(campo.nome, opcoesDoCampo(campo), 'todos');
   }
@@ -1160,7 +1186,7 @@ function atualizarDependentes() {
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
 const APROVADO = ['APR', 'APRN', 'TRANS', 'DISP', 'INCORP', 'CUMP'];
 // aproveitada de outro curso (transferida, dispensada, incorporada, cumprida):
-// aprovada, mas sem nota dada pelo TADS; no desempenho conta como 7,0
+// aprovada, mas sem nota dada pelo curso; no desempenho conta como 7,0
 const APROVEITAMENTO = ['TRANS', 'DISP', 'INCORP', 'CUMP'];
 const NOTA_APROVEITAMENTO = 7;
 const REPROVACAO = ['REP', 'REPN', 'REPF', 'REPMF', 'REPNF'];
@@ -1254,7 +1280,7 @@ function analisarHistorico(linhas) {
   const periodoMatr = Object.values(registros).flat().filter((r) => r.situacao === 'MATR')
     .map((r) => r.periodo).filter(Boolean).sort().pop() || null;
   return {
-    ehTads: /AN[ÁA]LISE E DESENVOLVIMENTO DE SISTEMAS/i.test(texto),
+    ehDoCurso: new RegExp(CURSO.historico, 'i').test(texto),
     anoCurriculo: curriculo ? curriculo[1] : null,
     primeiroNome: nome ? bonito(nome[1].trim().split(' ')[0]) : null,
     aprovados, matriculados, periodoMatr, notas, reprovadasPorNota, reprovadas,
@@ -1293,7 +1319,7 @@ async function importarHistorico(arquivo) {
 }
 
 // o histórico lido fica só no navegador (sem as notas, que ficam no desempenho)
-const CHAVE_HISTORICO = 'grade_historico';
+const CHAVE_HISTORICO = chaveCurso('grade_historico');
 function guardarHistorico() {
   try {
     if (!historico) { localStorage.removeItem(CHAVE_HISTORICO); return; }
@@ -1340,7 +1366,7 @@ function aplicarHistorico() {
   aviso.className = 'historico-aviso ok';
   // depois de importar, as marcações já mostram tudo: aqui ficam só os alertas e a chave
   const texto = [
-    !historico.ehTads ? 'Atenção: esse histórico não parece ser do TADS.' : '',
+    !(historico.ehDoCurso ?? historico.ehTads) ? `Atenção: esse histórico não parece ser do ${esc(CURSO.sigla)}.` : '',
     historico.anoCurriculo && !historico.estrutura ? `O currículo ${historico.anoCurriculo} não está cadastrado; usei a grade ${esc(nomeGrade(estrutura))}.` : '',
   ].filter(Boolean).join(' ');
   // ao ligar ou desligar a chave, só o texto muda: a chave continua a mesma e anima
@@ -1504,7 +1530,7 @@ function desenharTrilha(caixa, estrutura) {
     }
   };
 
-  const CHAVE_PLANO = 'grade_plano';
+  const CHAVE_PLANO = chaveCurso('grade_plano');
   const salvo = Plano.guardado.ler(CHAVE_PLANO, null);
   const doMesmo = salvo && salvo.estrutura === estrutura ? salvo : null;
   const plano = Plano.criar({ estrutura, salvo: doMesmo?.plano, aoMudar: () => atualizar() });
@@ -2025,8 +2051,8 @@ function htmlOptativas(estrutura) {
   const det = (opcoes.detalhes || {})[estrutura];
   const minimo = det ? det.credito_optativas * 15 : null;
   const grupos = [
-    ['Do curso', lista.filter((o) => o.codigo.startsWith('TAD'))],
-    ['De outros departamentos', lista.filter((o) => !o.codigo.startsWith('TAD'))],
+    ['Do curso', lista.filter((o) => o.codigo.startsWith(CURSO.prefixo))],
+    ['De outros departamentos', lista.filter((o) => !o.codigo.startsWith(CURSO.prefixo))],
   ].filter(([, itens]) => itens.length);
   const semInformacao = lista.some((o) => OPTATIVAS_FORA_DO_PPC.has(o.codigo));
   return `
@@ -2405,9 +2431,9 @@ function abrirDetalhe(mapa, codigo, sentido, estrutura = mapa?.dataset.estrutura
     <section>
       <h3><span class="detalhe-h-ic">${iconeDetalhe('ementa')}</span>Ementa</h3>
       ${ementa
-        ? `${htmlEmenta(ementa)}<p class="detalhe-fonte">Fonte: ${(opcoes.fonteEmenta || {})[codigo] === 'SIGAA'
+        ? `${htmlEmenta(ementa)}<p class="detalhe-fonte">Fonte: ${(opcoes.fonteEmenta || {})[codigo] === 'SIGAA' || CURSO.codigo !== 'TADS'
           ? 'página do componente curricular no SIGAA.' : 'Projeto Pedagógico do Curso (PPC) do TADS.'}</p>`
-        : `<p class="detalhe-vazio">${ehOptativa(estrutura, codigo)
+        : `<p class="detalhe-vazio">${ehOptativa(estrutura, codigo) || CURSO.codigo !== 'TADS'
           ? 'Ementa não disponível.'
           : 'Ementa não disponível. Esta disciplina é da estrutura antiga e não consta no PPC atual.'}</p>`}
     </section>`;

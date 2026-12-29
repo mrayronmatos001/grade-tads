@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 2.50.0 — 29/12/2026
+
+- **Novo curso: Bacharelado em Tecnologia da Informação (IMD/UFRN), formação generalista, noturno.** Aparece na tela inicial, em Cursos da UFRN, com a logo do BTI. Ao trocar de curso a página recarrega com a grade, as turmas e as marcações daquele curso.
+- **Grade do BTI (estrutura 03, 2019.1)**: as 22 obrigatórias nos 9 períodos do noturno (1260 h), 240 optativas (1200 h exigidas) e 140 h de atividades complementares. Pré-requisitos das disciplinas do IMD tirados das páginas públicas do SIGAA; das optativas de outras unidades, do PPC. Ementas do SIGAA nas obrigatórias e nas optativas com turma em 2027.1.
+- **Turmas do BTI em 2027.1**: transcritas da Lista de Solicitações do curso, com as da noite primeiro em cada disciplina. O mural e o "O que posso cursar" usam essas turmas.
+- **Cada curso guarda o seu**: marcações, histórico e notas ficam separados por curso no navegador (o TADS mantém o que já estava salvo).
+- **Desempenho**: as disciplinas do BTI têm área no gráfico, e o banner do LinkedIn mostra o curso certo.
+- **Servidor**: a grade do BTI entra no banco sozinha na primeira leitura (`cursos.js`, com o script `sql/curso_bti_noturno.sql`, que também pode rodar no Supabase e não repete a carga).
+- Horas complementares do BTI: por enquanto só o total; a tabela de atividades ainda não foi cadastrada.
+
 ## 2.49.1 — 23/12/2026
 
 - **Pedido de outro curso**: agora só o nome e o e-mail são opcionais. Universidade, curso, campus, link do PPC, link da grade com pré-requisitos, os três anexos (logo, calendário e consulta de turmas) e as observações são obrigatórios, no formulário e no servidor. O e-mail, quando informado, serve para avisar quando a página ficar pronta. Política de Privacidade ajustada.

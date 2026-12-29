@@ -5,6 +5,7 @@
 // =====================================================================
 (() => {
   const P = window.PLANEJAMENTO;
+  const SIGLA = window.CURSO?.sigla || 'TADS';
   const DIAS = { 2: 'Seg', 3: 'Ter', 4: 'Qua', 5: 'Qui', 6: 'Sex', 7: 'Sáb' };
   // cada área tem uma cor e um ícone, usados no mural e no desempenho
   const VISUAL = {
@@ -477,7 +478,7 @@
   // -------------------------------------------------------------------
   // Desempenho: média (0 a 10) por área, pesada pela carga horária
   // -------------------------------------------------------------------
-  const CHAVE_NOTAS = 'grade_notas';
+  const CHAVE_NOTAS = (window.chaveCurso || ((c) => c))('grade_notas');
   const lerNotas = () => guardado.ler(CHAVE_NOTAS, { notas: {}, mc: null });
 
   function importarNotas(notas, mc) {
@@ -577,10 +578,10 @@
     // mesmo arredondamento da tela (5,05 vira 5,1, não 5,0)
     const um = (n) => (Math.round(n * 10 + 1e-9) / 10).toFixed(1);
     const consulta = `m=${um(geral)}&a=${areas.map((a) => (medias[a] == null ? '-' : um(medias[a]))).join(',')}`;
-    const link = `${location.origin}/d?${consulta}`;
+    const link = `${location.origin}/d?${consulta}${SIGLA !== 'TADS' ? `&c=${SIGLA}` : ''}`;
     const toque = window.matchMedia('(pointer: coarse)').matches;
     if (toque && navigator.share) {
-      navigator.share({ url: link, title: 'Meu desempenho no TADS · UFRN' }).catch(() => {});
+      navigator.share({ url: link, title: `Meu desempenho no ${SIGLA} · UFRN` }).catch(() => {});
     } else {
       window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`, '_blank', 'noopener');
     }
@@ -608,7 +609,7 @@
     // faixa do topo
     g.fillStyle = '#1e1457'; g.font = fonte(800, 58, display);
     g.fillText('Meu desempenho', 80, 150);
-    g.fillStyle = '#457e51'; g.fillText('no TADS · UFRN', 80, 222);
+    g.fillStyle = '#457e51'; g.fillText(`no ${SIGLA} · UFRN`, 80, 222);
     g.fillStyle = '#5a5f80'; g.font = fonte(500, 26);
     g.fillText('Média por área, de 0 a 10, pesada pela carga horária', 80, 272);
 
@@ -705,7 +706,7 @@
     caixa.innerHTML = `
       <div class="mural-topo">
         <h3>Desempenho <button type="button" class="info-botao" aria-label="Como a média é calculada"
-          data-dica="Notas de 0 a 10, com peso pela carga horária. Disciplina refeita vale a nota mais recente. Disciplina que você está cursando aparece sem nota e só entra na média quando tiver nota; se é uma que você reprovou, a nota da reprovação sai da média. Disciplina aproveitada de outro curso (sem nota do TADS) conta como 7,0.">i</button></h3>
+          data-dica="Notas de 0 a 10, com peso pela carga horária. Disciplina refeita vale a nota mais recente. Disciplina que você está cursando aparece sem nota e só entra na média quando tiver nota; se é uma que você reprovou, a nota da reprovação sai da média. Disciplina aproveitada de outro curso (sem nota do ${SIGLA}) conta como 7,0.">i</button></h3>
         ${pesoG ? '<button type="button" class="botao-linkedin" id="compartilharDesempenho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></svg>Publicar no LinkedIn</button>' : ''}
       </div>
       <p class="aviso-linkedin" id="avisoLinkedin" role="status" hidden>O LinkedIn abriu com o link do seu desempenho, e o banner aparece como capa. Escreva um texto e publique. O link mostra só as médias por área, sem disciplinas nem notas. Prefere postar como foto? <button type="button" class="link" id="baixarDesempenho">Baixar a imagem</button></p>
@@ -722,7 +723,7 @@
                 <strong>${medias[a] == null ? '—' : fmt(medias[a])}</strong>
               </summary>
               ${v.itens.length ? `<ul>${v.itens.map((c) => `
-                <li><label for="nota-${c}">${esc(nomeCurto(c))}${cursando.has(c) ? ' <span class="des-aprov des-cursando" data-dica="Você está cursando: entra na média quando tiver nota. Pode digitar a nota parcial se quiser.">cursando</span>' : ''}${aproveitadas.has(c) ? ' <span class="des-aprov" data-dica="Aproveitada de outro curso: sem nota do TADS, conta como 7,0. Pode trocar a nota se quiser.">aproveitada</span>' : ''}</label>
+                <li><label for="nota-${c}">${esc(nomeCurto(c))}${cursando.has(c) ? ' <span class="des-aprov des-cursando" data-dica="Você está cursando: entra na média quando tiver nota. Pode digitar a nota parcial se quiser.">cursando</span>' : ''}${aproveitadas.has(c) ? ` <span class="des-aprov" data-dica="Aproveitada de outro curso: sem nota do ${SIGLA}, conta como 7,0. Pode trocar a nota se quiser.">aproveitada</span>` : ''}</label>
                   <input id="nota-${c}" type="text" inputmode="decimal" maxlength="4" data-codigo="${c}"
                     value="${Number.isFinite(notas[c]) ? fmt(notas[c]).replace(',0', '') : ''}" placeholder="—"></li>`).join('')}</ul>`
                 : '<p class="des-sem">Nenhuma disciplina concluída nesta área.</p>'}

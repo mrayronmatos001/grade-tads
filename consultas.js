@@ -36,7 +36,7 @@ const consultas = {
     sql: () => ({
       texto: `
 SELECT e.codigo, e.ano, e.credito_optativas, e.horas_complementares,
-       c.nome AS curso, c.sigla, c.instituicao,
+       e.curso_codigo, c.nome AS curso, c.sigla, c.instituicao,
        (SELECT COALESCE(SUM(comp.creditos), 0)
         FROM componente_da_estrutura_curricular cde
         JOIN componente comp ON comp.codigo = cde.componente_codigo
@@ -51,7 +51,7 @@ ORDER BY e.codigo`,
       codigo: l.codigo, ano: Number(l.ano),
       credito_optativas: Number(l.credito_optativas), horas_complementares: Number(l.horas_complementares),
       creditos_obrigatorios: Number(l.creditos_obrigatorios),
-      curso: l.curso, sigla: l.sigla, instituicao: l.instituicao,
+      curso_codigo: l.curso_codigo, curso: l.curso, sigla: l.sigla, instituicao: l.instituicao,
     })),
   },
 

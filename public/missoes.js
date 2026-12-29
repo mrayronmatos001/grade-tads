@@ -9,7 +9,9 @@
   const CHAVE = 'grade_missoes';
   const CHAVE_SESSAO = 'grade_missoes_recolhido';
   const q = (s) => document.querySelector(s);
-  const temHistorico = () => { try { return !!localStorage.getItem('grade_historico'); } catch { return false; } };
+  const temHistorico = () => { try { return !!localStorage.getItem((window.chaveCurso || ((c) => c))('grade_historico')); } catch { return false; } };
+  // a árvore do fim é a do logotipo do TADS; nos outros cursos, só uma árvore
+  const ARVORE = (window.CURSO?.codigo || 'TADS') === 'TADS' ? 'a árvore do TADS' : 'uma árvore';
   const visivel = (el) => !!el && el.offsetParent !== null;
   // o primeiro que aparece na tela (senão, o primeiro da página)
   const naTela = (sel) => {
@@ -181,7 +183,7 @@
     broto.dataset.n = n;
     broto.classList.toggle('arvore', n >= TOTAL);
     broto.setAttribute('aria-label', n >= TOTAL
-      ? 'Primeiros passos completos: o broto virou a árvore do TADS'
+      ? `Primeiros passos completos: o broto virou ${ARVORE}`
       : `Primeiros passos: ${n} de ${TOTAL} missões. Toque para ver a missão.`);
     broto.dataset.dica = n >= TOTAL ? 'Primeiros passos completos' : `Primeiros passos · ${n} de ${TOTAL}`;
   }
@@ -503,7 +505,7 @@
       <div class="missao-cabeca"><span class="missao-rotulo">Primeiros passos completos</span>
         <button type="button" class="missao-fechar" aria-label="Fechar" data-dica="Fechar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
-      <p class="missao-titulo">Seu broto virou a árvore do TADS. Agora você já sabe usar tudo por aqui.</p>
+      <p class="missao-titulo">Seu broto virou ${ARVORE}. Agora você já sabe usar tudo por aqui.</p>
       <button type="button" class="missao-guardar">Guardar a árvore</button>`;
     abrirCartao();
   }

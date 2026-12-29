@@ -76,3 +76,6 @@ window.ATIVIDADES_COMPLEMENTARES = [
     ],
   },
 ];
+
+// a tabela acima é a do TADS; os outros cursos ainda não têm a resolução cadastrada
+if (window.CURSO && window.CURSO.codigo !== 'TADS') window.ATIVIDADES_COMPLEMENTARES = [];

@@ -17,6 +17,13 @@ const AREAS = [
   ['Formação geral', '#5b6b82'],
 ];
 
+// cursos que podem aparecer no banner (?c=BTI); sem c, é o TADS
+const CURSOS = {
+  TADS: { sigla: 'TADS', nome: 'Análise e Desenvolvimento de Sistemas' },
+  BTI: { sigla: 'BTI', nome: 'Tecnologia da Informação' },
+};
+const cursoDe = (c) => CURSOS[String(c || '').toUpperCase()] || CURSOS.TADS;
+
 // "7.6" -> 7.6; aceita só 0 a 10 com uma casa; "-" = área sem nota
 function lerNota(texto) {
   if (texto === '-' || texto === '') return null;
@@ -32,7 +39,7 @@ function lerParametros(query) {
   if (media == null || partes.length !== AREAS.length) return null;
   const notas = partes.map(lerNota);
   if (notas.some((n) => n === undefined)) return null;
-  return { media, notas };
+  return { media, notas, curso: cursoDe(query.c) };
 }
 
 const fmt = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -76,7 +83,7 @@ function svgRadar(notas, media) {
 // elemento no formato do satori: { type, props: { style, children } }
 const el = (type, style, children, extra = {}) => ({ type, props: { style: { display: 'flex', ...style }, children, ...extra } });
 
-async function gerarBanner({ media, notas }) {
+async function gerarBanner({ media, notas, curso = CURSOS.TADS }) {
   const { ImageResponse } = await import('@vercel/og');
   const W = 1200, H = 627;
   const radarX = 690, radarY = 115;          // canto do radar dentro da imagem
@@ -109,7 +116,7 @@ async function gerarBanner({ media, notas }) {
   }, [
     el('div', { position: 'absolute', left: 64, top: 64, width: 560, flexDirection: 'column' }, [
       el('div', { fontFamily: 'Sora', fontWeight: 800, fontSize: 48, color: '#1e1457', lineHeight: 1.05 }, 'Meu desempenho'),
-      el('div', { fontFamily: 'Sora', fontWeight: 800, fontSize: 48, color: '#457e51', lineHeight: 1.05, marginTop: 4 }, 'no TADS · UFRN'),
+      el('div', { fontFamily: 'Sora', fontWeight: 800, fontSize: 48, color: '#457e51', lineHeight: 1.05, marginTop: 4 }, `no ${curso.sigla} · UFRN`),
       el('div', { fontSize: 21, fontWeight: 500, color: '#5a5f80', marginTop: 16, lineHeight: 1.35 }, 'Média por área, de 0 a 10'),
       el('div', { alignItems: 'flex-end', marginTop: 44 }, [
         el('div', { fontFamily: 'Sora', fontWeight: 800, fontSize: 120, color: '#1e1457', lineHeight: 1 }, fmt(media)),
@@ -123,7 +130,7 @@ async function gerarBanner({ media, notas }) {
     ...rotulos,
     el('div', { position: 'absolute', left: 64, right: 64, bottom: 40, borderTop: '2px solid #d5e0da', paddingTop: 18, justifyContent: 'space-between', alignItems: 'center' }, [
       el('div', { fontFamily: 'Sora', fontWeight: 800, fontSize: 26, color: '#36673f' }, 'grade-tads.vercel.app'),
-      el('div', { fontSize: 19, fontWeight: 500, color: '#5a5f80' }, 'Análise e Desenvolvimento de Sistemas · UFRN'),
+      el('div', { fontSize: 19, fontWeight: 500, color: '#5a5f80' }, `${curso.nome} · UFRN`),
     ]),
   ]);
 
@@ -131,4 +138,4 @@ async function gerarBanner({ media, notas }) {
   return Buffer.from(await resposta.arrayBuffer());
 }
 
-module.exports = { AREAS, lerParametros, gerarBanner, fmt };
+module.exports = { AREAS, lerParametros, gerarBanner, fmt, cursoDe };

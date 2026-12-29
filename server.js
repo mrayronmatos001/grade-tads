@@ -10,6 +10,7 @@ const consultas = require('./consultas');
 const { executar, status } = require('./db');
 const admin = require('./admin');
 const anexos = require('./anexos');
+const { garantirCursos } = require('./cursos');
 // ementas das optativas: do PPC e, para as criadas depois dele, do SIGAA
 const { PPC: EMENTAS_PPC, SIGAA: EMENTAS_SIGAA } = require('./ementas_optativas.json');
 const EMENTAS_OPTATIVAS = { ...EMENTAS_PPC, ...EMENTAS_SIGAA };
@@ -63,6 +64,7 @@ app.get('/api/status', async (req, res) => {
 
 // Grades, disciplinas (com período e pré-requisitos) e cargas horárias
 async function montarOpcoes() {
+  await garantirCursos();   // grades de outros cursos que ainda não estão no banco
   const detalhes = {};
   consultas.estruturas.normalizar(await executar(consultas.estruturas.sql()))
     .forEach((e) => (detalhes[e.codigo] = e));
@@ -293,10 +295,11 @@ app.get('/d', (req, res) => {
   const dados = banner.lerParametros(req.query);
   if (!dados) return res.redirect('/');
   const origem = `${req.headers['x-forwarded-proto'] || req.protocol}://${req.headers['x-forwarded-host'] || req.headers.host}`;
-  const consulta = `m=${dados.media.toFixed(1)}&a=${dados.notas.map((n) => (n == null ? '-' : n.toFixed(1))).join(',')}`;
+  const curso = banner.cursoDe(req.query.c);
+  const consulta = `m=${dados.media.toFixed(1)}&a=${dados.notas.map((n) => (n == null ? '-' : n.toFixed(1))).join(',')}${curso.sigla !== 'TADS' ? `&c=${curso.sigla}` : ''}`;
   const imagem = `${origem}/api/banner.png?${consulta}`;
-  const titulo = `Meu desempenho no TADS · UFRN: média ${banner.fmt(dados.media)}`;
-  const descricao = 'Média por área do curso de Análise e Desenvolvimento de Sistemas (UFRN). Monte a sua no Grades: grade curricular, matrícula e desempenho.';
+  const titulo = `Meu desempenho no ${curso.sigla} · UFRN: média ${banner.fmt(dados.media)}`;
+  const descricao = `Média por área do curso de ${curso.nome} (UFRN). Monte a sua no Grades: grade curricular, matrícula e desempenho.`;
   res.set('Cache-Control', 'public, max-age=3600, s-maxage=86400');
   res.type('html').send(`<!doctype html>
 <html lang="pt-BR">

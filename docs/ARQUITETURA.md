@@ -50,7 +50,7 @@ o que protege contra injeção de SQL.
 
 | Tabela | Conteúdo |
 |---|---|
-| `curso` | Curso (código, nome, sigla, instituição) |
+| `curso` | Curso (código, nome, sigla, instituição): TADS e BTI |
 | `estrutura_curricular` | Cada grade (2015, 2019): ano, créditos optativos, horas complementares |
 | `componente` | Catálogo único de disciplinas (código, nome, créditos, **ementa**) |
 | `componente_da_estrutura_curricular` | Quais disciplinas estão em cada grade, com natureza e **período** |
@@ -87,7 +87,8 @@ banco diretamente com o usuário do PostgreSQL.
 | `server.js` | Rotas da API e entrega da página |
 | `consultas.js` | Consultas SQL e formatação das respostas |
 | `banner.js` | Desenha o banner do desempenho (1200×627) para a capa do link no LinkedIn (`/d` e `/api/banner.png`), com as fontes de `fonts/` |
-| `sigaa.js` | Conferência semanal com o SIGAA. Se a pasta do Drive do robô tiver a Lista de Solicitações e o Calendário Acadêmico (área do aluno), usa essas páginas, que trazem horário, vagas e todas as datas. Sem elas, usa as páginas públicas: lê a Consulta Pública de Turmas da EAJ e o PDF do Calendário Universitário, compara com o que o site usa e, quando a leitura é confiável (pelo menos 5 turmas do curso, datas válidas) e algo mudou, grava a atualização em `sigaa_dados`; cada consulta fica em `sigaa_consulta`. Se a leitura falhar, nada muda |
+| `cursos.js` | Põe no banco, na primeira leitura de cada instância, as grades de outros cursos que ainda faltam (hoje, o BTI noturno, com `sql/curso_bti_noturno.sql`). O script só insere se a estrutura não existir e trava para duas instâncias não inserirem juntas |
+| `sigaa.js` | Conferência semanal (turmas do TADS) com o SIGAA. Se a pasta do Drive do robô tiver a Lista de Solicitações e o Calendário Acadêmico (área do aluno), usa essas páginas, que trazem horário, vagas e todas as datas. Sem elas, usa as páginas públicas: lê a Consulta Pública de Turmas da EAJ e o PDF do Calendário Universitário, compara com o que o site usa e, quando a leitura é confiável (pelo menos 5 turmas do curso, datas válidas) e algo mudou, grava a atualização em `sigaa_dados`; cada consulta fica em `sigaa_consulta`. Se a leitura falhar, nada muda |
 | `anexos.js` | Anexos do pedido de outro curso (logo, calendário acadêmico, consulta de turmas): confere o tipo pelo conteúdo do arquivo, guarda na tabela `sugestao_arquivo` (apagados junto com o pedido) e entrega só ao `/admin`, sem executar nada na origem do site |
 | `drive.js` | Lê a pasta do Google Drive do robô do SIGAA com uma conta de serviço (só leitura; token pedido com JWT assinado pelo `crypto` do Node, sem pacote extra) |
 | `robo-sigaa/` | Robô que roda no computador do administrador (não vai para a Vercel): entra no SIGAA, salva a Lista de Solicitações e o Calendário Acadêmico (só as tabelas) na pasta do Drive. Veja `robo-sigaa/LEIA-ME.md` |
@@ -108,9 +109,10 @@ banco diretamente com o usuário do PostgreSQL.
 | `sql/atualizacao_optativas.sql` | Atualização de um banco existente: optativas da grade TADS 2019 |
 | `sql/atualizacao_prerequisitos_optativas.sql` | Atualização de um banco existente: pré-requisitos das optativas (PPC) |
 | `sql/atualizacao_solicitacoes.sql` | Atualização de um banco existente: aceita pedidos de novo curso (tipo NOVO_CURSO) |
+| `public/curso.js` | Catálogo de cursos da tela inicial e o curso escolhido (carrega antes dos outros scripts). Separa por curso o que fica salvo no navegador |
 | `public/index.html`, `app.js`, `style.css` | A página |
 | `public/complementares.js` | Tabela das atividades complementares (resolução do colegiado). Para atualizar, edite este arquivo |
-| `public/planejamento.js` | Oferta de turmas por semestre (código de horário do SIGAA e vagas) e áreas das disciplinas do gráfico de desempenho. Para um semestre novo, acrescente uma chave em `OFERTAS`. A conferência semanal com o SIGAA atualiza horários e datas pelo banco, por cima deste arquivo |
+| `public/planejamento.js` | Por curso (`POR_CURSO`): oferta de turmas por semestre (código de horário do SIGAA e vagas) e áreas das disciplinas do gráfico de desempenho. Para um semestre novo, acrescente uma chave em `OFERTAS`. A conferência semanal com o SIGAA atualiza horários e datas pelo banco, por cima deste arquivo |
 | `public/missoes.js` | Primeiros passos: um broto no canto da tela cresce a cada missão e vira a árvore do logotipo (`img/arvore-tads.png`) no fim; as oito missões (pré-requisitos, o que libera, ementa, optativas, horas complementares, marcar cursadas, planejar, baixar o mural) surgem uma de cada vez num cartão, com um ponto discreto onde tocar, e se completam sozinhas quando a pessoa faz a ação; progresso em `localStorage` (`grade_missoes`), cada missão feita conta `acao:missao_<id>` |
 | `public/plano.js` | Mural da matrícula (encaixe de turmas, choques, imagem PNG) e gráfico de desempenho por área |
 | `public/sw.js`, `public/manifest.webmanifest` | PWA: service worker (cache e modo offline) e manifesto do app. A constante `VERSAO` do `sw.js` deve acompanhar o `?v=` dos arquivos |
