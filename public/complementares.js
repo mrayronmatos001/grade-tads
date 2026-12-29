@@ -1,5 +1,5 @@
 // =====================================================================
-// Atividades complementares do TADS/UFRN
+// Atividades complementares do TADS/UFRN (e, no fim, as do BTI)
 // Fonte: tabela da Resolução nº 01/2019 do Colegiado do Curso
 // (alterada pela Resolução nº 01/2021), publicada no SIGAA.
 //
@@ -77,5 +77,60 @@ window.ATIVIDADES_COMPLEMENTARES = [
   },
 ];
 
-// a tabela acima é a do TADS; os outros cursos ainda não têm a resolução cadastrada
-if (window.CURSO && window.CURSO.codigo !== 'TADS') window.ATIVIDADES_COMPLEMENTARES = [];
+// fonte mostrada embaixo da tabela
+window.FONTE_COMPLEMENTARES = {
+  texto: 'Resolução nº 01/2019 do Colegiado do Curso (alterada pela nº 01/2021).',
+  link: 'https://sigaa.ufrn.br/sigaa/public/curso/documentos.jsf?lc=pt_BR&id=94598200&idTipo=3',
+};
+
+// ---------------------------------------------------------------------
+// BTI/UFRN: Resolução nº 01/2019-BTI, de 24/04/2019 (140 h no curso).
+// valor = texto da carga de cada atividade, quando não cabe em chi/por;
+// tetoTexto = máximo escrito como na resolução (por semestre e no total).
+// ---------------------------------------------------------------------
+const PRATICA_BTI = (d) => ({ d, chi: 10, por: 'mes', teto: 80, tetoTexto: '40 h por semestre, 80 h no curso' });
+const ATIVIDADES_BTI = [
+  {
+    artigo: 'Art. 6º', titulo: 'Atividades técnicas ou de iniciação à prática profissional', itens: [
+      PRATICA_BTI('Iniciação científica, voluntária ou remunerada'),
+      PRATICA_BTI('Participação em projeto de extensão, voluntária ou remunerada'),
+      PRATICA_BTI('Apoio técnico, voluntário ou remunerado (só com atividades de TI)'),
+      PRATICA_BTI('Trabalho (só com atividades de TI)'),
+      PRATICA_BTI('Estágio não obrigatório, voluntário ou remunerado (só com atividades de TI)'),
+      PRATICA_BTI('Monitoria, tutoria ou PET, voluntária ou remunerada, em cursos de graduação ou técnico, presencial ou a distância'),
+      PRATICA_BTI('Participação em empresa júnior'),
+      PRATICA_BTI('Proponente ou sócio de empresa'),
+    ],
+  },
+  {
+    artigo: 'Art. 7º', titulo: 'Atividades acadêmicas (por evento)', itens: [
+      { d: 'Participação em palestra, seminário, minicurso ou evento científico parecido', valor: '2 h ou a do certificado', teto: 30, tetoTexto: '10 h por evento, 30 h no curso' },
+      { d: 'Apresentação de palestra, seminário, minicurso ou evento científico parecido', chi: 20, por: 'item', teto: 80, tetoTexto: '40 h por semestre, 80 h no curso' },
+      { d: 'Participação em congresso ou evento científico parecido', chi: 20, por: 'item', teto: 80, tetoTexto: '40 h por semestre, 80 h no curso' },
+      { d: 'Organização de congresso ou evento científico parecido', chi: 20, por: 'item', teto: 80, tetoTexto: '40 h por semestre, 80 h no curso' },
+      { d: 'Apresentação de trabalho em congresso ou evento científico parecido', teto: 20,
+        niveis: [['Local', 10], ['Nacional', 15], ['Internacional', 20]] },
+      { d: 'Publicação de trabalho em congresso ou evento científico parecido', teto: 80,
+        niveis: [['Local', 30], ['Nacional', 50], ['Internacional', 80]] },
+      { d: 'Registro de software em órgão competente', chi: 80, por: 'item', teto: 80 },
+      { d: 'Representação estudantil (centro, departamento, colegiado ou diretório acadêmico), por reunião', chi: 2, por: 'item', teto: 20 },
+      { d: 'Participação em competições', chi: 20, por: 'item', teto: 80 },
+      { d: 'Prêmios e títulos', chi: 20, por: 'item', teto: 80 },
+    ],
+  },
+  {
+    artigo: 'Art. 9º', titulo: 'Mobilidade nacional e internacional', itens: [
+      { d: 'Mobilidade nacional ou internacional (mínimo de 1 semestre letivo)', valor: '40 h por semestre', teto: 80 },
+    ],
+  },
+];
+
+// cada curso usa a tabela da sua resolução
+if (window.CURSO && window.CURSO.codigo === 'BTI') {
+  window.ATIVIDADES_COMPLEMENTARES = ATIVIDADES_BTI;
+  window.FONTE_COMPLEMENTARES = {
+    texto: 'Resolução nº 01/2019-BTI, de 24/04/2019. Atividades práticas valem a partir de 1 mês, contam só depois do ingresso no BTI e são homologadas pela coordenação.',
+  };
+} else if (window.CURSO && window.CURSO.codigo !== 'TADS') {
+  window.ATIVIDADES_COMPLEMENTARES = [];
+}

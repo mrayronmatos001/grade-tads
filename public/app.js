@@ -592,6 +592,7 @@ async function iniciar() {
 // ---------------------------------------------------------------------
 const UNIDADE_COMP = { mes: '/mês', item: '' };
 function valorAtividade(item) {
+  if (item.valor) return item.valor;
   if (item.por === 'total') return 'carga do curso';
   if (item.por === 'dobro') return '2× a carga';
   if (item.por === 'metade') return '½ da carga';
@@ -607,9 +608,18 @@ function htmlAtividade(item, grupo) {
     <span class="comp-desc">${esc(item.d)}${niveis}</span>
     <span class="comp-lado">
       ${item.niveis ? '' : `<b class="comp-valor">${valorAtividade(item)}</b>`}
-      <span class="comp-teto">máx. ${item.teto} h</span>
+      <span class="comp-teto">${item.tetoTexto ? `máx. ${esc(item.tetoTexto)}` : `máx. ${item.teto} h`}</span>
     </span>
   </li>`;
+}
+
+// fonte da tabela de complementares do curso escolhido
+function htmlFonteComplementares() {
+  const f = window.FONTE_COMPLEMENTARES || {};
+  const onde = f.link
+    ? `Na dúvida, vale o texto oficial nos <a href="${esc(f.link)}" target="_blank" rel="noopener">documentos do curso no SIGAA</a>.`
+    : 'Na dúvida, vale o texto oficial: confira com a coordenação do curso.';
+  return `${esc(f.texto || '')} ${onde}`;
 }
 
 // seção recolhível da grade completa, logo abaixo das optativas
@@ -654,8 +664,7 @@ function htmlComplementares(estrutura) {
           <ul class="comp-lista">${g.itens.map((item) => htmlAtividade(item, g)).join('')}</ul>
         </details>`).join('')}
         <p class="comp-vazio" hidden>Nenhuma atividade encontrada.</p>
-        <p class="comp-fonte">Resolução nº 01/2019 do Colegiado do Curso (alterada pela nº 01/2021).
-          Na dúvida, vale o texto oficial nos <a href="https://sigaa.ufrn.br/sigaa/public/curso/documentos.jsf?lc=pt_BR&amp;id=94598200&amp;idTipo=3" target="_blank" rel="noopener">documentos do curso no SIGAA</a>.</p>
+        <p class="comp-fonte">${htmlFonteComplementares()}</p>
       </div>
     </details>`;
 }
@@ -717,8 +726,7 @@ function mostrarComplementares() {
         </details>`;
       }).join('')}
       <p class="comp-vazio" hidden>Nenhuma atividade encontrada.</p>
-      <p class="comp-fonte">Resolução nº 01/2019 do Colegiado do Curso (alterada pela nº 01/2021).
-        Na dúvida, vale o texto oficial nos <a href="https://sigaa.ufrn.br/sigaa/public/curso/documentos.jsf?lc=pt_BR&amp;id=94598200&amp;idTipo=3" target="_blank" rel="noopener">documentos do curso no SIGAA</a>.</p>
+      <p class="comp-fonte">${htmlFonteComplementares()}</p>
     </section>`;
 
   const cartoes = [...document.querySelectorAll('.comp-grupo')];

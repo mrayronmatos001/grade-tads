@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.50.1 — 29/12/2026
+
+- **Horas complementares do BTI**: a tabela da Resolução nº 01/2019-BTI entrou no site, com a busca. São três grupos: atividades práticas (10 h por mês, até 40 h por semestre e 80 h no curso), atividades acadêmicas por evento (com os valores local, nacional e internacional) e mobilidade (40 h por semestre, até 80 h). A nota embaixo da tabela mostra a resolução de cada curso.
+
 ## 2.50.0 — 29/12/2026
 
 - **Novo curso: Bacharelado em Tecnologia da Informação (IMD/UFRN), formação generalista, noturno.** Aparece na tela inicial, em Cursos da UFRN, com a logo do BTI. Ao trocar de curso a página recarrega com a grade, as turmas e as marcações daquele curso.
