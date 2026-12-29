@@ -1571,6 +1571,10 @@ body.com-detalhe { padding-bottom: 150px; }
 .opt-nota { margin: 0; font-size: 0.85rem; color: var(--tinta-suave); }
 .opt-grupo { margin: 16px 0 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--tinta-suave); }
 .opt-lista { list-style: none; margin: 0; padding: 0; columns: 3 240px; column-gap: 32px; }
+/* optativas separadas por área, cada uma recolhível */
+.opt-area + .opt-area { margin-top: 8px; }
+.opt-corpo > .opt-area:first-child { margin-top: 2px; }
+.opt-area .opt-lista { padding: 0 18px 10px; }
 .opt-lista li {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
   padding: 7px 0; border-bottom: 1px solid var(--linha);

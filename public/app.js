@@ -2051,18 +2051,29 @@ function textoRequisitos(texto) {
   return lerGrupos(texto).map((g) => g.map((c) => bonito(nomeDe(c))).join(' ou ')).join(' e ');
 }
 
-// optativas da grade: barra fechada embaixo do mapa; ao abrir, lista simples
-// em dois grupos (do curso e de outros departamentos)
+// optativas da grade: barra fechada embaixo do mapa; ao abrir, uma seção por
+// área (as mesmas do gráfico de desempenho, em public/planejamento.js)
+const ORDEM_AREAS = ['Programação', 'Engenharia de Software', 'Dados e IA', 'Infraestrutura e Sistemas', 'Matemática e Estatística', 'Formação geral'];
+function areaDaDisciplina(codigo) {
+  const areas = window.PLANEJAMENTO?.AREAS || {};
+  return Object.keys(areas).find((a) => areas[a].includes(codigo)) || 'Formação geral';
+}
 function htmlOptativas(estrutura) {
   const lista = (opcoes.optativas || {})[estrutura] || [];
   if (!lista.length) return '';
   const det = (opcoes.detalhes || {})[estrutura];
   const minimo = det ? det.credito_optativas * 15 : null;
-  const grupos = [
-    ['Do curso', lista.filter((o) => o.codigo.startsWith(CURSO.prefixo))],
-    ['De outros departamentos', lista.filter((o) => !o.codigo.startsWith(CURSO.prefixo))],
-  ].filter(([, itens]) => itens.length);
+  const porArea = {};
+  lista.forEach((o) => (porArea[areaDaDisciplina(o.codigo)] ||= []).push(o));
+  const grupos = [...ORDEM_AREAS, ...Object.keys(porArea).filter((a) => !ORDEM_AREAS.includes(a))]
+    .filter((a) => porArea[a]?.length).map((a) => [a, porArea[a]]);
   const semInformacao = lista.some((o) => OPTATIVAS_FORA_DO_PPC.has(o.codigo));
+  const item = (o) => {
+    const req = textoRequisitos(o.prerequisitos);
+    const asterisco = OPTATIVAS_FORA_DO_PPC.has(o.codigo) ? ' <span class="opt-asterisco" title="Criada depois do PPC: confira o pré-requisito no SIGAA">*</span>' : '';
+    // tocar abre o painel da disciplina, igual aos cartões do mapa
+    return `<li><button type="button" class="opt-item" data-ver-opt="${esc(o.codigo)}" data-dica="Ver ementa e detalhes"><span class="opt-nome"><span class="opt-nome-texto">${esc(bonito(o.nome))}</span>${asterisco}${req ? `<small class="opt-req">requer ${esc(req)}</small>` : ''}</span><span class="opt-horas">${horasDe(o.creditos)} h</span></button></li>`;
+  };
   return `
     <details class="optativas" id="secao-optativas" data-estrutura="${esc(estrutura)}">
       <summary>
@@ -2071,14 +2082,15 @@ function htmlOptativas(estrutura) {
         <svg class="comp-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
       </summary>
       <div class="opt-corpo">
-        ${grupos.map(([titulo, itens]) => `
-          <h4 class="opt-grupo">${titulo}</h4>
-          <ul class="opt-lista">${itens.map((o) => {
-            const req = textoRequisitos(o.prerequisitos);
-            const asterisco = OPTATIVAS_FORA_DO_PPC.has(o.codigo) ? ' <span class="opt-asterisco" title="Criada depois do PPC: confira o pré-requisito no SIGAA">*</span>' : '';
-            // tocar abre o painel da disciplina, igual aos cartões do mapa
-            return `<li><button type="button" class="opt-item" data-ver-opt="${esc(o.codigo)}" data-dica="Ver ementa e detalhes"><span class="opt-nome"><span class="opt-nome-texto">${esc(bonito(o.nome))}</span>${asterisco}${req ? `<small class="opt-req">requer ${esc(req)}</small>` : ''}</span><span class="opt-horas">${horasDe(o.creditos)} h</span></button></li>`;
-          }).join('')}</ul>`).join('')}
+        ${grupos.map(([area, itens]) => `
+          <details class="comp-grupo opt-area">
+            <summary>
+              <span class="comp-titulo">${esc(area)}</span>
+              <span class="comp-conta">${plural(itens.length, 'optativa', 'optativas')}</span>
+              <svg class="comp-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </summary>
+            <ul class="opt-lista">${itens.map(item).join('')}</ul>
+          </details>`).join('')}
         ${semInformacao ? '<p class="opt-rodape"><span class="opt-asterisco">*</span> criada depois do PPC: confira o pré-requisito no SIGAA</p>' : ''}
       </div>
     </details>`;

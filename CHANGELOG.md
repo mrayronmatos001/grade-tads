@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.51.0 — 29/12/2026
+
+- **Optativas separadas por área**: na grade completa, as optativas agora ficam em seções recolhíveis por área (Programação, Engenharia de Software, Dados e IA, Infraestrutura e Sistemas, Matemática e Estatística e Formação geral), cada uma com a contagem. As áreas são as mesmas do gráfico de desempenho, definidas por curso em `public/planejamento.js`. Antes a lista era dividida só entre "do curso" e "de outros departamentos".
+
 ## 2.50.2 — 29/12/2026
 
 - **Cadeia de pré-requisitos sem barra de rolagem**: com quatro etapas, a cadeia passava da largura do cartão, cortava a disciplina escolhida e mostrava uma barra embaixo. Agora as colunas e o espaço entre elas encolhem para caber; a cadeia só rola se não couber nem com as colunas no mínimo (150 px). No celular, nada muda.
