@@ -2001,7 +2001,7 @@ function desenharCadeia(ctx, dados) {
       <svg class="ligacoes" aria-hidden="true"></svg>
       ${diretos.length ? colunas.join('') : colunas[colunas.length - 1]}
     </div></div>
-    <p class="dica-clique">${diretos.length ? 'Toque numa disciplina para ver a cadeia dela, ou na sua escolha (em verde) para ver a ementa.' : 'Toque na disciplina para ver a ementa.'}</p>`;
+    <p class="dica-clique">${diretos.length ? 'Toque numa disciplina para ver a cadeia dela, ou na sua escolha (em destaque) para ver a ementa.' : 'Toque na disciplina para ver a ementa.'}</p>`;
 }
 
 // ---------------------------------------------------------------------
@@ -2512,7 +2512,7 @@ window.abrirDetalheDisciplina = (estrutura, codigo) => {
   abrirDetalhe(null, codigo, null, estrutura);
 };
 
-// Pré-requisitos e O que libera: a disciplina escolhida (em verde) abre o painel dela
+// Pré-requisitos e O que libera: a disciplina escolhida (em destaque) abre o painel dela
 document.addEventListener('click', (e) => {
   const alvo = e.target.closest('[data-ver-detalhe]');
   if (alvo) window.abrirDetalheDisciplina(alvo.dataset.estrutura, alvo.dataset.verDetalhe);

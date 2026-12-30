@@ -1754,8 +1754,8 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
    Ciclo de toques, mural da matrícula e desempenho ("O que posso cursar")
    ===================================================================== */
 .trilha .etiqueta.planejada span {
-  background: color-mix(in srgb, var(--azul-ufrn) 14%, var(--folha));
-  border-color: var(--azul-ufrn); border-style: solid;
+  background: color-mix(in srgb, var(--plano, var(--azul-ufrn)) 14%, var(--folha));
+  border-color: var(--plano, var(--azul-ufrn)); border-style: solid;
 }
 .trilha .etiqueta.planejada code { color: var(--tinta); }
 .trilha .etiqueta.planejada .estado { color: var(--foco); }
@@ -1903,7 +1903,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 }
 
 /* legenda dos toques e períodos concluídos ("O que posso cursar") */
-.dica-ponto.plano { background: var(--azul-ufrn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--azul-ufrn) 22%, transparent); }
+.dica-ponto.plano { background: var(--plano, var(--azul-ufrn)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--plano, var(--azul-ufrn)) 22%, transparent); }
 .concluidas .dica-mapa { margin: 0 0 14px; padding-left: 3px; }
 .etapa-alternar {
   display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; vertical-align: 1px;
@@ -2124,7 +2124,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .trilha .etiqueta.bloqueada span { opacity: 1; background: transparent; border-color: transparent; }
 .trilha .etiqueta.bloqueada b, .trilha .etiqueta.bloqueada code { color: var(--tinta-suave); opacity: 0.6; }
 .trilha .etiqueta.bloqueada:hover b { opacity: 0.85; }
-.trilha .etiqueta.planejada span { background: color-mix(in srgb, var(--azul-ufrn) 13%, var(--folha)); border-color: color-mix(in srgb, var(--azul-ufrn) 55%, transparent); }
+.trilha .etiqueta.planejada span { background: color-mix(in srgb, var(--plano, var(--azul-ufrn)) 13%, var(--folha)); border-color: color-mix(in srgb, var(--plano, var(--azul-ufrn)) 55%, transparent); }
 .trilha .etiqueta.conflito span { background: color-mix(in srgb, var(--erro) 6%, var(--folha)); border-color: color-mix(in srgb, var(--erro) 55%, transparent); }
 .trilha .etiqueta.sem-turma .estado { color: var(--tinta-suave); font-weight: 600; }
 .trilha .etiqueta { position: relative; }
@@ -2136,7 +2136,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .legenda-trilha small { color: var(--tinta-suave); font-size: 0.76rem; margin-left: 2px; }
 .leg-cartao { width: 16px; height: 12px; border-radius: 4px; border: 1px solid var(--linha); flex: none; }
 .leg-cartao.conc { background: color-mix(in srgb, var(--menta) 22%, var(--folha)); border-color: color-mix(in srgb, var(--menta) 55%, transparent); }
-.leg-cartao.plan { background: color-mix(in srgb, var(--azul-ufrn) 13%, var(--folha)); border-color: color-mix(in srgb, var(--azul-ufrn) 55%, transparent); }
+.leg-cartao.plan { background: color-mix(in srgb, var(--plano, var(--azul-ufrn)) 13%, var(--folha)); border-color: color-mix(in srgb, var(--plano, var(--azul-ufrn)) 55%, transparent); }
 .leg-cartao.lib { background: var(--folha); border-color: color-mix(in srgb, var(--menta) 60%, var(--linha)); }
 .leg-cartao.bloq { background: transparent; border-style: dashed; opacity: 0.6; }
 .concluidas-topo .info-botao { margin-left: 8px; }
@@ -2226,7 +2226,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 }
 
 /* horas das optativas que o aluno vai cursar (no mural), somadas em azul */
-#horasOptativas .horas-plano { color: var(--azul-ufrn); font-weight: 700; }
+#horasOptativas .horas-plano { color: var(--plano, var(--azul-ufrn)); font-weight: 700; }
 #horasOptativas[data-dica] { cursor: help; }
 
 /* painel: aviso de que o navegador do administrador fica fora das métricas */
@@ -3175,3 +3175,57 @@ html { -webkit-tap-highlight-color: transparent; }
 .adm-anexos a:hover { border-color: var(--foco); }
 .adm-anexos img { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; background: #fff; }
 .adm-anexos small { color: var(--tinta-suave); }
+
+/* =====================================================================
+   Cores do BTI: os azuis da logo (ciano dos arcos, azul do bulbo, marinho
+   do "UFRN") no lugar dos verdes do TADS. Vale com <html data-curso="bti">.
+   ===================================================================== */
+:root[data-curso="bti"] {
+  --plano: #7a4fd6;   /* "vou cursar": violeta, para não confundir com o azul das concluídas */
+  --baoba: #0b47c4;
+  --baoba-texto: #0a3a9e;
+  --menta: #0fb4ee;
+  --menta-clara: #d4f1fd;
+  --marca-texto: #bde8fb;
+  --sublinhado: #0b47c4;
+  --certo: #0a63c9;
+  --arco: rgba(3, 196, 255, 0.22);
+  --papel: #f2f6fb;
+  --linha: #d8e2ee;
+  --verde-1: #0f8fe0;
+  --verde-2: #0b47c4;
+  --verde-3: #0aa7c9;
+  --verde-4: #2f7fe8;
+  --verde-5: #1d5fd6;
+  --verde-6: #0e7fb0;
+  --aurora-1: rgba(3, 196, 255, 0.26);
+  --aurora-2: rgba(11, 71, 196, 0.18);
+  --aurora-3: rgba(0, 48, 143, 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-curso="bti"]:not([data-tema="claro"]) {
+    --papel: #0b0f2e; --folha: #141a45; --linha: #252d63;
+    --baoba: #1d5fe0; --baoba-texto: #79d3ff; --sublinhado: #79d3ff; --certo: #79c8ff;
+    --menta: #2cc4f5; --marca-texto: rgba(3, 196, 255, 0.40); --arco: rgba(3, 196, 255, 0.16);
+    --verde-1: #4fc3ff; --verde-2: #79a8ff; --verde-3: #2dd4e6; --verde-4: #60a5fa; --verde-5: #5fb2ff; --verde-6: #7dd3fc;
+    --aurora-1: rgba(3, 196, 255, 0.24); --aurora-2: rgba(29, 95, 224, 0.30); --aurora-3: rgba(0, 48, 143, 0.40);
+  }
+}
+:root[data-curso="bti"][data-tema="escuro"] {
+  --papel: #0b0f2e; --folha: #141a45; --linha: #252d63;
+  --baoba: #1d5fe0; --baoba-texto: #79d3ff; --sublinhado: #79d3ff; --certo: #79c8ff;
+  --menta: #2cc4f5; --marca-texto: rgba(3, 196, 255, 0.40); --arco: rgba(3, 196, 255, 0.16);
+  --verde-1: #4fc3ff; --verde-2: #79a8ff; --verde-3: #2dd4e6; --verde-4: #60a5fa; --verde-5: #5fb2ff; --verde-6: #7dd3fc;
+  --aurora-1: rgba(3, 196, 255, 0.24); --aurora-2: rgba(29, 95, 224, 0.30); --aurora-3: rgba(0, 48, 143, 0.40);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-curso="bti"]:not([data-tema="claro"]) { --plano: #b69cff; }
+  :root[data-curso="bti"]:not([data-tema="claro"]) .trilha .etiqueta.concluida span { border-color: #4fcfff; }
+  :root[data-curso="bti"]:not([data-tema="claro"]) .trilha .etiqueta.concluida span::after { color: #9be2ff; }
+  :root[data-curso="bti"]:not([data-tema="claro"]) .trilha .etiqueta.planejada span { background: color-mix(in srgb, #9b7bff 26%, var(--folha)); border-color: #b69cff; }
+}
+:root[data-curso="bti"][data-tema="escuro"] { --plano: #b69cff; }
+:root[data-curso="bti"][data-tema="escuro"] .trilha .etiqueta.concluida span { border-color: #4fcfff; }
+:root[data-curso="bti"][data-tema="escuro"] .trilha .etiqueta.concluida span::after { color: #9be2ff; }
+:root[data-curso="bti"][data-tema="escuro"] .trilha .etiqueta.planejada span { background: color-mix(in srgb, #9b7bff 26%, var(--folha)); border-color: #b69cff; }
+

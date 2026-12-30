@@ -29,6 +29,7 @@
           historico: 'TECNOLOGIA DA INFORMA[ÇC][ÃA]O',
           prefixo: 'IMD',
           exemplos: { exige: 'IMD0039', libera: 'IMD1012' },
+          corTema: '#0b47c4',
         },
       ],
     },
@@ -46,6 +47,11 @@
   // o que fica guardado no navegador é separado por curso; o TADS mantém
   // as chaves de antes, para ninguém perder o que já marcou
   window.chaveCurso = (base) => (atual.codigo === 'TADS' ? base : `${base}:${atual.id}`);
+
+  // cores do curso (o tema do BTI fica em style.css, em :root[data-curso="bti"])
+  if (atual.codigo === 'TADS') delete document.documentElement.dataset.curso;
+  else document.documentElement.dataset.curso = atual.codigo.toLowerCase();
+  if (atual.corTema) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', atual.corTema);
 
   // logotipo do curso no topo, antes de a página terminar de carregar
   const logo = document.querySelector('.marca img');

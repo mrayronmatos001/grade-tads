@@ -19,8 +19,9 @@ const AREAS = [
 
 // cursos que podem aparecer no banner (?c=BTI); sem c, é o TADS
 const CURSOS = {
-  TADS: { sigla: 'TADS', nome: 'Análise e Desenvolvimento de Sistemas' },
-  BTI: { sigla: 'BTI', nome: 'Tecnologia da Informação' },
+  // cor e corEscura: as do logotipo de cada curso
+  TADS: { sigla: 'TADS', nome: 'Análise e Desenvolvimento de Sistemas', cor: '#457e51', corEscura: '#36673f' },
+  BTI: { sigla: 'BTI', nome: 'Tecnologia da Informação', cor: '#0b47c4', corEscura: '#0a3a9e' },
 };
 const cursoDe = (c) => CURSOS[String(c || '').toUpperCase()] || CURSOS.TADS;
 
@@ -116,11 +117,11 @@ async function gerarBanner({ media, notas, curso = CURSOS.TADS }) {
   }, [
     el('div', { position: 'absolute', left: 64, top: 64, width: 560, flexDirection: 'column' }, [
       el('div', { fontFamily: 'Sora', fontWeight: 800, fontSize: 48, color: '#1e1457', lineHeight: 1.05 }, 'Meu desempenho'),
-      el('div', { fontFamily: 'Sora', fontWeight: 800, fontSize: 48, color: '#457e51', lineHeight: 1.05, marginTop: 4 }, `no ${curso.sigla} · UFRN`),
+      el('div', { fontFamily: 'Sora', fontWeight: 800, fontSize: 48, color: curso.cor, lineHeight: 1.05, marginTop: 4 }, `no ${curso.sigla} · UFRN`),
       el('div', { fontSize: 21, fontWeight: 500, color: '#5a5f80', marginTop: 16, lineHeight: 1.35 }, 'Média por área, de 0 a 10'),
       el('div', { alignItems: 'flex-end', marginTop: 44 }, [
         el('div', { fontFamily: 'Sora', fontWeight: 800, fontSize: 120, color: '#1e1457', lineHeight: 1 }, fmt(media)),
-        el('div', { fontWeight: 700, fontSize: 22, color: '#36673f', marginLeft: 18, marginBottom: 18, letterSpacing: 2 }, 'MÉDIA GERAL'),
+        el('div', { fontWeight: 700, fontSize: 22, color: curso.corEscura, marginLeft: 18, marginBottom: 18, letterSpacing: 2 }, 'MÉDIA GERAL'),
       ]),
       destaque ? el('div', { fontSize: 24, fontWeight: 700, color: '#1e1457', marginTop: 18, lineHeight: 1.3 },
         `Destaque: ${destaque[0]} (${fmt(destaque[1])})`) : el('div', {}, ''),
@@ -129,7 +130,7 @@ async function gerarBanner({ media, notas, curso = CURSOS.TADS }) {
       { src: `data:image/svg+xml;base64,${Buffer.from(svgRadar(notas, media)).toString('base64')}`, width: 340, height: 340 }),
     ...rotulos,
     el('div', { position: 'absolute', left: 64, right: 64, bottom: 40, borderTop: '2px solid #d5e0da', paddingTop: 18, justifyContent: 'space-between', alignItems: 'center' }, [
-      el('div', { fontFamily: 'Sora', fontWeight: 800, fontSize: 26, color: '#36673f' }, 'grade-tads.vercel.app'),
+      el('div', { fontFamily: 'Sora', fontWeight: 800, fontSize: 26, color: curso.corEscura }, 'grade-tads.vercel.app'),
       el('div', { fontSize: 19, fontWeight: 500, color: '#5a5f80' }, `${curso.nome} · UFRN`),
     ]),
   ]);

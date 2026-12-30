@@ -6,6 +6,8 @@
 (() => {
   const P = window.PLANEJAMENTO;
   const SIGLA = window.CURSO?.sigla || 'TADS';
+  // cores fixas da imagem baixada (sempre no tema claro), as do logotipo do curso
+  const COR_IMG = SIGLA === 'BTI' ? { cor: '#0b47c4', escura: '#0a3a9e' } : { cor: '#457e51', escura: '#36673f' };
   const DIAS = { 2: 'Seg', 3: 'Ter', 4: 'Qua', 5: 'Qui', 6: 'Sex', 7: 'Sáb' };
   // cada área tem uma cor e um ícone, usados no mural e no desempenho
   const VISUAL = {
@@ -598,7 +600,7 @@
     // faixa do topo
     g.fillStyle = '#1e1457'; g.font = fonte(800, 58, display);
     g.fillText('Meu desempenho', 80, 150);
-    g.fillStyle = '#457e51'; g.fillText(`no ${SIGLA} · UFRN`, 80, 222);
+    g.fillStyle = COR_IMG.cor; g.fillText(`no ${SIGLA} · UFRN`, 80, 222);
     g.fillStyle = '#5a5f80'; g.font = fonte(500, 26);
     g.fillText('Média por área, de 0 a 10, pesada pela carga horária', 80, 272);
 
@@ -637,7 +639,7 @@
     g.font = fonte(800, 64, display);
     g.fillStyle = '#1e1457'; g.fillText(geral == null ? '—' : fmt(geral), cx, cy + 14);
     g.font = fonte(700, 18);
-    g.fillStyle = '#36673f'; g.fillText('MÉDIA GERAL', cx, cy + 44);
+    g.fillStyle = COR_IMG.escura; g.fillText('MÉDIA GERAL', cx, cy + 44);
 
     // melhor área
     const melhor = areas.filter((a) => medias[a] != null && a !== 'Formação geral').sort((a, b) => medias[b] - medias[a])[0];
@@ -649,7 +651,7 @@
     // rodapé
     g.textAlign = 'left';
     g.fillStyle = '#d5e0da'; g.fillRect(80, 1180, W - 160, 2);
-    g.fillStyle = '#36673f'; g.font = fonte(700, 34, display);
+    g.fillStyle = COR_IMG.escura; g.font = fonte(700, 34, display);
     g.fillText('grade-tads.vercel.app', 80, 1245);
     g.fillStyle = '#5a5f80'; g.font = fonte(500, 22);
     g.fillText('Análise e Desenvolvimento de Sistemas · UFRN', 80, 1282);

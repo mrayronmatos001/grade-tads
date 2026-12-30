@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 2.52.0 — 29/12/2026
+
+- **Cores do BTI**: com o BTI escolhido, a página troca os verdes do TADS pelos azuis da logo do BTI (azul do bulbo nos botões e destaques, ciano dos arcos nas marcações e no fundo, marinho no tema escuro), nos temas claro e escuro. A cor é aplicada antes de a página aparecer, sem piscar verde.
+- No BTI, "vou cursar" fica em violeta, para não confundir com o azul das disciplinas concluídas.
+- A imagem do desempenho para baixar e o banner do LinkedIn usam a cor do curso.
+- A dica da cadeia diz "sua escolha (em destaque)" em vez de "(em verde)".
+
 ## 2.51.3 — 29/12/2026
 
 - **Ícones nos grupos de horas complementares**: cada grupo (iniciação profissional, docência, pesquisa, extensão, eventos, mobilidade…) tem ícone e cor, no mesmo visual das áreas das optativas, no TADS e no BTI.
