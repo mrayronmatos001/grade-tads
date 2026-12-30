@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.52.1 — 29/12/2026
+
+- **Primeiros passos do BTI com a lâmpada da logo**: no BTI, o broto que vira árvore deu lugar à lâmpada da logo do curso (`img/lampada-bti.png`). Ela começa apagada, sem cor; a cada missão ganha cor de baixo para cima (da rosca até os quadradinhos do topo) e, na última, acende, com brilho amarelo em volta e raios de luz. O cartão final diz "Sua lâmpada acendeu". O TADS continua com a árvore.
+
 ## 2.52.0 — 29/12/2026
 
 - **Cores do BTI**: com o BTI escolhido, a página troca os verdes do TADS pelos azuis da logo do BTI (azul do bulbo nos botões e destaques, ciano dos arcos nas marcações e no fundo, marinho no tema escuro), nos temas claro e escuro. A cor é aplicada antes de a página aparecer, sem piscar verde.

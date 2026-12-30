@@ -1,6 +1,7 @@
 // =====================================================================
 // Primeiros passos: um broto no canto da tela cresce a cada missão feita
-// e, no fim, vira a árvore do logotipo do TADS. As missões surgem uma de
+// e, no fim, vira a árvore do logotipo do TADS (no BTI, a lâmpada da logo,
+// que ganha cor a cada missão e acende no fim). As missões surgem uma de
 // cada vez num cartão; um ponto discreto mostra onde tocar. Cada missão
 // se completa sozinha quando a pessoa faz a ação de verdade. O progresso
 // fica só neste navegador.
@@ -12,6 +13,8 @@
   const temHistorico = () => { try { return !!localStorage.getItem((window.chaveCurso || ((c) => c))('grade_historico')); } catch { return false; } };
   // a árvore do fim é a do logotipo do TADS; nos outros cursos, só uma árvore
   const ARVORE = (window.CURSO?.codigo || 'TADS') === 'TADS' ? 'a árvore do TADS' : 'uma árvore';
+  // no BTI, no lugar do broto, a lâmpada da logo do BTI, que ganha cor e no fim acende
+  const LAMPADA = window.CURSO?.codigo === 'BTI';
   const visivel = (el) => !!el && el.offsetParent !== null;
   // o primeiro que aparece na tela (senão, o primeiro da página)
   const naTela = (sel) => {
@@ -127,6 +130,15 @@
     <span class="broto-arvore" aria-hidden="true"></span>
     <span class="broto-brilho" aria-hidden="true"></span>`;
 
+  // a lâmpada da logo do BTI: aparece apagada (só o contorno, bem clara) e, a cada
+  // missão, ganha cor de baixo para cima; no fim, acende (brilho e raios de luz)
+  const SVG_LAMPADA = `
+    <span class="lamp-halo" aria-hidden="true"></span>
+    <svg class="lamp-raios" viewBox="0 0 62 62" aria-hidden="true"><path d="M12.0 25.0L7.0 25.0" pathLength="10"/><path d="M14.5 15.5L10.2 13.0" pathLength="10"/><path d="M21.5 8.5L19.0 4.2" pathLength="10"/><path d="M31.0 6.0L31.0 1.0" pathLength="10"/><path d="M40.5 8.5L43.0 4.2" pathLength="10"/><path d="M47.5 15.5L51.8 13.0" pathLength="10"/><path d="M50.0 25.0L55.0 25.0" pathLength="10"/></svg>
+    <span class="lamp-img lamp-apagada" aria-hidden="true"></span>
+    <span class="lamp-img lamp-cor" aria-hidden="true"></span>
+    <span class="broto-brilho" aria-hidden="true"></span>`;
+
   let area = null, broto = null, cartao = null, ponto = null, rolar = null, foco = null;
 
   function montar() {
@@ -136,10 +148,11 @@
       <section class="missao-cartao" aria-live="polite" aria-label="Missão" hidden></section>
       <button type="button" class="broto" id="broto">
         <svg class="broto-anel" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/><circle class="broto-anel-cheio" cx="30" cy="30" r="28" pathLength="100"/></svg>
-        ${SVG_BROTO}
+        ${LAMPADA ? SVG_LAMPADA : SVG_BROTO}
       </button>`;
     document.body.append(area);
     broto = area.querySelector('.broto');
+    broto.classList.toggle('lampada', LAMPADA);
     cartao = area.querySelector('.missao-cartao');
     ponto = document.createElement('span');
     ponto.className = 'missao-ponto';
@@ -178,12 +191,14 @@
     broto.style.setProperty('--h', (8 + s5 * 4.8).toFixed(1));
     broto.style.setProperty('--topo', (0.8 + s5 * 0.07).toFixed(2));
     broto.style.setProperty('--grossura', (1.7 + s5 * 0.22).toFixed(2));
+    // lâmpada: quanto dela já tem cor, de baixo para cima (0 a 1)
+    broto.style.setProperty('--p', (s5 / 5).toFixed(3));
     broto.querySelectorAll('.broto-folha').forEach((f) => f.classList.toggle('on', Number(f.dataset.i) < Math.round(s5)));
     broto.querySelector('.broto-anel-cheio').style.strokeDasharray = `${(Math.min(n, TOTAL) / TOTAL) * 100} 100`;
     broto.dataset.n = n;
     broto.classList.toggle('arvore', n >= TOTAL);
     broto.setAttribute('aria-label', n >= TOTAL
-      ? `Primeiros passos completos: o broto virou ${ARVORE}`
+      ? (LAMPADA ? 'Primeiros passos completos: a lâmpada acendeu' : `Primeiros passos completos: o broto virou ${ARVORE}`)
       : `Primeiros passos: ${n} de ${TOTAL} missões. Toque para ver a missão.`);
     broto.dataset.dica = n >= TOTAL ? 'Primeiros passos completos' : `Primeiros passos · ${n} de ${TOTAL}`;
   }
@@ -505,8 +520,8 @@
       <div class="missao-cabeca"><span class="missao-rotulo">Primeiros passos completos</span>
         <button type="button" class="missao-fechar" aria-label="Fechar" data-dica="Fechar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
-      <p class="missao-titulo">Seu broto virou ${ARVORE}. Agora você já sabe usar tudo por aqui.</p>
-      <button type="button" class="missao-guardar">Guardar a árvore</button>`;
+      <p class="missao-titulo">${LAMPADA ? 'Sua lâmpada acendeu' : `Seu broto virou ${ARVORE}`}. Agora você já sabe usar tudo por aqui.</p>
+      <button type="button" class="missao-guardar">${LAMPADA ? 'Guardar a lâmpada' : 'Guardar a árvore'}</button>`;
     abrirCartao();
   }
 
