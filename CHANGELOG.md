@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 2.53.0 — 30/12/2026
+
+- **BTI noturno com as optativas que faltavam**: um aluno avisou que faltava a IMD1152 (Coleta e Raspagem de Dados), cursada em 2026.2. Conferindo com a estrutura curricular 03 do BTI noturno no SIGAA (portal público do curso, "Currículos"), faltavam **86 optativas**, que não estavam no Quadro 09 do PPC nem na lista de 2027.1 usada na primeira carga. Entre elas estão quase todas as de IA e dados (Aprendizado de Máquina, Aprendizado Profundo, Visão Computacional, PLN, IA Generativa, MLOps, Análise Visual de Dados…), as de IoT, CCNA1 e CCNA2, e as de inovação e empreendedorismo. O BTI passa de 240 para 326 optativas.
+  - Nomes, cargas horárias, pré-requisitos e ementas vêm das páginas públicas dos componentes no SIGAA. Nos pré-requisitos ficam só as disciplinas da grade, como na primeira carga.
+  - A CCNA3 (IMD0299) passa a exigir a CCNA2 (IMD0298), que agora está na grade.
+  - Novo `sql/curso_bti_noturno_optativas_sigaa.sql`, que o servidor roda sozinho uma vez depois da carga do BTI (`cursos.js` agora aceita cargas complementares, cada uma com a sua consulta de "já feito").
+  - As novas optativas entram nas áreas (Dados e IA, Infraestrutura e Sistemas, Engenharia de Software, Matemática e Estatística; as demais em Formação geral) em `public/planejamento.js`.
+
 ## 2.52.9 — 30/12/2026
 
 - **Contagem de acessos zerada**: a pedido do administrador, todas as contagens da tabela `uso_contagem` (visitas, abas, ações, cliques, caminhos e saídas, desde 31/10/2026) são apagadas, para recomeçar de forma limpa, já com o curso em cada contagem. O servidor (`uso.js`) faz isso uma única vez: a marca `zerado_2026_12_30` na nova tabela `uso_marco` impede de apagar de novo em outro deploy ou instância. As sugestões, os pedidos de curso, o registro da conferência com o SIGAA e a rede ignorada ficam.
