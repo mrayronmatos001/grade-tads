@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.53.3 — 30/12/2026
+
+- **"Sem turma" aos poucos de novo**: em "O que posso cursar", as optativas sem turma de cada área voltaram a aparecer aos poucos, como antes da separação por área. Primeiro aparece uma fileira, e "Ver mais N de X" mostra mais duas fileiras por vez. No fim, "Mostrar menos" volta a uma fileira. As concluídas e as marcadas para cursar ficam sempre à vista. O tamanho da fileira segue a tela: 4 cartões no computador, 2 no celular. Em áreas com uma fileira ou menos, o botão não aparece.
+
 ## 2.53.2 — 30/12/2026
 
 - **Nomes inteiros, sem "…"**: os cartões das disciplinas em "O que posso cursar" (obrigatórias e optativas) e no mapa da grade cortavam nomes longos com reticências, como "CCNA3 - Enterprise Networking, Security and…". Agora o nome aparece inteiro, e o cartão (e a linha dele) cresce o quanto precisar, mantendo todos da linha com a mesma altura. O mesmo vale para o nome do curso no topo, no celular, e para os nomes nas listas do painel do administrador. Só os blocos do mural da matrícula continuam limitados, porque o tamanho deles é o do horário da aula.

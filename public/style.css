@@ -1769,6 +1769,8 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .opt-sub { margin: 4px 0 8px; font-size: 0.8rem; font-weight: 700; color: var(--tinta-suave); }
 .opt-sub:not(:first-of-type) { margin-top: 16px; }
 .opt-oferta[hidden], .opt-demais[hidden] { display: none; }
+.opt-area-trilha .opt-mais { display: block; margin: 10px 14px 4px; font-size: 0.86rem; }
+.opt-area-trilha .opt-mais[hidden] { display: none; }
 /* "O que posso cursar": optativas por área, cada uma recolhível */
 .opt-areas { display: grid; gap: 8px; margin-top: 6px; }
 .opt-area-trilha > .etapa-itens { margin: 0 14px 14px; }
@@ -2200,6 +2202,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 @media (max-width: 720px) { .trilha .etiqueta span { min-height: 62px; } }
 /* altura mínima igual para todos; um nome longo aumenta o cartão (e a linha toda), sem cortar */
 .trilha .etiqueta { min-height: 76px; display: flex; }
+.trilha .etiqueta[hidden] { display: none; }
 .trilha .etiqueta span { min-height: 0; flex: 1; height: auto; }
 @media (max-width: 720px) { .trilha .etiqueta { min-height: 72px; } }
 

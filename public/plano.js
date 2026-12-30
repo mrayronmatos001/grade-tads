@@ -177,6 +177,42 @@
     // optativas: uma seção por área; dentro dela, primeiro as que têm turma
     // no período e depois as outras. A seção abre sozinha na primeira vez se
     // tiver alguma optativa marcada; depois fica como a pessoa deixar.
+    // "sem turma" aparece aos poucos: uma fileira e, a cada toque, mais duas.
+    // As concluídas e as marcadas para cursar ficam sempre à vista.
+    function paginarSemTurma(area, demais) {
+      const cartoes = [...demais.children];
+      const fixa = (el) => el.querySelector('input').checked || el.classList.contains('planejada');
+      // quantos cartões cabem numa fileira agora (a grade muda com a largura da tela)
+      const colunas = Math.max(1, (getComputedStyle(demais).gridTemplateColumns || '').split(' ').filter((c) => c && c !== 'none').length || 4);
+      const fixas = cartoes.filter(fixa).length;
+      const pedidas = Number(area.dataset.fileiras || 1);
+      // completa a fileira, para não sobrar cartão sozinho
+      const limite = Math.max(0, Math.ceil(Math.max(fixas, pedidas * colunas) / colunas) * colunas - fixas);
+      let vistos = 0;
+      cartoes.forEach((el) => {
+        if (fixa(el)) return;
+        el.hidden = vistos >= limite;
+        if (!el.hidden) vistos++;
+      });
+      const escondidas = cartoes.filter((el) => el.hidden).length;
+      let botao = area.querySelector('.opt-mais');
+      if (!botao) {
+        botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'link opt-mais';
+        demais.after(botao);
+        botao.addEventListener('click', () => {
+          const resta = [...demais.children].some((el) => el.hidden);
+          area.dataset.fileiras = resta ? String(Number(area.dataset.fileiras || 1) + 2) : '1';
+          paginarSemTurma(area, demais);
+          if (!resta) area.querySelector('.opt-sub-demais')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
+      }
+      const proximas = Math.min(escondidas, colunas * 2);
+      botao.textContent = escondidas ? `Ver mais ${proximas} de ${escondidas}` : 'Mostrar menos';
+      botao.hidden = demais.hidden || cartoes.length - fixas <= colunas;
+    }
+
     function separarOptativas(caixa) {
       const feita = (el) => (el.querySelector('input').checked ? 0 : 1);
       caixa.querySelectorAll('.opt-area-trilha').forEach((area) => {
@@ -195,6 +231,7 @@
         area.querySelector('.opt-sub-demais').hidden = !semTurma || !temTurmas;
         grupoOferta.hidden = !comTurma.length;
         demais.hidden = !semTurma;
+        paginarSemTurma(area, demais);
         area.querySelectorAll('.opt-sub-periodo').forEach((s) => { s.textContent = periodo; });
         const marcadas = todas.filter((el) => el.querySelector('input').checked || el.classList.contains('planejada')).length;
         area.querySelector('.comp-conta').textContent = [
@@ -204,6 +241,8 @@
         ].filter(Boolean).join(' · ');
         if (!area.dataset.iniciada) {
           area.dataset.iniciada = '1';
+          // ao abrir, recalcula a fileira (fechada, a grade não tem largura para medir)
+          area.addEventListener('toggle', () => { if (area.open) paginarSemTurma(area, demais); });
           if (marcadas) area.open = true;
         }
       });
