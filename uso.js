@@ -68,9 +68,12 @@ async function resumo() {
     LEFT JOIN uso_contagem u ON u.dia = d::date AND u.evento = 'visita'
     GROUP BY d ORDER BY d` });
   const mapa = await executar({ texto: `
-    SELECT EXTRACT(ISODOW FROM dia)::int AS dia_semana, hora, SUM(total)::int AS total
+    SELECT EXTRACT(ISODOW FROM dia)::int AS dia_semana, hora,
+           COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 7), 0)::int  AS d7,
+           COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 30), 0)::int AS d30,
+           SUM(total)::int                                                AS sempre
     FROM uso_contagem
-    WHERE evento = 'visita' AND dia > ${hoje} - 30
+    WHERE evento = 'visita'
     GROUP BY 1, 2` });
   const eventos = await executar({ texto: `
     SELECT evento, SUM(total)::int AS total

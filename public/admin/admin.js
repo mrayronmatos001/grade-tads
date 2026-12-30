@@ -273,9 +273,13 @@ function graficoDias(porDia) {
 }
 
 // mapa dia da semana × hora com legenda e pico
-function mapaSemana(mapaDados) {
+// período do mapa: últimos 7 dias, últimos 30 dias ou desde o começo da contagem
+const PERIODOS_MAPA = [['d7', '7 dias', 'últimos 7 dias'], ['d30', '30 dias', 'últimos 30 dias'], ['sempre', 'Sempre', 'desde o começo da contagem']];
+function mapaSemana(mapaDados, periodo = 'd30') {
   const grade = Array.from({ length: 7 }, () => Array(24).fill(0));
-  mapaDados.forEach((c) => { grade[c.dia_semana - 1][c.hora] += c.total; });
+  // (versões antigas do servidor mandavam só "total", dos últimos 30 dias)
+  mapaDados.forEach((c) => { grade[c.dia_semana - 1][c.hora] += (c[periodo] ?? c.total ?? 0); });
+  const rotuloPeriodo = PERIODOS_MAPA.find((p) => p[0] === periodo)[2];
   const max = Math.max(1, ...grade.flat());
   let pico = [0, 0];
   grade.forEach((l, i) => l.forEach((v, h) => { if (v > grade[pico[0]][pico[1]]) pico = [i, h]; }));
@@ -285,7 +289,7 @@ function mapaSemana(mapaDados) {
   }));
   const totFaixas = faixas.reduce((s, f) => s + f.total, 0);
   return `
-    <div class="adm-mapa" role="table" aria-label="Visitas por dia da semana e hora, últimos 30 dias">
+    <div class="adm-mapa" role="table" aria-label="Visitas por dia da semana e hora, ${rotuloPeriodo}">
       <span></span>${Array.from({ length: 24 }, (_, h) => `<span class="adm-mapa-hora">${h % 3 === 0 ? `${h}h` : ''}</span>`).join('')}
       ${grade.map((linha, i) => `<span class="adm-mapa-dia">${DIAS_SEMANA[i]}</span>${linha.map((v, h) =>
         `<span class="adm-mapa-cel${i === pico[0] && h === pico[1] ? ' pico' : ''}" style="--a:${v ? 0.15 + 0.85 * (v / max) : 0}"
@@ -510,8 +514,8 @@ function navegacaoHtml(itens, largura) {
 }
 
 function ligarFiltroPagina(caixa) {
-  caixa.querySelectorAll('.adm-filtro button').forEach((b) => b.addEventListener('click', () => {
-    caixa.querySelectorAll('.adm-filtro button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  caixa.querySelectorAll('.adm-filtro button[data-aba]').forEach((b) => b.addEventListener('click', () => {
+    caixa.querySelectorAll('.adm-filtro button[data-aba]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     const aba = b.dataset.aba;
     $('#mapaPagina').innerHTML = mapaPagina((navegacaoHtml.cliques || []).filter((c) => c.aba === aba), aba);
   }));
@@ -560,7 +564,11 @@ async function carregarUso() {
           <h3>Visitas por dia <span class="adm-chaves"><span><i style="background:var(--menta)"></i>celular</span><span><i style="background:#2563eb"></i>computador</span></span></h3>
           ${graficoDias(d.porDia)}
         </div>
-        <div class="adm-cartao-graf adm-largo"><h3>Quando usam <small>dia da semana × hora</small></h3>${mapaSemana(d.mapa)}</div>
+        <div class="adm-cartao-graf adm-largo"><h3>Quando usam <small>dia da semana × hora</small></h3>
+          <div class="adm-filtro" id="periodoMapa" role="group" aria-label="Período do mapa">
+            ${PERIODOS_MAPA.map(([v, r]) => `<button type="button" aria-pressed="${v === 'd30'}" data-periodo="${v}">${r}</button>`).join('')}
+          </div>
+          <div id="mapaSemana">${mapaSemana(d.mapa)}</div></div>
         <div class="adm-cartao-graf"><h3>Abas mais abertas <small>as 4 do menu</small></h3>${barraParticipacao(abas)}
           ${antes + depois ? `<h3 class="adm-sub">Pré-requisitos <small>qual lado veem</small></h3>
           <div class="adm-pilha"><i style="flex:${antes};background:var(--menta)" data-dica="Precisa antes: ${num(antes)} (${pct(antes, antes + depois)}%)"></i><i style="flex:${depois};background:#2563eb" data-dica="Libera depois: ${num(depois)} (${pct(depois, antes + depois)}%)"></i></div>
@@ -574,6 +582,10 @@ async function carregarUso() {
       ${navegacaoHtml(d.navegacao || [], Math.min(920, Math.max(300, caixa.clientWidth - 40)))}
       <p class="adm-uso-nota">Contagem anônima: só dia, hora, aba, ação ou item clicado e tipo de aparelho. Uma visita por sessão do navegador. Sem IP, cookie, identificador, posição do mouse ou texto digitado.</p>`;
     ligarFiltroPagina(caixa);
+    $('#periodoMapa').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      $('#periodoMapa').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $('#mapaSemana').innerHTML = mapaSemana(d.mapa, b.dataset.periodo);
+    }));
   } catch (e) {
     caixa.innerHTML = `<h2 id="tituloUso">Acessos</h2><p class="sug-status erro">${esc(e.message)}</p>`;
   }

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.52.3 — 30/12/2026
+
+- **Painel do administrador: período no "Quando usam"**: o mapa de dia da semana × hora ganhou os botões **7 dias**, **30 dias** (o padrão, como antes) e **Sempre** (desde o começo da contagem). O servidor (`uso.js`) agora manda as três somas de cada célula numa consulta só, e a troca de período é feita na página, sem nova chamada.
+
 ## 2.52.2 — 29/12/2026
 
 - **Lâmpada do BTI vetorizada**: a lâmpada dos primeiros passos agora é desenhada em SVG, traçada a partir da logo do BTI (com os mesmos três tons de azul), em vez da imagem PNG, e fica nítida em qualquer tamanho. Ao acender, o vidro se enche de amarelo e aparecem os raios, sem o brilho borrado por cima. A imagem `img/lampada-bti.png` saiu.
