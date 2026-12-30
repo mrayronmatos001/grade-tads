@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.53.2 — 30/12/2026
+
+- **Nomes inteiros, sem "…"**: os cartões das disciplinas em "O que posso cursar" (obrigatórias e optativas) e no mapa da grade cortavam nomes longos com reticências, como "CCNA3 - Enterprise Networking, Security and…". Agora o nome aparece inteiro, e o cartão (e a linha dele) cresce o quanto precisar, mantendo todos da linha com a mesma altura. O mesmo vale para o nome do curso no topo, no celular, e para os nomes nas listas do painel do administrador. Só os blocos do mural da matrícula continuam limitados, porque o tamanho deles é o do horário da aula.
+
 ## 2.53.1 — 30/12/2026
 
 - **"Sem turma" também quando a área não tem nenhuma com turma**: em "O que posso cursar", os rótulos "Com turma em …" e "Sem turma em …" só apareciam quando a área de optativas tinha dos dois tipos. Se nenhuma tinha turma, a área não dizia nada. Agora cada rótulo aparece sempre que há optativas daquele tipo, e o resumo da área fechada diz "nenhuma com turma". O "sem turma" só aparece quando as turmas do período já estão cadastradas, porque sem elas não dá para saber.

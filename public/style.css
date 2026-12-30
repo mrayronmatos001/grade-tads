@@ -777,8 +777,7 @@ button.no:hover { border-color: var(--menta); box-shadow: 0 0 0 3px color-mix(in
 .mapa-disc .chip-cod { font-size: 0.68rem; padding: 1px 7px; }
 .mapa-nome {
   font-weight: 600; font-size: 0.78rem; line-height: 1.25;
-  hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
 }
 .mapa-cred { font-size: 0.7rem; color: var(--tinta-suave); margin-top: auto; }
 
@@ -1251,7 +1250,6 @@ body.com-detalhe { padding-bottom: 150px; }
   .marca-texto strong { font-size: 1.05rem; padding-right: 112px; }
   #nomeCurso, .marca-texto > span:not(.cargas) {
     font-size: 0.78rem; padding-right: 112px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   /* etiquetas de carga horária: uma linha que desliza de lado */
   .cargas {
@@ -2195,17 +2193,15 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   height: 100%; min-height: 66px; box-sizing: border-box;
   grid-template-rows: 1fr auto; align-content: stretch;
 }
-.trilha .etiqueta b {
-  align-self: start;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
+.trilha .etiqueta b { align-self: start; overflow-wrap: break-word; }
 .trilha .etiqueta code, .trilha .etiqueta.concluida code, .trilha .etiqueta.planejada code { font-weight: 500; color: var(--tinta-suave); }
 .trilha .etiqueta.bloqueada span { border-color: color-mix(in srgb, var(--linha) 55%, transparent); background: transparent; }
 .trilha .etiqueta.concluida span::after { line-height: 1; }
 @media (max-width: 720px) { .trilha .etiqueta span { min-height: 62px; } }
-.trilha .etiqueta { height: 76px; }
-.trilha .etiqueta span { min-height: 0; }
-@media (max-width: 720px) { .trilha .etiqueta { height: 72px; } }
+/* altura mínima igual para todos; um nome longo aumenta o cartão (e a linha toda), sem cortar */
+.trilha .etiqueta { min-height: 76px; display: flex; }
+.trilha .etiqueta span { min-height: 0; flex: 1; height: auto; }
+@media (max-width: 720px) { .trilha .etiqueta { min-height: 72px; } }
 
 /* importação do histórico: os cartões se preenchem um a um e os períodos completos se fecham */
 .trilha .etiqueta.enchendo span {
@@ -3153,7 +3149,7 @@ html { -webkit-tap-highlight-color: transparent; }
   background: color-mix(in srgb, var(--menta) 16%, transparent);
 }
 .adm-rank-icone svg { width: 18px; height: 18px; fill: none; stroke: var(--baoba-texto); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.adm-rank-nome { font-size: 0.88rem; color: var(--tinta); line-height: 1.3; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-rank-nome { font-size: 0.88rem; color: var(--tinta); line-height: 1.3; min-width: 0; overflow-wrap: break-word; }
 .adm-rank-nome code { font-size: 0.74rem; color: var(--tinta-suave); margin-right: 8px; }
 .adm-rank li > b { font-family: var(--display); font-size: 1.05rem; color: var(--tinta); font-variant-numeric: tabular-nums; }
 .adm-rank-barra { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--tinta) 7%, transparent); overflow: hidden; }
