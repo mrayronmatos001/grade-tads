@@ -1431,20 +1431,37 @@ function etapasDaGrade(estrutura) {
 function htmlOptativasTrilha(estrutura) {
   const lista = (opcoes.optativas || {})[estrutura] || [];
   if (!lista.length) return '';
+  // uma seção recolhível por área (as mesmas da lista da grade e do desempenho);
+  // dentro de cada uma, plano.js põe primeiro as que têm turma no semestre
+  const porArea = {};
+  lista.forEach((c) => (porArea[areaDaDisciplina(c.codigo)] ||= []).push(c));
+  const grupos = [...ORDEM_AREAS, ...Object.keys(porArea).filter((a) => !ORDEM_AREAS.includes(a))]
+    .filter((a) => porArea[a]?.length).map((a) => [a, porArea[a]]);
   return `
     <section class="etapa etapa-opt">
       <div class="etapa-marco" aria-hidden="true"><span>+</span></div>
       <div class="etapa-corpo">
         <h4>Optativas <small id="horasOptativas"></small></h4>
-        <p class="opt-sub" hidden>Com turma em <span class="opt-sub-periodo"></span></p>
-        <div class="etapa-itens opt-oferta"></div>
-        <p class="opt-sub" hidden>Demais optativas</p>
-        <div class="etapa-itens opt-demais">
-          ${lista.map((c) => `
-            <label class="etiqueta etiqueta-opt" data-codigo="${c.codigo}" data-horas="${horasDe(c.creditos)}">
-              <input type="checkbox" name="concluidas" value="${c.codigo}">
-              <span><code>${c.codigo}</code><b>${esc(bonito(c.nome))}</b><em class="estado"></em></span>
-            </label>`).join('')}
+        <div class="opt-areas">
+          ${grupos.map(([area, itens]) => `
+          <details class="comp-grupo opt-area opt-area-trilha" style="--cor:${window.VISUAL_AREAS?.[area]?.cor || 'var(--baoba)'}">
+            <summary>
+              <span class="des-icone">${window.iconeArea?.(area) || ''}</span>
+              <span class="comp-titulo">${esc(area)}</span>
+              <span class="comp-conta">${plural(itens.length, 'optativa', 'optativas')}</span>
+              <svg class="comp-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            </summary>
+            <p class="opt-sub opt-sub-oferta" hidden>Com turma em <span class="opt-sub-periodo"></span></p>
+            <div class="etapa-itens opt-oferta"></div>
+            <p class="opt-sub opt-sub-demais" hidden>Sem turma em <span class="opt-sub-periodo"></span></p>
+            <div class="etapa-itens opt-demais">
+              ${itens.map((c) => `
+                <label class="etiqueta etiqueta-opt" data-codigo="${c.codigo}" data-horas="${horasDe(c.creditos)}">
+                  <input type="checkbox" name="concluidas" value="${c.codigo}">
+                  <span><code>${c.codigo}</code><b>${esc(bonito(c.nome))}</b><em class="estado"></em></span>
+                </label>`).join('')}
+            </div>
+          </details>`).join('')}
         </div>
       </div>
     </section>`;

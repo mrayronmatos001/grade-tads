@@ -25,7 +25,6 @@
     return 'Formação geral';
   }
   const corArea = (codigo) => VISUAL[areaDe(codigo)].cor;
-  const POR_VEZ = 8;   // demais optativas mostradas por toque em "Ver mais"
   const SEM_HORARIO = new Set(P.SEM_HORARIO || []);
 
   const guardado = {
@@ -113,7 +112,6 @@
       }
       return { choques: [...choques] };
     };
-    let mostrarDemais = 4;   // começa com uma fileira só
 
     const ctl = {
       tem: (codigo) => planejadas.has(codigo),
@@ -174,49 +172,37 @@
       },
     };
 
-    // optativas com turma no período ficam num grupo à parte, no topo
+    // optativas: uma seção por área; dentro dela, primeiro as que têm turma
+    // no período e depois as outras. A seção abre sozinha na primeira vez se
+    // tiver alguma optativa marcada; depois fica como a pessoa deixar.
     function separarOptativas(caixa) {
-      const grupoOferta = caixa.querySelector('.opt-oferta');
-      const demais = caixa.querySelector('.opt-demais');
-      if (!grupoOferta || !demais) return;
-      // concluídas primeiro; dentro de cada grupo, pela ordem do código
       const feita = (el) => (el.querySelector('input').checked ? 0 : 1);
-      const todas = [...caixa.querySelectorAll('.etiqueta-opt')]
-        .sort((a, b) => feita(a) - feita(b) || a.dataset.codigo.localeCompare(b.dataset.codigo));
-      const comTurma = todas.filter((el) => turmasDe(el.dataset.codigo).length);
-      todas.forEach((el) => (comTurma.includes(el) ? grupoOferta : demais).appendChild(el));
-      const [subOferta, subDemais] = caixa.querySelectorAll('.opt-sub');
-      subOferta.hidden = subDemais.hidden = !comTurma.length;
-      grupoOferta.hidden = !comTurma.length;
-      caixa.querySelector('.opt-sub-periodo').textContent = periodo;
-      // as demais aparecem aos poucos: as marcadas sempre ficam à vista
-      const resto = [...demais.children];
-      const nMarcadas = resto.filter((el) => el.querySelector('input').checked).length;
-      // completa a fileira de 4 (2 no celular), para não sobrar cartão sozinho
-      const limite = Math.ceil(Math.max(nMarcadas, mostrarDemais) / 4) * 4 - nMarcadas;
-      let vistos = 0;
-      resto.forEach((el) => {
-        const marcada = el.querySelector('input').checked;
-        const mostra = marcada || vistos < limite;
-        if (!marcada && mostra) vistos++;
-        el.hidden = !mostra;
+      caixa.querySelectorAll('.opt-area-trilha').forEach((area) => {
+        const grupoOferta = area.querySelector('.opt-oferta');
+        const demais = area.querySelector('.opt-demais');
+        // concluídas primeiro; dentro de cada grupo, pela ordem do código
+        const todas = [...area.querySelectorAll('.etiqueta-opt')]
+          .sort((a, b) => feita(a) - feita(b) || a.dataset.codigo.localeCompare(b.dataset.codigo));
+        const comTurma = todas.filter((el) => turmasDe(el.dataset.codigo).length);
+        todas.forEach((el) => { el.hidden = false; (comTurma.includes(el) ? grupoOferta : demais).appendChild(el); });
+        const semTurma = todas.length - comTurma.length;
+        // os dois rótulos só aparecem quando a área tem dos dois tipos
+        area.querySelector('.opt-sub-oferta').hidden = !comTurma.length || !semTurma;
+        area.querySelector('.opt-sub-demais').hidden = !comTurma.length || !semTurma;
+        grupoOferta.hidden = !comTurma.length;
+        demais.hidden = !semTurma;
+        area.querySelectorAll('.opt-sub-periodo').forEach((s) => { s.textContent = periodo; });
+        const marcadas = todas.filter((el) => el.querySelector('input').checked || el.classList.contains('planejada')).length;
+        area.querySelector('.comp-conta').textContent = [
+          `${todas.length} ${todas.length === 1 ? 'optativa' : 'optativas'}`,
+          comTurma.length ? `${comTurma.length} com turma` : '',
+          marcadas ? `${marcadas} ${marcadas === 1 ? 'marcada' : 'marcadas'}` : '',
+        ].filter(Boolean).join(' · ');
+        if (!area.dataset.iniciada) {
+          area.dataset.iniciada = '1';
+          if (marcadas) area.open = true;
+        }
       });
-      const escondidas = resto.filter((el) => el.hidden).length;
-      let botao = caixa.querySelector('.opt-mais');
-      if (!botao) {
-        botao = document.createElement('button');
-        botao.type = 'button';
-        botao.className = 'link opt-mais';
-        demais.after(botao);
-        botao.addEventListener('click', (e) => {
-          e.stopPropagation();
-          mostrarDemais = escondidasAgora() ? mostrarDemais + POR_VEZ : 4;
-          aoMudar();
-        });
-      }
-      const escondidasAgora = () => [...demais.children].filter((el) => el.hidden).length;
-      botao.textContent = escondidas ? `Ver mais ${Math.min(POR_VEZ, escondidas)} de ${escondidas}` : 'Mostrar menos';
-      botao.hidden = resto.length <= 4;
     }
 
     function blocos() {

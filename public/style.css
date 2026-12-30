@@ -1766,7 +1766,12 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .trilha .etiqueta.sem-turma .estado { color: var(--tinta-suave); font-weight: 600; }
 .opt-sub { margin: 4px 0 8px; font-size: 0.8rem; font-weight: 700; color: var(--tinta-suave); }
 .opt-sub:not(:first-of-type) { margin-top: 16px; }
-.opt-oferta[hidden] { display: none; }
+.opt-oferta[hidden], .opt-demais[hidden] { display: none; }
+/* "O que posso cursar": optativas por área, cada uma recolhível */
+.opt-areas { display: grid; gap: 8px; margin-top: 6px; }
+.opt-area-trilha > .etapa-itens { margin: 0 14px 14px; }
+.opt-area-trilha > .opt-sub { margin: 2px 14px 8px; }
+.opt-area-trilha > .opt-sub-demais { margin-top: 4px; }
 
 /* "contar as matriculadas": chave liga/desliga em vez da caixinha do navegador */
 .historico-opcao { gap: 10px; font-size: 0.88rem; }
