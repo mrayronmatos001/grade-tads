@@ -46,6 +46,25 @@ const MIGRAR = `
   CREATE TABLE IF NOT EXISTS uso_ignorar (marca CHAR(43) PRIMARY KEY, ate TIMESTAMPTZ NOT NULL);
   ALTER TABLE uso_ignorar ENABLE ROW LEVEL SECURITY;`;
 
+// o que foi contado antes de o curso ser guardado: até o BTI entrar no site (2.50.0, 29/12/2026
+// por volta das 20h40 de Fortaleza) tudo era do TADS; depois, os cliques em disciplinas dizem o
+// curso pelo código (TAD... = TADS, IMD... = BTI). O resto (visitas, abas) fica sem curso.
+const BTI_ENTROU = "(DATE '2026-12-29' + interval '20 hours')";
+const ATRIBUIR = `
+  SELECT pg_advisory_xact_lock(727003);
+  CREATE TEMP TABLE uso_atribuir ON COMMIT DROP AS
+    SELECT dia, hora, evento, aparelho, total,
+           CASE WHEN dia + hora * interval '1 hour' < ${BTI_ENTROU} THEN 'tads'
+                WHEN evento ~ '(disciplina|ementa):imd[0-9]' THEN 'bti'
+                WHEN evento ~ '(disciplina|ementa):tad[0-9]' THEN 'tads' END AS novo
+    FROM uso_contagem WHERE curso = '';
+  DELETE FROM uso_atribuir WHERE novo IS NULL;
+  INSERT INTO uso_contagem (dia, hora, evento, aparelho, curso, total)
+    SELECT dia, hora, evento, aparelho, novo, total FROM uso_atribuir
+    ON CONFLICT (dia, hora, evento, aparelho, curso) DO UPDATE SET total = uso_contagem.total + EXCLUDED.total;
+  DELETE FROM uso_contagem u USING uso_atribuir a
+    WHERE u.curso = '' AND u.dia = a.dia AND u.hora = a.hora AND u.evento = a.evento AND u.aparelho = a.aparelho;`;
+
 let esquema = null;
 function garantirEsquema() {
   esquema ||= (async () => {
@@ -55,6 +74,14 @@ function garantirEsquema() {
     if (!col.curso || !col.ignorar) {
       await executar({ texto: `BEGIN; ${MIGRAR} COMMIT;` });
       console.log('[uso] tabela de contagem atualizada (curso, rede ignorada, Buscar removida)');
+    }
+    // ainda há o que dá para atribuir a um curso? (roda de novo sem mudar nada se não houver)
+    const [falta] = await executar({ texto: `
+      SELECT EXISTS (SELECT 1 FROM uso_contagem WHERE curso = '' AND (dia + hora * interval '1 hour' < ${BTI_ENTROU}
+        OR evento ~ '(disciplina|ementa):(imd|tad)[0-9]')) AS sim` });
+    if (falta.sim) {
+      await executar({ texto: `BEGIN; ${ATRIBUIR} COMMIT;` });
+      console.log('[uso] contagens antigas atribuídas ao curso');
     }
   })().catch((e) => { esquema = null; throw e; });
   return esquema;
@@ -171,9 +198,8 @@ async function resumo(curso = '', periodo = '30') {
     FROM uso_contagem
     WHERE evento = 'visita' AND ${noPeriodo}
     GROUP BY 1 ORDER BY total DESC` });
-  const [inicio] = await executar({ texto: "SELECT MIN(dia) AS desde FROM uso_contagem WHERE curso <> ''" });
   return {
-    curso: c, periodo: p, totais, porDia, mapa, cursos, cursoDesde: inicio?.desde || null,
+    curso: c, periodo: p, totais, porDia, mapa, cursos,
     eventos: eventos.filter((e) => /^(aba|acao):/.test(e.evento)), navegacao,
   };
 }

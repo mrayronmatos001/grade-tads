@@ -2250,9 +2250,11 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 #horasOptativas[data-dica] { cursor: help; }
 
 /* painel: aviso de que o navegador do administrador fica fora das métricas */
-.adm-ignorar { margin: 0 0 14px; font-size: 0.86rem; color: var(--tinta-suave); display: grid; gap: 6px; }
-.adm-ignorar > span small { display: block; font-size: 0.76rem; margin-top: 2px; }
-.adm-ignorar code { font-size: 0.8rem; }
+.adm-ignorar { margin: 0 0 14px; font-size: 0.84rem; color: var(--tinta-suave); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.adm-ignorar .adm-ignorar-opcoes { margin: 0; }
+.adm-ignorar-opcoes button { display: inline-flex; align-items: center; gap: 5px; }
+.adm-ignorar-opcoes svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.adm-nota-curso span { cursor: help; }
 .adm-filtros-uso { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 8px; }
 .adm-filtros-uso .adm-filtro { margin-bottom: 0; }
 /* mira do mapa: dia e hora da célula em destaque */

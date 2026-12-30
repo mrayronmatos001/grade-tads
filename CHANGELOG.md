@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 2.52.8 — 30/12/2026
+
+- **Contagens antigas no curso certo**: o que foi contado antes de o curso ser guardado passa a ter curso quando dá para saber. Tudo até o BTI entrar no site (29/12/2026, 20h de Fortaleza) é do TADS. Depois disso, os cliques em disciplinas dizem o curso pelo código (`TAD…` = TADS, `IMD…` = BTI). O servidor (`uso.js`) faz isso sozinho, uma vez, somando às contagens que já têm curso. Só as visitas e abas de 29/12 (20h) a 30/12 continuam sem curso.
+- **Filtro sem dados mostra o painel**: escolher um curso ou período sem visitas não esconde mais tudo atrás de um aviso. Os cartões aparecem com zero, sem "pico" no mapa e com a rosca de aparelho em cinza.
+- **"Não contar meus acessos" numa linha só**: três botões que ligam e desligam (**Este navegador**, **Esta rede**, **Link para outro aparelho**), com os detalhes e o aviso da rede compartilhada na dica. A nota do filtro de curso também ficou curta, com o resto na dica.
+
 ## 2.52.7 — 30/12/2026
 
 Painel do administrador: filtros por curso e por período em todos os cartões, e acessos do administrador fora da contagem.

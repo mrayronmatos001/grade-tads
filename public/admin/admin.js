@@ -41,14 +41,17 @@ async function mostrarIgnorar() {
   try { rede = await api('/rede'); } catch { /* sem a rede: mostra só o navegador */ }
   const ate = rede?.ate ? new Date(rede.ate).toLocaleDateString('pt-BR') : '';
   const link = `${location.origin}/?sem-metricas`;
+  // uma linha só: três botões que ligam e desligam; os detalhes ficam na dica (passar o mouse)
+  const marcado = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   caixa.innerHTML = `
-    <span>${ignorado ? 'Os seus acessos <b>neste navegador</b> não entram nas métricas.' : 'Os seus acessos <b>neste navegador</b> entram nas métricas.'}
-      <button type="button" class="link" id="alternarMetricas">${ignorado ? 'Voltar a contar' : 'Ignorar este navegador'}</button></span>
-    ${rede && !rede.indisponivel ? `<span>${rede.ignorada ? `Os acessos <b>desta rede</b> (o seu IP de agora) não contam até ${esc(ate)}.` : 'Os acessos <b>desta rede</b> (o seu IP de agora) contam.'}
-      <button type="button" class="link" id="alternarRede">${rede.ignorada ? 'Voltar a contar' : 'Ignorar esta rede por 30 dias'}</button>
-      <small>Só use em casa ou no seu celular: numa rede compartilhada, como a da UFRN, deixaria de contar todo mundo que está nela. O IP não é guardado, só uma marca cifrada dele.</small></span>` : ''}
-    <span>Em outro aparelho, abra uma vez <code>${esc(link)}</code> para ele não contar.
-      <button type="button" class="link" id="copiarSemMetricas">Copiar o link</button></span>`;
+    <span class="adm-ignorar-rotulo">Não contar meus acessos:</span>
+    <span class="adm-filtro adm-ignorar-opcoes">
+      <button type="button" id="alternarMetricas" aria-pressed="${ignorado}"
+        data-dica="${ignorado ? 'Este navegador não entra nas métricas. Toque para voltar a contar.' : 'Toque para este navegador não entrar nas métricas.'}">${ignorado ? marcado : ''}Este navegador</button>
+      ${rede && !rede.indisponivel ? `<button type="button" id="alternarRede" aria-pressed="${!!rede.ignorada}"
+        data-dica="${rede.ignorada ? `Os acessos desta rede (o seu IP de agora) não contam até ${esc(ate)}. Toque para voltar a contar.` : 'Por 30 dias, os acessos desta rede (o seu IP de agora) não contam. Só use em casa ou no seu celular: numa rede compartilhada, como a da UFRN, deixaria de contar todo mundo. O IP não é guardado, só uma marca cifrada dele.'}">${rede.ignorada ? marcado : ''}Esta rede${rede.ignorada ? ` · até ${esc(ate.slice(0, 5))}` : ''}</button>` : ''}
+      <button type="button" id="copiarSemMetricas" data-dica="Copia o link ${esc(link)}. Abra-o uma vez no outro aparelho (celular, outro navegador) para ele não contar.">Link para outro aparelho</button>
+    </span>`;
   $('#alternarMetricas').onclick = () => {
     try { if (ignorado) localStorage.removeItem(CHAVE_SEM_METRICAS); else localStorage.setItem(CHAVE_SEM_METRICAS, '1'); } catch { /* sem armazenamento */ }
     mostrarIgnorar();
@@ -60,7 +63,9 @@ async function mostrarIgnorar() {
     mostrarIgnorar();
   };
   $('#copiarSemMetricas').onclick = async (e) => {
-    try { await navigator.clipboard.writeText(link); e.target.textContent = 'Copiado'; } catch { e.target.textContent = 'Não deu para copiar'; }
+    const botao = e.currentTarget;
+    try { await navigator.clipboard.writeText(link); botao.textContent = 'Link copiado'; } catch { botao.textContent = 'Não deu para copiar'; }
+    setTimeout(() => { botao.textContent = 'Link para outro aparelho'; }, 2500);
   };
 }
 
@@ -279,7 +284,7 @@ function barraParticipacao(itens) {
 function rosca(celular, total) {
   const r = 30, c = 2 * Math.PI * r, f = total ? celular / total : 0;
   return `<svg viewBox="0 0 80 80" class="adm-rosca" aria-hidden="true">
-    <circle cx="40" cy="40" r="${r}" fill="none" stroke="#2563eb" stroke-width="12"/>
+    <circle cx="40" cy="40" r="${r}" fill="none" stroke="${total ? '#2563eb' : 'var(--linha)'}" stroke-width="12"/>
     <circle cx="40" cy="40" r="${r}" fill="none" stroke="var(--menta)" stroke-width="12"
       stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 40 40)"/></svg>`;
 }
@@ -311,6 +316,7 @@ function mapaSemana(mapaDados, rotuloPeriodo) {
   const max = Math.max(1, ...grade.flat());
   let pico = [0, 0];
   grade.forEach((l, i) => l.forEach((v, h) => { if (v > grade[pico[0]][pico[1]]) pico = [i, h]; }));
+  const temPico = grade[pico[0]][pico[1]] > 0;   // sem visitas, não há pico
   // faixas do dia: soma das 7 linhas
   const faixas = [['Madrugada', 0, 6], ['Manhã', 6, 12], ['Tarde', 12, 18], ['Noite', 18, 24]].map(([nome, a, b]) => ({
     nome, a, b, total: grade.reduce((s, l) => s + l.slice(a, b).reduce((x, y) => x + y, 0), 0),
@@ -329,12 +335,12 @@ function mapaSemana(mapaDados, rotuloPeriodo) {
         <b>${f.nome}</b> <small>${f.a}h–${f.b}h</small>${nivel(pct(f.total, totFaixas))}<em>${pct(f.total, totFaixas)}%</em></span>`).join('')}
       <span></span>${Array.from({ length: 24 }, (_, h) => `${vao(h)}<span class="adm-mapa-hora${h % 3 ? ' menor' : ''}" data-h="${h}">${h}h</span>`).join('')}
       ${grade.map((linha, i) => `<span class="adm-mapa-dia" data-d="${i}">${DIAS_SEMANA[i]}</span>${linha.map((v, h) =>
-        `${vao(h)}<span class="adm-mapa-cel${i === pico[0] && h === pico[1] ? ' pico' : ''}" style="--a:${v ? 0.15 + 0.85 * (v / max) : 0}" data-d="${i}" data-h="${h}"
+        `${vao(h)}<span class="adm-mapa-cel${temPico && i === pico[0] && h === pico[1] ? ' pico' : ''}" style="--a:${v ? 0.15 + 0.85 * (v / max) : 0}" data-d="${i}" data-h="${h}"
           data-dica="${DIAS_SEMANA[i]}, ${h}h: ${plural(v, 'visita', 'visitas')}"></span>`).join('')}`).join('')}
     </div>
     <div class="adm-mapa-rodape">
       <span class="adm-escala">menos <i style="--a:.15"></i><i style="--a:.4"></i><i style="--a:.7"></i><i style="--a:1"></i> mais</span>
-      <span class="adm-pico">pico: <b>${DIAS_SEMANA[pico[0]]}, ${pico[1]}h</b></span>
+      ${temPico ? `<span class="adm-pico">pico: <b>${DIAS_SEMANA[pico[0]]}, ${pico[1]}h</b></span>` : ''}
     </div>`;
 }
 
@@ -601,8 +607,7 @@ let periodoUso = '30';
 const FILTRO_CURSOS = [['', 'Todos os cursos'], ['tads', 'TADS'], ['bti', 'BTI noturno']];
 const FILTRO_PERIODOS = [['7', '7 dias'], ['30', '30 dias'], ['sempre', 'Sempre']];
 const ROTULO_PERIODO = { 7: 'últimos 7 dias', 30: 'últimos 30 dias', sempre: 'desde o começo da contagem' };
-function htmlFiltros(d) {
-  const desde = d.cursoDesde ? new Date(`${String(d.cursoDesde).slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR') : 'hoje';
+function htmlFiltros() {
   return `<div class="adm-filtros-uso">
       <div class="adm-filtro" role="group" aria-label="Curso">
         ${FILTRO_CURSOS.map(([v, r]) => `<button type="button" aria-pressed="${v === cursoUso}" data-curso-uso="${v}">${v ? `<i style="background:${CURSOS_ADMIN[v].cor}"></i>` : ''}${r}</button>`).join('')}
@@ -611,7 +616,7 @@ function htmlFiltros(d) {
         ${FILTRO_PERIODOS.map(([v, r]) => `<button type="button" aria-pressed="${v === periodoUso}" data-periodo-uso="${v}">${r}</button>`).join('')}
       </div>
     </div>
-    ${cursoUso ? `<p class="adm-uso-nota adm-nota-curso">Separado por curso só a partir de ${esc(desde)}; o que foi contado antes aparece só em "Todos os cursos".</p>` : ''}`;
+    ${cursoUso ? `<p class="adm-uso-nota adm-nota-curso"><span data-dica="Até o BTI entrar no site (29/12/2026, 20h), tudo conta como TADS. Entre isso e 30/12/2026, quando o curso passou a ser guardado, só os cliques em disciplinas têm curso (pelo código); as visitas e as abas desse intervalo ficam só em Todos os cursos.">De 29/12 (20h) a 30/12, parte dos dados não tem curso ⓘ</span></p>` : ''}`;
 }
 function ligarFiltros(caixa) {
   const recarregar = () => {
@@ -630,10 +635,9 @@ async function carregarUso() {
   const caixa = $('#usoAdmin');
   try {
     const [d] = await Promise.all([api(`/uso?periodo=${periodoUso}${cursoUso ? `&curso=${cursoUso}` : ''}`), carregarNomes()]);
-    if (d.vazio || !d.totais || !d.totais.tudo) {
-      caixa.innerHTML = `<h2 id="tituloUso">Acessos</h2>${d.vazio ? '' : htmlFiltros(d)}<p class="adm-uso-vazio">${cursoUso
-        ? 'Ainda não há acessos contados deste curso.' : 'Ainda não há acessos contados. A contagem começa a partir desta versão do site.'}</p>`;
-      ligarFiltros(caixa);
+    // sem a tabela ainda: só o aviso. Sem visitas no filtro: o painel aparece igual, com zeros
+    if (d.vazio || !d.totais) {
+      caixa.innerHTML = '<h2 id="tituloUso">Acessos</h2><p class="adm-uso-vazio">Ainda não há acessos contados. A contagem começa a partir desta versão do site.</p>';
       return;
     }
     const t = d.totais;
@@ -664,14 +668,14 @@ async function carregarUso() {
     const missoes = MISSOES_ADMIN.map(([id, rotulo]) => ({ rotulo, total: totalMissao(id), icone: ICONE_MISSAO[id], destaque: id === 'todas' }));
 
     caixa.innerHTML = `
-      <h2 id="tituloUso">Acessos <small>contando desde ${esc(desde)} · ${plural(t.tudo, 'visita', 'visitas')} no total${cursoUso ? ` · ${esc(CURSOS_ADMIN[cursoUso].nome)}` : ''}</small></h2>
-      ${htmlFiltros(d)}
+      <h2 id="tituloUso">Acessos <small>${desde ? `contando desde ${esc(desde)} · ` : ''}${plural(t.tudo, 'visita', 'visitas')} no total${cursoUso ? ` · ${esc(CURSOS_ADMIN[cursoUso].nome)}` : ''}</small></h2>
+      ${htmlFiltros()}
       <div class="adm-kpis">
         <div class="adm-kpi"><span>Hoje</span><b>${num(t.hoje)}</b>${variacao(t.hoje, t.mesmo_dia_semana_passada)}<small>vs. mesmo dia, semana passada</small></div>
         <div class="adm-kpi"><span>Últimos 7 dias</span><b>${num(t.semana)}</b>${variacao(t.semana, t.semana_anterior)}${faisca}</div>
         <div class="adm-kpi"><span>Últimos 30 dias</span><b>${num(t.mes)}</b><small>média de ${num(Math.round(t.mes / 30))} por dia</small></div>
         <div class="adm-kpi adm-kpi-rosca" data-dica="Aparelho, ${esc(rotuloPeriodo)}">${rosca(t.celular, t.periodo)}
-          <ul><li><i style="background:var(--menta)"></i>Celular <b>${pctCel}%</b></li><li><i style="background:#2563eb"></i>Computador <b>${100 - pctCel}%</b></li></ul></div>
+          <ul><li><i style="background:var(--menta)"></i>Celular <b>${t.periodo ? `${pctCel}%` : '–'}</b></li><li><i style="background:#2563eb"></i>Computador <b>${t.periodo ? `${100 - pctCel}%` : '–'}</b></li></ul></div>
       </div>
       <div class="adm-cartoes2">
         <div class="adm-cartao-graf adm-largo">
