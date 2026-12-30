@@ -301,12 +301,17 @@ function mapaSemana(mapaDados, periodo = 'd30') {
     nome, a, b, total: grade.reduce((s, l) => s + l.slice(a, b).reduce((x, y) => x + y, 0), 0),
   }));
   const totFaixas = faixas.reduce((s, f) => s + f.total, 0);
+  // barrinhas de nível (como sinal de celular): uma a cada 25% das visitas
+  const nivel = (p) => {
+    const cheias = p ? Math.min(4, Math.ceil(p / 25)) : 0;
+    return `<span class="adm-nivel" aria-hidden="true">${[1, 2, 3, 4].map((n) => `<i class="${n <= cheias ? 'cheia' : ''}"></i>`).join('')}</span>`;
+  };
   // entre uma faixa e outra (6h, 12h e 18h) entra um vão, em todas as linhas
   const vao = (h) => (h > 0 && h % 6 === 0 ? '<span class="adm-mapa-vao" aria-hidden="true"></span>' : '');
   return `
     <div class="adm-mapa" role="table" aria-label="Visitas por dia da semana e hora, ${rotuloPeriodo}">
       <span></span>${faixas.map((f, k) => `${k ? '<span class="adm-mapa-vao" aria-hidden="true"></span>' : ''}<span class="adm-mapa-faixa">
-        <b>${f.nome}</b> <small>${f.a}h–${f.b}h</small><em>${pct(f.total, totFaixas)}%</em></span>`).join('')}
+        <b>${f.nome}</b> <small>${f.a}h–${f.b}h</small>${nivel(pct(f.total, totFaixas))}<em>${pct(f.total, totFaixas)}%</em></span>`).join('')}
       <span></span>${Array.from({ length: 24 }, (_, h) => `${vao(h)}<span class="adm-mapa-hora">${h % 3 === 0 ? `${h}h` : ''}</span>`).join('')}
       ${grade.map((linha, i) => `<span class="adm-mapa-dia">${DIAS_SEMANA[i]}</span>${linha.map((v, h) =>
         `${vao(h)}<span class="adm-mapa-cel${i === pico[0] && h === pico[1] ? ' pico' : ''}" style="--a:${v ? 0.15 + 0.85 * (v / max) : 0}"

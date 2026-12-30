@@ -2094,7 +2094,13 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 }
 .adm-mapa-faixa b { color: var(--tinta); font-weight: 600; }
 .adm-mapa-faixa small { font-size: 0.68rem; }
-.adm-mapa-faixa em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--tinta); }
+.adm-mapa-faixa em { font-style: normal; font-weight: 700; color: var(--tinta); }
+/* barrinhas de nível ao lado da porcentagem: crescem da esquerda para a direita */
+.adm-nivel { margin-left: auto; display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; align-self: center; }
+.adm-nivel i { width: 5px; border-radius: 1.5px; background: var(--linha); }
+.adm-nivel i:nth-child(1) { height: 5px; } .adm-nivel i:nth-child(2) { height: 8px; }
+.adm-nivel i:nth-child(3) { height: 11px; } .adm-nivel i:nth-child(4) { height: 14px; }
+.adm-nivel i.cheia { background: var(--baoba); }
 .adm-mapa-hora { font-size: 0.66rem; color: var(--tinta-suave); text-align: left; }
 .adm-mapa-dia { font-size: 0.74rem; color: var(--tinta-suave); align-self: center; }
 .adm-mapa-cel { height: 18px; border-radius: 3px; background: color-mix(in srgb, var(--linha) 60%, transparent); position: relative; overflow: hidden; }
@@ -2348,6 +2354,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   .adm-mapa-faixa { flex-direction: column; align-items: flex-start; gap: 0; font-size: 0.66rem; }
   .adm-mapa-faixa small { display: none; }
   .adm-mapa-faixa em { margin-left: 0; }
+  .adm-nivel { margin-left: 0; align-self: flex-start; order: 3; margin-top: 2px; }
   .adm-mapa-cel { height: 14px; }
 }
 

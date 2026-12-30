@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.52.6 — 30/12/2026
+
+- **Barrinhas de nível nas faixas do "Quando usam"**: ao lado da porcentagem de madrugada, manhã, tarde e noite, quatro barrinhas (como as de sinal do celular) mostram a intensidade: uma acesa a cada 25% das visitas do período escolhido. No celular, elas ficam embaixo da porcentagem.
+
 ## 2.52.5 — 30/12/2026
 
 Revisão do painel do administrador depois da chegada do BTI noturno.
