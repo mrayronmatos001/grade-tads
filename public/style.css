@@ -2688,23 +2688,25 @@ body.com-detalhe .broto-area { right: calc(min(400px, 100vw - 32px) + 32px); }
 .broto.arvore .broto-anel-cheio { stroke-dasharray: 100 100; }
 .broto.arvore { background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--broto-cor) 16%, var(--folha)), var(--folha) 72%); }
 
-/* ---------- BTI: a lâmpada da logo no lugar do broto ---------- */
-.broto.lampada { --luz: #ffc928; }
-.lamp-img {
-  position: absolute; left: 50%; top: 50%; width: 40%; height: 62%; transform: translate(-50%, -54%);
-  background: url(img/lampada-bti.png) center / contain no-repeat; pointer-events: none;
+/* ---------- BTI: a lâmpada da logo (vetorizada) no lugar do broto ---------- */
+.broto.lampada { --luz: #ffc928; --vidro-aceso: #ffe27a; }
+.lamp-svg {
+  position: absolute; left: 50%; top: 50%; width: 38%; height: 60%; transform: translate(-50%, -54%);
+  overflow: visible; pointer-events: none;
 }
 /* apagada: a lâmpada inteira, sem cor e bem clara, mostra o que falta */
-.lamp-apagada { filter: grayscale(1); opacity: 0.2; }
+.lamp-apagada { fill: var(--tinta); opacity: 0.12; }
 /* a parte que já tem cor sobe de baixo (a rosca) para cima a cada missão */
 .lamp-cor {
   clip-path: inset(calc((1 - (0.16 + var(--p, 0) * 0.84)) * 100%) 0 0 0);
-  transition: clip-path 1.1s cubic-bezier(.65, 0, .35, 1) 0.2s, filter 0.8s ease 0.3s;
+  transition: clip-path 1.1s cubic-bezier(.65, 0, .35, 1) 0.2s;
 }
+/* o vidro só se enche de luz quando a lâmpada acende */
+.lamp-vidro { fill: var(--vidro-aceso); opacity: 0; transition: opacity 0.6s ease 0.6s; }
 .lamp-halo {
-  position: absolute; left: 50%; top: 42%; width: 78%; height: 78%; transform: translate(-50%, -50%) scale(0.6);
+  position: absolute; left: 50%; top: 42%; width: 70%; height: 70%; transform: translate(-50%, -50%) scale(0.6);
   border-radius: 50%; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle, color-mix(in srgb, var(--luz) 85%, transparent) 0%, color-mix(in srgb, var(--luz) 35%, transparent) 45%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--luz) 40%, transparent) 0%, transparent 70%);
   transition: opacity 0.8s ease 0.35s, transform 0.9s cubic-bezier(.34, 1.45, .55, 1) 0.35s;
 }
 .lamp-raios { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -2712,14 +2714,14 @@ body.com-detalhe .broto-area { right: calc(min(400px, 100vw - 32px) + 32px); }
 .broto.lampada .broto-faisca { width: 5px; height: 5px; border-radius: 50%; background: var(--luz); }
 .broto.lampada .broto-faisca.ponto { background: var(--broto-claro); }
 .broto.lampada .broto-brilho { background: radial-gradient(circle, color-mix(in srgb, var(--luz) 55%, transparent), transparent 68%); }
-/* acesa: toda colorida e mais clara, com brilho em volta e raios de luz */
-.broto.lampada.arvore .lamp-cor { clip-path: inset(0 0 0 0); filter: brightness(1.12) drop-shadow(0 0 3px color-mix(in srgb, var(--luz) 70%, transparent)); }
-.broto.lampada.arvore .lamp-halo { opacity: 0.7; transform: translate(-50%, -50%); animation: lamp-pulso 3.2s ease-in-out 1.6s infinite; }
+/* acesa: toda colorida, com o vidro amarelo, um brilho suave em volta e raios de luz */
+.broto.lampada.arvore .lamp-cor { clip-path: inset(0 0 0 0); }
+.broto.lampada.arvore .lamp-vidro { opacity: 1; }
+.broto.lampada.arvore .lamp-halo { opacity: 1; transform: translate(-50%, -50%); animation: lamp-pulso 3.2s ease-in-out 1.6s infinite; }
 .broto.lampada.arvore .lamp-raios path { stroke-dasharray: 10 10; opacity: 1; }
-.broto.lampada.arvore { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--luz) 20%, var(--folha)), var(--folha) 72%); }
-@keyframes lamp-pulso { 0%, 100% { opacity: 0.6; } 50% { opacity: 0.85; } }
+@keyframes lamp-pulso { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .lamp-cor, .lamp-halo, .lamp-raios path { transition: none; }
+  .lamp-cor, .lamp-halo, .lamp-vidro, .lamp-raios path { transition: none; }
   .broto.lampada.arvore .lamp-halo { animation: none; }
 }
 

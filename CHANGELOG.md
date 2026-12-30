@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.52.2 — 29/12/2026
+
+- **Lâmpada do BTI vetorizada**: a lâmpada dos primeiros passos agora é desenhada em SVG, traçada a partir da logo do BTI (com os mesmos três tons de azul), em vez da imagem PNG, e fica nítida em qualquer tamanho. Ao acender, o vidro se enche de amarelo e aparecem os raios, sem o brilho borrado por cima. A imagem `img/lampada-bti.png` saiu.
+
 ## 2.52.1 — 29/12/2026
 
 - **Primeiros passos do BTI com a lâmpada da logo**: no BTI, o broto que vira árvore deu lugar à lâmpada da logo do curso (`img/lampada-bti.png`). Ela começa apagada, sem cor; a cada missão ganha cor de baixo para cima (da rosca até os quadradinhos do topo) e, na última, acende, com brilho amarelo em volta e raios de luz. O cartão final diz "Sua lâmpada acendeu". O TADS continua com a árvore.
