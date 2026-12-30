@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.53.1 — 30/12/2026
+
+- **"Sem turma" também quando a área não tem nenhuma com turma**: em "O que posso cursar", os rótulos "Com turma em …" e "Sem turma em …" só apareciam quando a área de optativas tinha dos dois tipos. Se nenhuma tinha turma, a área não dizia nada. Agora cada rótulo aparece sempre que há optativas daquele tipo, e o resumo da área fechada diz "nenhuma com turma". O "sem turma" só aparece quando as turmas do período já estão cadastradas, porque sem elas não dá para saber.
+
 ## 2.53.0 — 30/12/2026
 
 - **BTI noturno com as optativas que faltavam**: um aluno avisou que faltava a IMD1152 (Coleta e Raspagem de Dados), cursada em 2026.2. Conferindo com a estrutura curricular 03 do BTI noturno no SIGAA (portal público do curso, "Currículos"), faltavam **86 optativas**, que não estavam no Quadro 09 do PPC nem na lista de 2027.1 usada na primeira carga. Entre elas estão quase todas as de IA e dados (Aprendizado de Máquina, Aprendizado Profundo, Visão Computacional, PLN, IA Generativa, MLOps, Análise Visual de Dados…), as de IoT, CCNA1 e CCNA2, e as de inovação e empreendedorismo. O BTI passa de 240 para 326 optativas.

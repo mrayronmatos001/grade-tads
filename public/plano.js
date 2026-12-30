@@ -188,16 +188,18 @@
         const comTurma = todas.filter((el) => turmasDe(el.dataset.codigo).length);
         todas.forEach((el) => { el.hidden = false; (comTurma.includes(el) ? grupoOferta : demais).appendChild(el); });
         const semTurma = todas.length - comTurma.length;
-        // os dois rótulos só aparecem quando a área tem dos dois tipos
-        area.querySelector('.opt-sub-oferta').hidden = !comTurma.length || !semTurma;
-        area.querySelector('.opt-sub-demais').hidden = !comTurma.length || !semTurma;
+        // cada rótulo aparece quando a área tem optativas daquele tipo; "sem turma" só
+        // quando as turmas do período já estão cadastradas (sem elas, não dá para saber)
+        const temTurmas = !!P.OFERTAS[periodo];
+        area.querySelector('.opt-sub-oferta').hidden = !comTurma.length;
+        area.querySelector('.opt-sub-demais').hidden = !semTurma || !temTurmas;
         grupoOferta.hidden = !comTurma.length;
         demais.hidden = !semTurma;
         area.querySelectorAll('.opt-sub-periodo').forEach((s) => { s.textContent = periodo; });
         const marcadas = todas.filter((el) => el.querySelector('input').checked || el.classList.contains('planejada')).length;
         area.querySelector('.comp-conta').textContent = [
           `${todas.length} ${todas.length === 1 ? 'optativa' : 'optativas'}`,
-          comTurma.length ? `${comTurma.length} com turma` : '',
+          comTurma.length ? `${comTurma.length} com turma` : temTurmas ? 'nenhuma com turma' : '',
           marcadas ? `${marcadas} ${marcadas === 1 ? 'marcada' : 'marcadas'}` : '',
         ].filter(Boolean).join(' · ');
         if (!area.dataset.iniciada) {
