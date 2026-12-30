@@ -1,100 +1,181 @@
 // =====================================================================
 // Contagem de uso anônima: a página avisa "visita", "aba:..." e "acao:...";
 // o servidor só soma 1 no contador do dia/hora (horário de Fortaleza),
-// evento e tipo de aparelho. Nada de IP, cookie ou identificador.
+// evento, tipo de aparelho e curso aberto (tads, bti). Nada de IP, cookie
+// ou identificador.
+//
+// Rede ignorada: o administrador pode pedir, no painel, que a rede de onde
+// ele está (o IP) não conte por 30 dias. O IP não é guardado: guarda-se só
+// uma marca HMAC dele (com chave que deriva da senha do painel), e cada
+// contagem que chega é comparada com essas marcas na hora e descartada.
 // =====================================================================
+const crypto = require('crypto');
+const config = require('./config');
 const { executar } = require('./db');
 
 const EVENTO = new RegExp('^(visita|curso:[a-z_]{3,20}|aba:[a-z]{3,20}|acao:[a-z_]{3,30}'
   + '|clique:[a-z_]{3,20}\\|[a-z_]{3,12}\\|[a-z0-9_:#]{2,56}'
   + '|caminho:[a-z_]{3,20}>[a-z_]{3,20}|saida:[a-z_]{3,20})$');
 const APARELHOS = ['celular', 'computador'];
+const CURSOS = ['tads', 'bti'];
+const HOJE = "(now() AT TIME ZONE 'America/Fortaleza')::date";
 
-const CRIAR = `
+// ---------------------------------------------------------------------
+// esquema: cria a tabela ou, se for a antiga, acrescenta o curso. Na mesma
+// vez apaga o que era da aba Buscar, que saiu do site. Roda uma vez por
+// instância do servidor; a trava impede duas instâncias de mudarem juntas.
+// ---------------------------------------------------------------------
+const MIGRAR = `
+  SELECT pg_advisory_xact_lock(727002);
   CREATE TABLE IF NOT EXISTS uso_contagem (
     dia DATE NOT NULL, hora SMALLINT NOT NULL, evento VARCHAR(80) NOT NULL,
-    aparelho VARCHAR(12) NOT NULL, total INTEGER NOT NULL DEFAULT 0,
-    CONSTRAINT pk_uso_contagem PRIMARY KEY (dia, hora, evento, aparelho),
+    aparelho VARCHAR(12) NOT NULL, curso VARCHAR(12) NOT NULL DEFAULT '', total INTEGER NOT NULL DEFAULT 0,
+    CONSTRAINT pk_uso_contagem PRIMARY KEY (dia, hora, evento, aparelho, curso),
     CONSTRAINT ck_uso_hora CHECK (hora BETWEEN 0 AND 23),
     CONSTRAINT ck_uso_aparelho CHECK (aparelho IN ('celular', 'computador')));
-  ALTER TABLE uso_contagem ENABLE ROW LEVEL SECURITY;`;
+  ALTER TABLE uso_contagem ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE uso_contagem ALTER COLUMN evento TYPE VARCHAR(80);
+  ALTER TABLE uso_contagem ADD COLUMN IF NOT EXISTS curso VARCHAR(12) NOT NULL DEFAULT '';
+  ALTER TABLE uso_contagem DROP CONSTRAINT IF EXISTS pk_uso_contagem;
+  ALTER TABLE uso_contagem ADD CONSTRAINT pk_uso_contagem PRIMARY KEY (dia, hora, evento, aparelho, curso);
+  -- a aba Buscar saiu do site: os números dela não servem mais
+  DELETE FROM uso_contagem WHERE evento IN ('aba:buscar', 'saida:buscar')
+    OR evento LIKE 'clique:buscar|%' OR evento LIKE 'caminho:buscar>%' OR evento LIKE 'caminho:%>buscar';
+  -- o evento "curso:" (2.52.5) virou a coluna curso
+  DELETE FROM uso_contagem WHERE evento LIKE 'curso:%';
+  CREATE TABLE IF NOT EXISTS uso_ignorar (marca CHAR(43) PRIMARY KEY, ate TIMESTAMPTZ NOT NULL);
+  ALTER TABLE uso_ignorar ENABLE ROW LEVEL SECURITY;`;
 
-// soma vários eventos de uma vez: $1 = nomes, $2 = quantidades, $3 = aparelho
+let esquema = null;
+function garantirEsquema() {
+  esquema ||= (async () => {
+    const [col] = await executar({ texto: `
+      SELECT (SELECT 1 FROM information_schema.columns WHERE table_name = 'uso_contagem' AND column_name = 'curso') AS curso,
+             (SELECT 1 FROM information_schema.tables WHERE table_name = 'uso_ignorar') AS ignorar` });
+    if (!col.curso || !col.ignorar) {
+      await executar({ texto: `BEGIN; ${MIGRAR} COMMIT;` });
+      console.log('[uso] tabela de contagem atualizada (curso, rede ignorada, Buscar removida)');
+    }
+  })().catch((e) => { esquema = null; throw e; });
+  return esquema;
+}
+
+// ---------------------------------------------------------------------
+// rede ignorada (marca HMAC do IP; sem senha do painel, não existe)
+// ---------------------------------------------------------------------
+const marcaDe = (ip) => (config.adminSenha && ip
+  ? crypto.createHmac('sha256', `grade-tads:uso-ignorar:${config.adminSenha}`).update(String(ip)).digest('base64url')
+  : null);
+let marcas = { quando: 0, lista: new Set() };
+async function ignoradas() {
+  if (Date.now() - marcas.quando < 60 * 1000) return marcas.lista;   // lê de novo a cada minuto
+  const linhas = await executar({ texto: 'SELECT marca FROM uso_ignorar WHERE ate > now()' });
+  marcas = { quando: Date.now(), lista: new Set(linhas.map((l) => l.marca.trim())) };
+  return marcas.lista;
+}
+async function redeIgnorada(ip) {
+  const marca = marcaDe(ip);
+  if (!marca) return null;
+  await garantirEsquema();
+  const [l] = await executar({ texto: 'SELECT ate FROM uso_ignorar WHERE marca = $1 AND ate > now()', valores: [marca] });
+  return { ignorada: !!l, ate: l?.ate || null };
+}
+async function ignorarRede(ip, ignorar) {
+  const marca = marcaDe(ip);
+  if (!marca) return null;
+  await garantirEsquema();
+  if (ignorar) {
+    await executar({ texto: `INSERT INTO uso_ignorar (marca, ate) VALUES ($1, now() + interval '30 days')
+      ON CONFLICT (marca) DO UPDATE SET ate = EXCLUDED.ate`, valores: [marca] });
+  } else {
+    await executar({ texto: 'DELETE FROM uso_ignorar WHERE marca = $1', valores: [marca] });
+  }
+  await executar({ texto: 'DELETE FROM uso_ignorar WHERE ate < now()' });   // marcas vencidas saem
+  marcas.quando = 0;
+  return redeIgnorada(ip);
+}
+
+// soma vários eventos de uma vez: $1 = nomes, $2 = quantidades, $3 = aparelho, $4 = curso
 const SOMAR = `
-  INSERT INTO uso_contagem (dia, hora, evento, aparelho, total)
-  SELECT (now() AT TIME ZONE 'America/Fortaleza')::date,
-         EXTRACT(HOUR FROM now() AT TIME ZONE 'America/Fortaleza')::smallint, t.evento, $3, t.n
+  INSERT INTO uso_contagem (dia, hora, evento, aparelho, curso, total)
+  SELECT ${HOJE}, EXTRACT(HOUR FROM now() AT TIME ZONE 'America/Fortaleza')::smallint, t.evento, $3, $4, t.n
   FROM unnest($1::text[], $2::int[]) AS t(evento, n)
-  ON CONFLICT (dia, hora, evento, aparelho) DO UPDATE SET total = uso_contagem.total + EXCLUDED.total`;
+  ON CONFLICT (dia, hora, evento, aparelho, curso) DO UPDATE SET total = uso_contagem.total + EXCLUDED.total`;
 
 // { 'clique:...': 3, 'caminho:a>b': 1 } (ou um evento só) -> soma no banco
-async function registrar(eventos, aparelho) {
+async function registrar(eventos, aparelho, curso, ip) {
   if (typeof eventos === 'string') eventos = { [eventos]: 1 };
   if (!APARELHOS.includes(aparelho) || !eventos || typeof eventos !== 'object') return false;
   const validos = Object.entries(eventos)
-    .filter(([e, n]) => e.length <= 80 && EVENTO.test(e) && Number.isInteger(n) && n > 0 && n <= 200)
+    .filter(([e, n]) => e.length <= 80 && EVENTO.test(e) && !e.startsWith('curso:') && Number.isInteger(n) && n > 0 && n <= 200)
     .slice(0, 40);
   if (!validos.length) return false;
-  const valores = [validos.map(([e]) => e), validos.map(([, n]) => n), aparelho];
-  try {
-    await executar({ texto: SOMAR, valores });
-  } catch (e) {
-    if (e.code === '42P01') await executar({ texto: CRIAR });             // tabela ainda não existe
-    else if (e.code === '22001') await executar({ texto: 'ALTER TABLE uso_contagem ALTER COLUMN evento TYPE VARCHAR(80)' }); // coluna antiga, curta
-    else throw e;
-    await executar({ texto: SOMAR, valores });
-  }
+  await garantirEsquema();
+  const marca = marcaDe(ip);
+  if (marca && (await ignoradas()).has(marca)) return false;   // rede do administrador
+  await executar({ texto: SOMAR, valores: [validos.map(([e]) => e), validos.map(([, n]) => n), aparelho, CURSOS.includes(curso) ? curso : ''] });
   return true;
 }
 
 // resumo para o painel do administrador
-async function resumo() {
-  const hoje = "(now() AT TIME ZONE 'America/Fortaleza')::date";
-  const [totais] = await executar({ texto: `
+//   curso   = 'tads' ou 'bti' filtra; vazio = todos
+//   periodo = '7', '30' ou 'sempre': vale para tudo, menos os cartões fixos de hoje, 7 e 30 dias
+const PERIODOS = { 7: `dia > ${HOJE} - 7`, 30: `dia > ${HOJE} - 30`, sempre: 'TRUE' };
+async function resumo(curso = '', periodo = '30') {
+  await garantirEsquema();
+  const c = CURSOS.includes(curso) ? curso : '';
+  const p = PERIODOS[periodo] ? String(periodo) : '30';
+  const noPeriodo = PERIODOS[p];
+  const doCurso = "($1 = '' OR curso = $1)";
+  const ler = (texto) => executar({ texto, valores: [c] });
+  const [totais] = await ler(`
     SELECT
-      COALESCE(SUM(total) FILTER (WHERE dia = ${hoje}), 0)::int                       AS hoje,
-      COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 7), 0)::int                   AS semana,
-      COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 14 AND dia <= ${hoje} - 7), 0)::int AS semana_anterior,
-      COALESCE(SUM(total) FILTER (WHERE dia = ${hoje} - 7), 0)::int                   AS mesmo_dia_semana_passada,
-      COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 30), 0)::int                  AS mes,
+      COALESCE(SUM(total) FILTER (WHERE dia = ${HOJE}), 0)::int                       AS hoje,
+      COALESCE(SUM(total) FILTER (WHERE dia > ${HOJE} - 7), 0)::int                   AS semana,
+      COALESCE(SUM(total) FILTER (WHERE dia > ${HOJE} - 14 AND dia <= ${HOJE} - 7), 0)::int AS semana_anterior,
+      COALESCE(SUM(total) FILTER (WHERE dia = ${HOJE} - 7), 0)::int                   AS mesmo_dia_semana_passada,
+      COALESCE(SUM(total) FILTER (WHERE dia > ${HOJE} - 30), 0)::int                  AS mes,
       COALESCE(SUM(total), 0)::int                                                    AS tudo,
-      COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 30 AND aparelho = 'celular'), 0)::int AS celular,
+      COALESCE(SUM(total) FILTER (WHERE ${noPeriodo}), 0)::int                        AS periodo,
+      COALESCE(SUM(total) FILTER (WHERE ${noPeriodo} AND aparelho = 'celular'), 0)::int AS celular,
       MIN(dia)                                                                        AS desde
-    FROM uso_contagem WHERE evento = 'visita'` });
-  const porDia = await executar({ texto: `
+    FROM uso_contagem WHERE evento = 'visita' AND ${doCurso}`);
+  // um ponto por dia do período ("sempre": desde o primeiro dia contado, no máximo um ano)
+  const inicioDias = p === 'sempre'
+    ? `GREATEST(COALESCE((SELECT MIN(dia) FROM uso_contagem), ${HOJE}), ${HOJE} - 364)`
+    : `${HOJE} - ${Number(p) - 1}`;
+  const porDia = await ler(`
     SELECT to_char(d::date, 'YYYY-MM-DD') AS dia, COALESCE(SUM(u.total), 0)::int AS total,
            COALESCE(SUM(u.total) FILTER (WHERE u.aparelho = 'celular'), 0)::int AS celular
-    FROM generate_series(${hoje} - 29, ${hoje}, interval '1 day') AS d
-    LEFT JOIN uso_contagem u ON u.dia = d::date AND u.evento = 'visita'
-    GROUP BY d ORDER BY d` });
-  const mapa = await executar({ texto: `
-    SELECT EXTRACT(ISODOW FROM dia)::int AS dia_semana, hora,
-           COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 7), 0)::int  AS d7,
-           COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 30), 0)::int AS d30,
-           SUM(total)::int                                                AS sempre
+    FROM generate_series(${inicioDias}, ${HOJE}, interval '1 day') AS d
+    LEFT JOIN uso_contagem u ON u.dia = d::date AND u.evento = 'visita' AND ($1 = '' OR u.curso = $1)
+    GROUP BY d ORDER BY d`);
+  const mapa = await ler(`
+    SELECT EXTRACT(ISODOW FROM dia)::int AS dia_semana, hora, SUM(total)::int AS total
     FROM uso_contagem
-    WHERE evento = 'visita'
-    GROUP BY 1, 2` });
-  const eventos = await executar({ texto: `
+    WHERE evento = 'visita' AND ${doCurso} AND ${noPeriodo}
+    GROUP BY 1, 2`);
+  const eventos = await ler(`
     SELECT evento, SUM(total)::int AS total
     FROM uso_contagem
-    WHERE evento <> 'visita' AND dia > ${hoje} - 30
-    GROUP BY evento ORDER BY total DESC` });
-  const navegacao = await executar({ texto: `
+    WHERE evento <> 'visita' AND ${noPeriodo} AND ${doCurso}
+    GROUP BY evento ORDER BY total DESC`);
+  const navegacao = await ler(`
     SELECT evento, SUM(total)::int AS total
     FROM uso_contagem
-    WHERE (evento LIKE 'clique:%' OR evento LIKE 'caminho:%' OR evento LIKE 'saida:%') AND dia > ${hoje} - 30
-    GROUP BY evento ORDER BY total DESC LIMIT 400` });
-  // visitas por curso (o evento "curso:" vai junto com cada "visita", desde a 2.52.5)
+    WHERE (evento LIKE 'clique:%' OR evento LIKE 'caminho:%' OR evento LIKE 'saida:%') AND ${noPeriodo} AND ${doCurso}
+    GROUP BY evento ORDER BY total DESC LIMIT 400`);
+  // visitas por curso no período (sempre todos os cursos; '' = contadas antes de o curso ser guardado)
   const cursos = await executar({ texto: `
-    SELECT substr(evento, 7) AS curso,
-           COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 7), 0)::int  AS d7,
-           COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 30), 0)::int AS d30,
-           SUM(total)::int                                                AS sempre
+    SELECT curso, SUM(total)::int AS total
     FROM uso_contagem
-    WHERE evento LIKE 'curso:%'
-    GROUP BY 1 ORDER BY sempre DESC` });
-  return { totais, porDia, mapa, cursos, eventos: eventos.filter((e) => /^(aba|acao):/.test(e.evento)), navegacao };
+    WHERE evento = 'visita' AND ${noPeriodo}
+    GROUP BY 1 ORDER BY total DESC` });
+  const [inicio] = await executar({ texto: "SELECT MIN(dia) AS desde FROM uso_contagem WHERE curso <> ''" });
+  return {
+    curso: c, periodo: p, totais, porDia, mapa, cursos, cursoDesde: inicio?.desde || null,
+    eventos: eventos.filter((e) => /^(aba|acao):/.test(e.evento)), navegacao,
+  };
 }
 
-module.exports = { registrar, resumo };
+module.exports = { registrar, resumo, redeIgnorada, ignorarRede };

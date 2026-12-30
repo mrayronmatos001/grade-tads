@@ -33,16 +33,34 @@ function mostrarEntrar(aviso) {
 
 // o navegador de quem entra no painel deixa de entrar nas métricas do site
 const CHAVE_SEM_METRICAS = 'grade_sem_metricas';
-function mostrarIgnorar() {
+async function mostrarIgnorar() {
   const caixa = $('#ignorarMetricas');
   let ignorado = false;
   try { ignorado = localStorage.getItem(CHAVE_SEM_METRICAS) === '1'; } catch { /* sem armazenamento */ }
-  caixa.innerHTML = ignorado
-    ? 'Os seus acessos neste navegador não entram nas métricas. <button type="button" class="link" id="alternarMetricas">Voltar a contar</button>'
-    : 'Os seus acessos neste navegador entram nas métricas. <button type="button" class="link" id="alternarMetricas">Ignorar este navegador</button>';
+  let rede = null;
+  try { rede = await api('/rede'); } catch { /* sem a rede: mostra só o navegador */ }
+  const ate = rede?.ate ? new Date(rede.ate).toLocaleDateString('pt-BR') : '';
+  const link = `${location.origin}/?sem-metricas`;
+  caixa.innerHTML = `
+    <span>${ignorado ? 'Os seus acessos <b>neste navegador</b> não entram nas métricas.' : 'Os seus acessos <b>neste navegador</b> entram nas métricas.'}
+      <button type="button" class="link" id="alternarMetricas">${ignorado ? 'Voltar a contar' : 'Ignorar este navegador'}</button></span>
+    ${rede && !rede.indisponivel ? `<span>${rede.ignorada ? `Os acessos <b>desta rede</b> (o seu IP de agora) não contam até ${esc(ate)}.` : 'Os acessos <b>desta rede</b> (o seu IP de agora) contam.'}
+      <button type="button" class="link" id="alternarRede">${rede.ignorada ? 'Voltar a contar' : 'Ignorar esta rede por 30 dias'}</button>
+      <small>Só use em casa ou no seu celular: numa rede compartilhada, como a da UFRN, deixaria de contar todo mundo que está nela. O IP não é guardado, só uma marca cifrada dele.</small></span>` : ''}
+    <span>Em outro aparelho, abra uma vez <code>${esc(link)}</code> para ele não contar.
+      <button type="button" class="link" id="copiarSemMetricas">Copiar o link</button></span>`;
   $('#alternarMetricas').onclick = () => {
     try { if (ignorado) localStorage.removeItem(CHAVE_SEM_METRICAS); else localStorage.setItem(CHAVE_SEM_METRICAS, '1'); } catch { /* sem armazenamento */ }
     mostrarIgnorar();
+  };
+  const botaoRede = $('#alternarRede');
+  if (botaoRede) botaoRede.onclick = async () => {
+    botaoRede.disabled = true;
+    try { await api('/rede', { method: 'POST', body: JSON.stringify({ ignorar: !rede.ignorada }) }); } catch { /* mostra o estado real abaixo */ }
+    mostrarIgnorar();
+  };
+  $('#copiarSemMetricas').onclick = async (e) => {
+    try { await navigator.clipboard.writeText(link); e.target.textContent = 'Copiado'; } catch { e.target.textContent = 'Não deu para copiar'; }
   };
 }
 
@@ -130,7 +148,7 @@ $('#consultarSigaa').addEventListener('click', async (e) => {
 
 // ---------- acessos (contagem anônima) ----------
 const NOMES_EVENTO = {
-  'aba:buscar': 'Buscar (removida)', 'aba:prerequisitos': 'Precisa antes', 'aba:libera': 'Libera depois',
+  'aba:prerequisitos': 'Precisa antes', 'aba:libera': 'Libera depois',
   'aba:grade': 'Grade e horas', 'aba:disponiveis': 'O que posso cursar',
   'aba:complementares': 'Horas complementares', 'aba:sugestoes': 'Sugestões',
   'acao:importar_historico': 'Importou o histórico', 'acao:planejar': 'Pôs disciplina no mural',
@@ -163,13 +181,13 @@ const MISSOES_ADMIN = [
 ];
 const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const NOMES_ABA = {
-  inicio: 'Entrada', buscar: 'Buscar (removida)', prerequisitos: 'Pré-requisitos', libera: 'Libera depois',
+  inicio: 'Entrada', prerequisitos: 'Pré-requisitos', libera: 'Libera depois',
   grade: 'Grade e horas', disponiveis: 'O que posso cursar', complementares: 'Horas complementares', sugestoes: 'Sugestões',
 };
 // desde a 2.40 o menu tem 4 abas: "libera" virou um modo de Pré-requisitos e as
 // horas complementares ficam dentro de Grade e horas. Os dados antigos entram
-// na aba onde aquilo mora hoje; Buscar saiu do site e aparece como removida.
-const ORDEM_MENU = ['prerequisitos', 'grade', 'disponiveis', 'sugestoes', 'buscar'];
+// na aba onde aquilo mora hoje. Os números da aba Buscar, que saiu do site, foram apagados (2.52.7).
+const ORDEM_MENU = ['prerequisitos', 'grade', 'disponiveis', 'sugestoes'];
 const ABA_DO_MENU = { libera: 'prerequisitos', complementares: 'grade' };
 const abaDoMenu = (a) => ABA_DO_MENU[a] || a;
 function juntarAbas(itens) {
@@ -230,7 +248,7 @@ const num = (n) => Number(n || 0).toLocaleString('pt-BR');
 // ---------- gráficos do painel de acessos ----------
 // cada aba tem uma cor fixa, usada em todos os gráficos
 const COR_ABA = {
-  disponiveis: '#457e51', grade: '#2563eb', buscar: '#b8c2cf', prerequisitos: '#7c3aed',
+  disponiveis: '#457e51', grade: '#2563eb', prerequisitos: '#7c3aed',
   libera: '#d97706', complementares: '#db2777', sugestoes: '#5b6b82', inicio: '#94a3b8',
 };
 const corAba = (a) => COR_ABA[a] || '#94a3b8';
@@ -286,13 +304,10 @@ function graficoDias(porDia) {
 }
 
 // mapa dia da semana × hora com legenda e pico
-// período do mapa: últimos 7 dias, últimos 30 dias ou desde o começo da contagem
-const PERIODOS_MAPA = [['d7', '7 dias', 'últimos 7 dias'], ['d30', '30 dias', 'últimos 30 dias'], ['sempre', 'Sempre', 'desde o começo da contagem']];
-function mapaSemana(mapaDados, periodo = 'd30') {
+// (o período é o escolhido no topo dos acessos; o servidor já manda a soma dele)
+function mapaSemana(mapaDados, rotuloPeriodo) {
   const grade = Array.from({ length: 7 }, () => Array(24).fill(0));
-  // (versões antigas do servidor mandavam só "total", dos últimos 30 dias)
-  mapaDados.forEach((c) => { grade[c.dia_semana - 1][c.hora] += (c[periodo] ?? c.total ?? 0); });
-  const rotuloPeriodo = PERIODOS_MAPA.find((p) => p[0] === periodo)[2];
+  mapaDados.forEach((c) => { grade[c.dia_semana - 1][c.hora] += c.total || 0; });
   const max = Math.max(1, ...grade.flat());
   let pico = [0, 0];
   grade.forEach((l, i) => l.forEach((v, h) => { if (v > grade[pico[0]][pico[1]]) pico = [i, h]; }));
@@ -312,15 +327,35 @@ function mapaSemana(mapaDados, periodo = 'd30') {
     <div class="adm-mapa" role="table" aria-label="Visitas por dia da semana e hora, ${rotuloPeriodo}">
       <span></span>${faixas.map((f, k) => `${k ? '<span class="adm-mapa-vao" aria-hidden="true"></span>' : ''}<span class="adm-mapa-faixa">
         <b>${f.nome}</b> <small>${f.a}h–${f.b}h</small>${nivel(pct(f.total, totFaixas))}<em>${pct(f.total, totFaixas)}%</em></span>`).join('')}
-      <span></span>${Array.from({ length: 24 }, (_, h) => `${vao(h)}<span class="adm-mapa-hora">${h % 3 === 0 ? `${h}h` : ''}</span>`).join('')}
-      ${grade.map((linha, i) => `<span class="adm-mapa-dia">${DIAS_SEMANA[i]}</span>${linha.map((v, h) =>
-        `${vao(h)}<span class="adm-mapa-cel${i === pico[0] && h === pico[1] ? ' pico' : ''}" style="--a:${v ? 0.15 + 0.85 * (v / max) : 0}"
+      <span></span>${Array.from({ length: 24 }, (_, h) => `${vao(h)}<span class="adm-mapa-hora${h % 3 ? ' menor' : ''}" data-h="${h}">${h}h</span>`).join('')}
+      ${grade.map((linha, i) => `<span class="adm-mapa-dia" data-d="${i}">${DIAS_SEMANA[i]}</span>${linha.map((v, h) =>
+        `${vao(h)}<span class="adm-mapa-cel${i === pico[0] && h === pico[1] ? ' pico' : ''}" style="--a:${v ? 0.15 + 0.85 * (v / max) : 0}" data-d="${i}" data-h="${h}"
           data-dica="${DIAS_SEMANA[i]}, ${h}h: ${plural(v, 'visita', 'visitas')}"></span>`).join('')}`).join('')}
     </div>
     <div class="adm-mapa-rodape">
       <span class="adm-escala">menos <i style="--a:.15"></i><i style="--a:.4"></i><i style="--a:.7"></i><i style="--a:1"></i> mais</span>
       <span class="adm-pico">pico: <b>${DIAS_SEMANA[pico[0]]}, ${pico[1]}h</b></span>
     </div>`;
+}
+
+// mira do mapa: ao passar o mouse (ou tocar) numa célula, o dia e a hora dela acendem
+// nas bordas e a linha e a coluna ficam marcadas, para achar o lugar de relance
+function ligarMiraMapa(caixa) {
+  const mapa = caixa.querySelector('.adm-mapa');
+  if (!mapa) return;
+  const limpar = () => mapa.querySelectorAll('.mira, .ativo').forEach((el) => el.classList.remove('mira', 'ativo'));
+  const mirar = (e) => {
+    const cel = e.target.closest('.adm-mapa-cel');
+    if (!cel) return;
+    limpar();
+    const { d, h } = cel.dataset;
+    mapa.querySelectorAll(`.adm-mapa-cel[data-d="${d}"], .adm-mapa-cel[data-h="${h}"]`).forEach((el) => el.classList.add('mira'));
+    mapa.querySelector(`.adm-mapa-dia[data-d="${d}"]`)?.classList.add('ativo');
+    mapa.querySelector(`.adm-mapa-hora[data-h="${h}"]`)?.classList.add('ativo');
+  };
+  mapa.addEventListener('pointerover', mirar);
+  mapa.addEventListener('pointerdown', mirar);
+  mapa.addEventListener('pointerleave', limpar);
 }
 
 // fluxo entre abas: de onde vêm (esquerda) para onde vão (direita)
@@ -383,11 +418,11 @@ const PARTES = {
   missoes: ['Primeiros passos', 'o broto (no BTI, a lâmpada) no canto da tela e o cartão da missão'],
 };
 const NOME_RESULTADO = {
-  grade: 'Mapa da grade', buscar: 'Lista de disciplinas', prerequisitos: 'Cadeia da disciplina',
+  grade: 'Mapa da grade', prerequisitos: 'Cadeia da disciplina',
   libera: 'Cadeia do que libera', complementares: 'Lista de atividades', sugestoes: 'Formulário de sugestão',
 };
 const DESC_RESULTADO = {
-  grade: 'o mapa por período; passar o mouse acende o que libera, tocar fixa o fluxo e abre o painel', buscar: 'as disciplinas encontradas; obrigatória leva aos pré-requisitos, optativa abre o painel',
+  grade: 'o mapa por período; passar o mouse acende o que libera, tocar fixa o fluxo e abre o painel',
   prerequisitos: 'o que ela exige antes ou libera depois, conforme o seletor; tocar numa mostra a cadeia dela', libera: 'as disciplinas que ela libera depois; tocar numa mostra a cadeia dela',
   complementares: 'as atividades complementares e suas horas', sugestoes: 'o formulário para mandar sugestão ou erro',
 };
@@ -514,12 +549,19 @@ function navegacaoHtml(itens, largura) {
     const k = nomeDoAlvo(c.alvo); botoes.set(k, (botoes.get(k) || 0) + c.total);
   });
   const topoBotoes = [...botoes].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([rotulo, total]) => ({ rotulo, total }));
-  // guarda os cliques para o filtro por aba do mapa da página
+  // guarda os cliques e os caminhos para os filtros (aba do mapa da página, 5 principais)
   navegacaoHtml.cliques = cliques;
+  navegacaoHtml.caminhos = caminhos;
+  navegacaoHtml.largura = largura;
   return `
-    <h2 class="adm-subtitulo">Navegação <small>últimos 30 dias</small></h2>
+    <h2 class="adm-subtitulo">Navegação <small>${esc(ROTULO_PERIODO[periodoUso])}</small></h2>
     <div class="adm-cartoes2">
-      <div class="adm-cartao-graf adm-largo"><h3>Caminhos entre as abas</h3>${fluxoCaminhos(caminhos, largura)}</div>
+      <div class="adm-cartao-graf adm-largo"><h3>Caminhos entre as abas</h3>
+        ${caminhos.length > 5 ? `<div class="adm-filtro" id="filtroFluxo" role="group" aria-label="Quantos caminhos mostrar">
+          <button type="button" aria-pressed="true" data-fluxo="5">5 principais</button>
+          <button type="button" aria-pressed="false" data-fluxo="todos">Todos (${caminhos.length})</button>
+        </div>` : ''}
+        <div id="fluxoCaminhos">${fluxoCaminhos(caminhos.slice(0, 5), largura)}</div></div>
       <div class="adm-cartao-graf">
         <h3>Onde mais clicam <small>em cada aba</small></h3>
         ${abasComClique.length ? `<div class="adm-filtro" role="group" aria-label="Escolher a aba">
@@ -536,6 +578,14 @@ function navegacaoHtml(itens, largura) {
     </div>`;
 }
 
+function ligarFiltroFluxo(caixa) {
+  caixa.querySelectorAll('[data-fluxo]').forEach((b) => b.addEventListener('click', () => {
+    caixa.querySelectorAll('[data-fluxo]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const lista = navegacaoHtml.caminhos || [];
+    $('#fluxoCaminhos').innerHTML = fluxoCaminhos(b.dataset.fluxo === '5' ? lista.slice(0, 5) : lista, navegacaoHtml.largura);
+  }));
+}
+
 function ligarFiltroPagina(caixa) {
   caixa.querySelectorAll('.adm-filtro button[data-aba]').forEach((b) => b.addEventListener('click', () => {
     caixa.querySelectorAll('.adm-filtro button[data-aba]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -544,17 +594,52 @@ function ligarFiltroPagina(caixa) {
   }));
 }
 
+// filtros do topo dos acessos, que valem para todos os cartões (menos Hoje, 7 e 30 dias):
+// curso ('' = todos, 'tads', 'bti') e período ('7', '30', 'sempre')
+let cursoUso = '';
+let periodoUso = '30';
+const FILTRO_CURSOS = [['', 'Todos os cursos'], ['tads', 'TADS'], ['bti', 'BTI noturno']];
+const FILTRO_PERIODOS = [['7', '7 dias'], ['30', '30 dias'], ['sempre', 'Sempre']];
+const ROTULO_PERIODO = { 7: 'últimos 7 dias', 30: 'últimos 30 dias', sempre: 'desde o começo da contagem' };
+function htmlFiltros(d) {
+  const desde = d.cursoDesde ? new Date(`${String(d.cursoDesde).slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR') : 'hoje';
+  return `<div class="adm-filtros-uso">
+      <div class="adm-filtro" role="group" aria-label="Curso">
+        ${FILTRO_CURSOS.map(([v, r]) => `<button type="button" aria-pressed="${v === cursoUso}" data-curso-uso="${v}">${v ? `<i style="background:${CURSOS_ADMIN[v].cor}"></i>` : ''}${r}</button>`).join('')}
+      </div>
+      <div class="adm-filtro" role="group" aria-label="Período">
+        ${FILTRO_PERIODOS.map(([v, r]) => `<button type="button" aria-pressed="${v === periodoUso}" data-periodo-uso="${v}">${r}</button>`).join('')}
+      </div>
+    </div>
+    ${cursoUso ? `<p class="adm-uso-nota adm-nota-curso">Separado por curso só a partir de ${esc(desde)}; o que foi contado antes aparece só em "Todos os cursos".</p>` : ''}`;
+}
+function ligarFiltros(caixa) {
+  const recarregar = () => {
+    caixa.classList.add('carregando');
+    carregarUso().finally(() => caixa.classList.remove('carregando'));
+  };
+  caixa.querySelectorAll('[data-curso-uso]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.cursoUso !== cursoUso) { cursoUso = b.dataset.cursoUso; recarregar(); }
+  }));
+  caixa.querySelectorAll('[data-periodo-uso]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.periodoUso !== periodoUso) { periodoUso = b.dataset.periodoUso; recarregar(); }
+  }));
+}
+
 async function carregarUso() {
   const caixa = $('#usoAdmin');
   try {
-    const [d] = await Promise.all([api('/uso'), carregarNomes()]);
+    const [d] = await Promise.all([api(`/uso?periodo=${periodoUso}${cursoUso ? `&curso=${cursoUso}` : ''}`), carregarNomes()]);
     if (d.vazio || !d.totais || !d.totais.tudo) {
-      caixa.innerHTML = '<h2 id="tituloUso">Acessos</h2><p class="adm-uso-vazio">Ainda não há acessos contados. A contagem começa a partir desta versão do site.</p>';
+      caixa.innerHTML = `<h2 id="tituloUso">Acessos</h2>${d.vazio ? '' : htmlFiltros(d)}<p class="adm-uso-vazio">${cursoUso
+        ? 'Ainda não há acessos contados deste curso.' : 'Ainda não há acessos contados. A contagem começa a partir desta versão do site.'}</p>`;
+      ligarFiltros(caixa);
       return;
     }
     const t = d.totais;
     const desde = t.desde ? new Date(`${String(t.desde).slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR') : '';
-    const pctCel = pct(t.celular, t.mes);
+    const pctCel = pct(t.celular, t.periodo);
+    const rotuloPeriodo = ROTULO_PERIODO[periodoUso];
     const ult7 = d.porDia.slice(-7).map((x) => x.total);
     const max7 = Math.max(1, ...ult7);
     const faisca = `<svg viewBox="0 0 70 24" class="adm-faisca" aria-hidden="true"><polyline fill="none" stroke="var(--baoba)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
@@ -571,33 +656,32 @@ async function carregarUso() {
       .sort((a, b) => b.total - a.total)
       .map((e) => ({ rotulo: nomeAcao(e.evento), total: e.total, icone: ICONE_ACAO[e.evento] || '<circle cx="12" cy="12" r="3"/>' }));
     const totalMissao = (id) => d.eventos.find((e) => e.evento === (id === 'todas' ? 'acao:missoes_todas' : `acao:missao_${id}`))?.total || 0;
-    const cursos = (d.cursos || []).map((c) => ({
-      rotulo: cursoAdmin(c.curso)?.nome || c.curso, cor: cursoAdmin(c.curso)?.cor, total: c.d30,
-      dica: `${cursoAdmin(c.curso)?.detalhe || c.curso}. Últimos 7 dias: ${num(c.d7)} · desde o começo: ${num(c.sempre)}. Total nos últimos 30 dias`,
-    })).sort((a, b) => b.total - a.total);
+    const cursos = (d.cursos || []).filter((c) => c.total).map((c) => ({
+      rotulo: c.curso ? cursoAdmin(c.curso)?.nome || c.curso : 'Sem curso', cor: c.curso ? cursoAdmin(c.curso)?.cor : '#94a3b8', total: c.total,
+      dica: `${c.curso ? cursoAdmin(c.curso)?.detalhe || c.curso : 'Contadas antes de o curso ser guardado'} (${rotuloPeriodo})`,
+      semCurso: !c.curso,
+    })).sort((a, b) => (a.semCurso - b.semCurso) || b.total - a.total);   // "Sem curso" por último
     const missoes = MISSOES_ADMIN.map(([id, rotulo]) => ({ rotulo, total: totalMissao(id), icone: ICONE_MISSAO[id], destaque: id === 'todas' }));
 
     caixa.innerHTML = `
-      <h2 id="tituloUso">Acessos <small>contando desde ${esc(desde)} · ${plural(t.tudo, 'visita', 'visitas')} no total</small></h2>
+      <h2 id="tituloUso">Acessos <small>contando desde ${esc(desde)} · ${plural(t.tudo, 'visita', 'visitas')} no total${cursoUso ? ` · ${esc(CURSOS_ADMIN[cursoUso].nome)}` : ''}</small></h2>
+      ${htmlFiltros(d)}
       <div class="adm-kpis">
         <div class="adm-kpi"><span>Hoje</span><b>${num(t.hoje)}</b>${variacao(t.hoje, t.mesmo_dia_semana_passada)}<small>vs. mesmo dia, semana passada</small></div>
         <div class="adm-kpi"><span>Últimos 7 dias</span><b>${num(t.semana)}</b>${variacao(t.semana, t.semana_anterior)}${faisca}</div>
         <div class="adm-kpi"><span>Últimos 30 dias</span><b>${num(t.mes)}</b><small>média de ${num(Math.round(t.mes / 30))} por dia</small></div>
-        <div class="adm-kpi adm-kpi-rosca">${rosca(t.celular, t.mes)}
+        <div class="adm-kpi adm-kpi-rosca" data-dica="Aparelho, ${esc(rotuloPeriodo)}">${rosca(t.celular, t.periodo)}
           <ul><li><i style="background:var(--menta)"></i>Celular <b>${pctCel}%</b></li><li><i style="background:#2563eb"></i>Computador <b>${100 - pctCel}%</b></li></ul></div>
       </div>
       <div class="adm-cartoes2">
         <div class="adm-cartao-graf adm-largo">
-          <h3>Visitas por dia <span class="adm-chaves"><span><i style="background:var(--menta)"></i>celular</span><span><i style="background:#2563eb"></i>computador</span></span></h3>
+          <h3>Visitas por dia <small>${esc(rotuloPeriodo)}</small> <span class="adm-chaves"><span><i style="background:var(--menta)"></i>celular</span><span><i style="background:#2563eb"></i>computador</span></span></h3>
           ${graficoDias(d.porDia)}
         </div>
-        <div class="adm-cartao-graf adm-largo"><h3>Quando usam <small>dia da semana × hora</small></h3>
-          <div class="adm-filtro" id="periodoMapa" role="group" aria-label="Período do mapa">
-            ${PERIODOS_MAPA.map(([v, r]) => `<button type="button" aria-pressed="${v === 'd30'}" data-periodo="${v}">${r}</button>`).join('')}
-          </div>
-          <div id="mapaSemana">${mapaSemana(d.mapa)}</div></div>
-        <div class="adm-cartao-graf"><h3>Visitas por curso <small>últimos 30 dias</small></h3>
-          ${cursos.some((c) => c.total) ? barras(cursos, 'var(--menta)', ' visitas') : '<p class="adm-uso-vazio">Ainda não há visitas por curso. A contagem por curso começa na versão 2.52.5.</p>'}</div>
+        <div class="adm-cartao-graf adm-largo"><h3>Quando usam <small>dia da semana × hora · ${esc(rotuloPeriodo)}</small></h3>
+          <div id="mapaSemana">${mapaSemana(d.mapa, rotuloPeriodo)}</div></div>
+        <div class="adm-cartao-graf"><h3>Visitas por curso <small>${esc(rotuloPeriodo)}</small></h3>
+          ${cursos.length ? barras(cursos, 'var(--menta)', ' visitas') : '<p class="adm-uso-vazio">Nenhuma visita neste período.</p>'}</div>
         <div class="adm-cartao-graf"><h3>Abas mais abertas <small>as 4 do menu</small></h3>${barraParticipacao(abas)}
           ${antes + depois ? `<h3 class="adm-sub">Pré-requisitos <small>qual lado veem</small></h3>
           <div class="adm-pilha"><i style="flex:${antes};background:var(--menta)" data-dica="Precisa antes: ${num(antes)} (${pct(antes, antes + depois)}%)"></i><i style="flex:${depois};background:#2563eb" data-dica="Libera depois: ${num(depois)} (${pct(depois, antes + depois)}%)"></i></div>
@@ -611,10 +695,9 @@ async function carregarUso() {
       ${navegacaoHtml(d.navegacao || [], Math.min(920, Math.max(300, caixa.clientWidth - 40)))}
       <p class="adm-uso-nota">Contagem anônima: só dia, hora, curso, aba, ação ou item clicado e tipo de aparelho. Uma visita por sessão do navegador. Sem IP, cookie, identificador, posição do mouse ou texto digitado.</p>`;
     ligarFiltroPagina(caixa);
-    $('#periodoMapa').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-      $('#periodoMapa').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      $('#mapaSemana').innerHTML = mapaSemana(d.mapa, b.dataset.periodo);
-    }));
+    ligarFiltroFluxo(caixa);
+    ligarFiltros(caixa);
+    ligarMiraMapa(caixa);
   } catch (e) {
     caixa.innerHTML = `<h2 id="tituloUso">Acessos</h2><p class="sug-status erro">${esc(e.message)}</p>`;
   }

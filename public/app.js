@@ -465,6 +465,15 @@ function esconderAvisoCentral() {
 // contagem de uso anônima: só o nome do evento e o tipo de aparelho (sem cookie,
 // sem identificador). Uma "visita" por sessão do navegador.
 // o navegador do administrador fica de fora (marcado ao entrar no painel)
+// link "?sem-metricas" (o painel mostra): marca este navegador para não contar, sem precisar entrar no painel
+try {
+  const u = new URL(location.href);
+  if (u.searchParams.has('sem-metricas')) {
+    localStorage.setItem('grade_sem_metricas', '1');
+    u.searchParams.delete('sem-metricas');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+  }
+} catch { /* sem armazenamento: segue contando */ }
 const semMetricas = () => { try { return localStorage.getItem('grade_sem_metricas') === '1'; } catch { return false; } };
 window.semMetricas = semMetricas;
 function registrarUso(evento) {
@@ -473,7 +482,7 @@ function registrarUso(evento) {
     const aparelho = matchMedia('(pointer: coarse)').matches ? 'celular' : 'computador';
     fetch('/api/uso', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ evento, aparelho }), keepalive: true,
+      body: JSON.stringify({ evento, aparelho, curso: CURSO.codigo.toLowerCase() }), keepalive: true,
     }).catch(() => {});
   } catch { /* contagem nunca atrapalha a página */ }
 }
@@ -495,7 +504,7 @@ function aplicarAtualizacaoPlanejamento(dados) {
 
 async function iniciar() {
   try {
-    if (!sessionStorage.getItem('grade_visita')) { sessionStorage.setItem('grade_visita', '1'); registrarUso('visita'); registrarUso(`curso:${CURSO.codigo.toLowerCase()}`); }
+    if (!sessionStorage.getItem('grade_visita')) { sessionStorage.setItem('grade_visita', '1'); registrarUso('visita'); }
   } catch { /* sem sessionStorage: não conta */ }
   prepararTemas();
   prepararDetalhe();

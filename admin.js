@@ -139,12 +139,20 @@ router.delete('/sugestoes/:id', seguro(async (req, res) => {
 // contagem de uso (anônima) para o painel
 router.get('/uso', async (req, res) => {
   try {
-    res.json(await require('./uso').resumo());
+    res.json(await require('./uso').resumo(String(req.query.curso || ''), String(req.query.periodo || '30')));
   } catch (e) {
     if (e.code === '42P01') return res.json({ vazio: true });
     res.status(500).json({ erro: 'Não foi possível ler a contagem de uso.' });
   }
 });
+
+// rede ignorada: os acessos vindos do IP de onde o administrador está não contam por 30 dias
+router.get('/rede', seguro(async (req, res) => {
+  res.json(await require('./uso').redeIgnorada(ipDe(req)) || { indisponivel: true });
+}));
+router.post('/rede', seguro(async (req, res) => {
+  res.json(await require('./uso').ignorarRede(ipDe(req), !!(req.body || {}).ignorar) || { indisponivel: true });
+}));
 
 // apaga as sugestões com mais de 12 meses (prazo da Política de Privacidade)
 router.post('/limpeza', seguro(async (req, res) => {

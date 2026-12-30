@@ -80,7 +80,7 @@
       const aparelho = matchMedia('(pointer: coarse)').matches ? 'celular' : 'computador';
       fetch('/api/uso', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ eventos, aparelho }), keepalive: true,
+        body: JSON.stringify({ eventos, aparelho, curso: window.CURSO?.codigo?.toLowerCase() || '' }), keepalive: true,
       }).catch(() => {});
     } catch { /* contagem nunca atrapalha a página */ }
   }

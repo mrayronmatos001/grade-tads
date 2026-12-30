@@ -1,5 +1,20 @@
 # Histórico de versões
 
+## 2.52.7 — 30/12/2026
+
+Painel do administrador: filtros por curso e por período em todos os cartões, e acessos do administrador fora da contagem.
+
+- **Curso em cada contagem**: a tabela `uso_contagem` ganhou a coluna `curso` (`tads`, `bti`; vazio para o que foi contado antes), que entra na chave. O site manda o curso aberto junto com cada visita, aba, ação e clique. O servidor (`uso.js`) atualiza a tabela sozinho na primeira contagem, com trava para duas instâncias não mudarem juntas. O evento `curso:` da 2.52.5 virou essa coluna e saiu.
+- **Filtros no topo dos acessos**: **Todos os cursos · TADS · BTI noturno** e **7 dias · 30 dias · Sempre** valem para todos os cartões (visitas por dia, aparelho, "Quando usam", visitas por curso, abas, primeiros passos, ações e toda a navegação). Os cartões fixos de Hoje, 7 e 30 dias continuam como estão. O seletor de período que ficava só no "Quando usam" passou para o topo. O que foi contado antes de o curso ser guardado só aparece em "Todos os cursos" e, em "Visitas por curso", como "Sem curso".
+- **"Quando usam" mais fácil de ler**: todas as horas aparecem em cima do mapa, e ao passar o mouse ou tocar numa célula o dia e a hora dela acendem nas bordas e a linha e a coluna ficam marcadas.
+- **Caminhos entre as abas**: botões **5 principais** (o padrão) e **Todos**.
+- **Aba Buscar apagada da contagem**: os números da aba Buscar, que saiu do site, foram apagados do banco (abas, caminhos, saídas e cliques) e o painel não mostra mais "Buscar (removida)". Os de "Libera depois" e das horas complementares continuam, somados na aba onde aquilo fica hoje.
+- **Acessos do administrador fora da contagem**:
+  - **Rede ignorada**: no painel, "Ignorar esta rede por 30 dias" faz os acessos vindos do IP de onde o administrador está não contarem. O IP não é guardado: a nova tabela `uso_ignorar` guarda só uma marca HMAC dele, com chave que deriva da senha do painel, e cada contagem é comparada com ela na hora. O painel avisa para não usar numa rede compartilhada, como a da UFRN.
+  - **Link para outros aparelhos**: abrir `/?sem-metricas` uma vez marca aquele navegador para não contar, sem precisar entrar no painel.
+  - **Robôs e navegadores automáticos** (de testes, pré-visualizações de link etc.) não contam mais.
+  - A página de privacidade explica a comparação do IP com a rede do administrador.
+
 ## 2.52.6 — 30/12/2026
 
 - **Barrinhas de nível nas faixas do "Quando usam"**: ao lado da porcentagem de madrugada, manhã, tarde e noite, quatro barrinhas (como as de sinal do celular) mostram a intensidade: uma acesa a cada 25% das visitas do período escolhido. No celular, elas ficam embaixo da porcentagem.

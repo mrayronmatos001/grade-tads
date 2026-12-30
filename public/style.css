@@ -2250,7 +2250,19 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 #horasOptativas[data-dica] { cursor: help; }
 
 /* painel: aviso de que o navegador do administrador fica fora das métricas */
-.adm-ignorar { margin: 0 0 14px; font-size: 0.86rem; color: var(--tinta-suave); }
+.adm-ignorar { margin: 0 0 14px; font-size: 0.86rem; color: var(--tinta-suave); display: grid; gap: 6px; }
+.adm-ignorar > span small { display: block; font-size: 0.76rem; margin-top: 2px; }
+.adm-ignorar code { font-size: 0.8rem; }
+.adm-filtros-uso { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 8px; }
+.adm-filtros-uso .adm-filtro { margin-bottom: 0; }
+/* mira do mapa: dia e hora da célula em destaque */
+.adm-mapa-hora.menor { opacity: 0.55; }
+.adm-mapa-hora.ativo, .adm-mapa-dia.ativo { opacity: 1; color: var(--tinta); font-weight: 800; }
+.adm-mapa-dia.ativo { color: var(--baoba-texto, var(--baoba)); }
+.adm-mapa-hora.ativo { color: var(--baoba-texto, var(--baoba)); }
+.adm-mapa-cel.mira { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--baoba) 45%, transparent); }
+.adm-nota-curso { margin: 0 0 14px; }
+#usoAdmin.carregando { opacity: 0.55; pointer-events: none; transition: opacity 0.2s; }
 .adm-ignorar .link { margin-left: 4px; font-size: inherit; }
 
 /* ===== painel de acessos visual (2.26) ===== */
@@ -2353,6 +2365,8 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   .adm-mapa { grid-template-columns: 26px repeat(6, minmax(0, 1fr)) 5px repeat(6, minmax(0, 1fr)) 5px repeat(6, minmax(0, 1fr)) 5px repeat(6, minmax(0, 1fr)); gap: 2px; }
   .adm-mapa-faixa { flex-direction: column; align-items: flex-start; gap: 0; font-size: 0.66rem; }
   .adm-mapa-faixa small { display: none; }
+  .adm-mapa-hora { white-space: nowrap; overflow: visible; }
+  .adm-mapa-hora.menor:not(.ativo) { visibility: hidden; }
   .adm-mapa-faixa em { margin-left: 0; }
   .adm-nivel { margin-left: 0; align-self: flex-start; order: 3; margin-top: 2px; }
   .adm-mapa-cel { height: 14px; }
