@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 2.51.3 — 29/12/2026
+
+- **Ícones nos grupos de horas complementares**: cada grupo (iniciação profissional, docência, pesquisa, extensão, eventos, mobilidade…) tem ícone e cor, no mesmo visual das áreas das optativas, no TADS e no BTI.
+- **Lista de optativas alinhada**: os itens lado a lado agora ficam com a mesma altura, e as linhas de baixo se alinham. Antes, uma optativa com o pré-requisito em duas linhas deixava a linha dela mais baixa que a do lado.
+
 ## 2.51.2 — 29/12/2026
 
 - **Optativas por área também em "O que posso cursar"**: as optativas da linha do tempo ficam em seções recolhíveis por área, com o ícone e a cor de cada uma. O resumo mostra quantas optativas a área tem, quantas têm turma no semestre e quantas estão marcadas. Dentro da área, as que têm turma vêm primeiro e as outras depois ("Sem turma em …"). A área com alguma optativa marcada já abre aberta. Saiu o "Ver mais" das demais optativas, que não é mais preciso.

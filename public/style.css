@@ -1570,7 +1570,8 @@ body.com-detalhe { padding-bottom: 150px; }
 .opt-corpo { padding: 0 18px 14px; }
 .opt-nota { margin: 0; font-size: 0.85rem; color: var(--tinta-suave); }
 .opt-grupo { margin: 16px 0 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--tinta-suave); }
-.opt-lista { list-style: none; margin: 0; padding: 0; columns: 3 240px; column-gap: 32px; }
+/* em grade (não em colunas de texto): os itens lado a lado ficam com a mesma altura e as linhas alinham */
+.opt-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); column-gap: 32px; }
 /* optativas separadas por área, cada uma recolhível */
 .opt-area + .opt-area { margin-top: 8px; }
 .opt-corpo > .opt-area:first-child { margin-top: 2px; }
@@ -3099,7 +3100,7 @@ html { -webkit-tap-highlight-color: transparent; }
   .comp-grupo > summary .comp-seta { order: 2; }
   .comp-grupo > summary .comp-conta { order: 3; flex-basis: 100%; margin-left: 0; font-size: 0.82rem; }
   /* nas optativas por área, a contagem fica alinhada ao nome, depois do ícone */
-  .opt-area > summary .comp-conta { padding-left: 42px; }
+  .opt-area > summary .comp-conta, .com-icone > summary .comp-conta { padding-left: 42px; }
 }
 /* 2.43: o nome "Sistema de Acompanhamento de Trajetória Acadêmica" é longo:
    no celular fica menor, para caber em duas linhas ao lado do seletor de tema */

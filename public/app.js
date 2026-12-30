@@ -613,6 +613,10 @@ function htmlAtividade(item, grupo) {
   </li>`;
 }
 
+// ícone de cada grupo de complementares (mesmo visual das áreas das optativas)
+const iconeGrupoComp = (g) => (g.icone
+  ? `<span class="des-icone"><svg class="icone-area" viewBox="0 0 24 24" aria-hidden="true">${g.icone}</svg></span>` : '');
+
 // fonte da tabela de complementares do curso escolhido
 function htmlFonteComplementares() {
   const f = window.FONTE_COMPLEMENTARES || {};
@@ -655,8 +659,9 @@ function htmlComplementares(estrutura) {
         </label>
         <p class="comp-resumo">Cada atividade vale um número de horas e tem um máximo no curso.</p>
         ${grupos.map((g) => `
-        <details class="comp-grupo">
+        <details class="comp-grupo com-icone" style="--cor:${g.cor || 'var(--baoba)'}">
           <summary>
+            ${iconeGrupoComp(g)}
             <span class="comp-titulo">${esc(g.titulo)}</span>
             <span class="comp-conta">${plural(g.itens.length, 'atividade', 'atividades')}</span>
             <svg class="comp-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
@@ -716,8 +721,9 @@ function mostrarComplementares() {
       <p class="comp-resumo">${det ? `Você precisa de <b>${det.horas_complementares} h</b>. ` : ''}Cada atividade vale um número de horas e tem um máximo no curso.</p>
       ${grupos.map((g) => {
         return `
-        <details class="comp-grupo">
+        <details class="comp-grupo com-icone" style="--cor:${g.cor || 'var(--baoba)'}">
           <summary>
+            ${iconeGrupoComp(g)}
             <span class="comp-titulo">${esc(g.titulo)}</span>
             <span class="comp-conta">${plural(g.itens.length, 'atividade', 'atividades')}</span>
             <svg class="comp-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
