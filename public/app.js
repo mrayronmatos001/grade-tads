@@ -495,7 +495,7 @@ function aplicarAtualizacaoPlanejamento(dados) {
 
 async function iniciar() {
   try {
-    if (!sessionStorage.getItem('grade_visita')) { sessionStorage.setItem('grade_visita', '1'); registrarUso('visita'); }
+    if (!sessionStorage.getItem('grade_visita')) { sessionStorage.setItem('grade_visita', '1'); registrarUso('visita'); registrarUso(`curso:${CURSO.codigo.toLowerCase()}`); }
   } catch { /* sem sessionStorage: não conta */ }
   prepararTemas();
   prepararDetalhe();
@@ -818,7 +818,7 @@ async function enviarSugestao(e) {
   const form = e.currentTarget;
   const status = $('#statusSugestao');
   const botao = form.querySelector('.sug-enviar');
-  const dados = Object.fromEntries(new FormData(form));
+  const dados = { ...Object.fromEntries(new FormData(form)), curso: CURSO.codigo };
   status.className = 'sug-status';
   if ((dados.mensagem || '').trim().length < 10) {
     status.classList.add('erro');

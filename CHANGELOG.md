@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 2.52.5 — 30/12/2026
+
+Revisão do painel do administrador depois da chegada do BTI noturno.
+
+- **Visitas por curso**: cada visita agora também conta o curso aberto (evento `curso:tads` ou `curso:bti`, aceito no `uso.js`). O painel ganhou o cartão "Visitas por curso", com os últimos 30 dias e, na dica, os últimos 7 dias e o total. A contagem por curso começa nesta versão, e a página de privacidade passou a dizer que o curso aberto também é contado.
+- **Sugestões com o curso**: a sugestão enviada pelo site leva a sigla do curso (`TADS` ou `BTI`), guardada na nova coluna `sugestao.curso` (o servidor cria a coluna se faltar). No painel, o cartão da sugestão mostra o curso ao lado do tipo.
+- **Seções com ícone voltaram a ter nome**: desde os ícones das áreas de optativas e das horas complementares, abrir uma dessas seções era contado sem nome (`abrir:`). Agora a contagem usa o título da seção.
+- **Nomes que faltavam no painel**: troca de curso ("Trocou para o TADS / BTI noturno", com ícone), escolha do curso na tela de boas-vindas, "Pedir outro curso", abrir as horas complementares e os botões Instalar o app, Rever os primeiros passos, busca das complementares e Enviar outra sugestão.
+- **Nomes das disciplinas do BTI**: o painel não estraga mais siglas nos nomes que já vêm em maiúsculas e minúsculas.
+- Textos de ajuda do mapa de cliques atualizados (sem o "Ver mais" das optativas, que saiu; a lâmpada do BTI nos primeiros passos; a escolha do curso na tela de boas-vindas).
+
 ## 2.52.4 — 30/12/2026
 
 - **"Quando usam" dividido em madrugada, manhã, tarde e noite**: o mapa do painel do administrador agora separa as quatro faixas do dia (0h–6h, 6h–12h, 12h–18h e 18h–24h) com um vão entre elas e um título em cima de cada uma, com a porcentagem de visitas da faixa. As porcentagens saíram do rodapé, que ficou só com a legenda e o pico. No celular, o título mostra o nome e a porcentagem em duas linhas.

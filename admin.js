@@ -97,7 +97,7 @@ router.get('/sugestoes', async (req, res) => {
   try {
     const status = STATUS.includes(req.query.status) ? req.query.status : null;
     const lista = await executar({
-      texto: `SELECT id, tipo, mensagem, nome, email, status, criado_em
+      texto: `SELECT id, tipo, mensagem, nome, email, status, criado_em, to_jsonb(sugestao) ->> 'curso' AS curso
               FROM sugestao
               WHERE ($1::text IS NULL OR status = $1)
               ORDER BY criado_em DESC

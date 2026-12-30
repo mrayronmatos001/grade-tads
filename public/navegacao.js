@@ -33,6 +33,9 @@
     if (ementa) return `ementa:${slug(ementa.dataset.ver || ementa.dataset.verOpt || ementa.dataset.verDetalhe || ementa.dataset.ir)}`;
     const cod = el.closest('[data-codigo], [data-cod], [data-ver-prereq]');
     if (cod) return `disciplina:${slug(cod.dataset.codigo || cod.dataset.cod || cod.dataset.verPrereq)}`;
+    const curso = el.closest('.inicio-opcao[data-curso]');   // (o <html> também tem data-curso)
+    if (curso) return `curso:${slug(curso.dataset.curso.replace(/^ufrn-/, ''))}`;
+    if (el.closest('[data-pedido]')) return 'pedido_de_curso';
     const escolha = el.closest('.escolha[data-nome]');
     if (escolha) return `lacuna:${slug(escolha.dataset.nome)}`;
     const opcao = el.closest('.escolha-painel [role="option"]');
@@ -43,7 +46,9 @@
     const resumo = el.closest('summary');
     if (resumo) {
       const det = resumo.closest('details');
-      return `abrir:${slug(det?.id || det?.dataset.area || resumo.querySelector('span')?.textContent || resumo.textContent)}`;
+      // o título fica em .comp-titulo (o primeiro span pode ser só o ícone)
+      return `abrir:${slug(det?.id || det?.dataset.area || resumo.querySelector('.comp-titulo')?.textContent
+        || [...resumo.querySelectorAll('span')].find((s) => s.textContent.trim())?.textContent || resumo.textContent)}`;
     }
     const chip = el.closest('.carga');
     if (chip) return `chip:${slug(chip.dataset.progresso || chip.dataset.ir || 'grade')}`;

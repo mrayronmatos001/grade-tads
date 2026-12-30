@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS sugestao (
     CONSTRAINT ck_sugestao_mensagem CHECK (char_length(mensagem) BETWEEN 10 AND 2000)
 );
 
+-- de qual curso veio a sugestão (TADS, BTI); o servidor cria se faltar
+ALTER TABLE sugestao ADD COLUMN IF NOT EXISTS curso VARCHAR(12);
 CREATE INDEX IF NOT EXISTS idx_sugestao_criado_em ON sugestao (criado_em DESC);
 
 -- A API pública do Supabase não lê nem grava esta tabela;

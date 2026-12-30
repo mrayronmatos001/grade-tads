@@ -1215,6 +1215,9 @@ body.com-detalhe { padding-bottom: 150px; }
 .adm-tipo { font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
 .adm-tipo-sugestao { color: var(--baoba-texto, var(--baoba)); background: color-mix(in srgb, var(--menta) 16%, transparent); }
 .adm-tipo-erro_dados { color: var(--erro); background: color-mix(in srgb, var(--erro) 12%, transparent); }
+.adm-curso { margin-right: auto; font-size: 0.74rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; color: var(--cor); border: 1.5px solid color-mix(in srgb, var(--cor) 45%, transparent); }
+:root[data-tema="escuro"] .adm-curso { color: color-mix(in srgb, var(--cor) 45%, #fff); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .adm-curso { color: color-mix(in srgb, var(--cor) 45%, #fff); } }
 .adm-tipo-outro { color: var(--tinta-suave); background: var(--papel); }
 .adm-tipo-novo_curso { color: var(--azul-ufrn); background: color-mix(in srgb, var(--ciano) 14%, transparent); }
 .adm-data { font-size: 0.8rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }

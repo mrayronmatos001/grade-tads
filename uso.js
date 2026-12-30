@@ -5,7 +5,7 @@
 // =====================================================================
 const { executar } = require('./db');
 
-const EVENTO = new RegExp('^(visita|aba:[a-z]{3,20}|acao:[a-z_]{3,30}'
+const EVENTO = new RegExp('^(visita|curso:[a-z_]{3,20}|aba:[a-z]{3,20}|acao:[a-z_]{3,30}'
   + '|clique:[a-z_]{3,20}\\|[a-z_]{3,12}\\|[a-z0-9_:#]{2,56}'
   + '|caminho:[a-z_]{3,20}>[a-z_]{3,20}|saida:[a-z_]{3,20})$');
 const APARELHOS = ['celular', 'computador'];
@@ -85,7 +85,16 @@ async function resumo() {
     FROM uso_contagem
     WHERE (evento LIKE 'clique:%' OR evento LIKE 'caminho:%' OR evento LIKE 'saida:%') AND dia > ${hoje} - 30
     GROUP BY evento ORDER BY total DESC LIMIT 400` });
-  return { totais, porDia, mapa, eventos: eventos.filter((e) => /^(aba|acao):/.test(e.evento)), navegacao };
+  // visitas por curso (o evento "curso:" vai junto com cada "visita", desde a 2.52.5)
+  const cursos = await executar({ texto: `
+    SELECT substr(evento, 7) AS curso,
+           COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 7), 0)::int  AS d7,
+           COALESCE(SUM(total) FILTER (WHERE dia > ${hoje} - 30), 0)::int AS d30,
+           SUM(total)::int                                                AS sempre
+    FROM uso_contagem
+    WHERE evento LIKE 'curso:%'
+    GROUP BY 1 ORDER BY sempre DESC` });
+  return { totais, porDia, mapa, cursos, eventos: eventos.filter((e) => /^(aba|acao):/.test(e.evento)), navegacao };
 }
 
 module.exports = { registrar, resumo };

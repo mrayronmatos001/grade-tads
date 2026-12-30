@@ -136,7 +136,14 @@ const NOMES_EVENTO = {
   'acao:importar_historico': 'Importou o histórico', 'acao:planejar': 'Pôs disciplina no mural',
   'acao:baixar_mural': 'Baixou o mural', 'acao:linkedin': 'Publicou no LinkedIn',
   'acao:baixar_desempenho': 'Baixou a imagem do desempenho',
+  'acao:curso_tads': 'Trocou para o TADS', 'acao:curso_bti_noturno': 'Trocou para o BTI noturno',
 };
+// cursos do site: sigla do evento "curso:" (e da sugestão) -> nome e cor da logo
+const CURSOS_ADMIN = {
+  tads: { nome: 'TADS', detalhe: 'Análise e Desenvolvimento de Sistemas · EAJ', cor: '#457e51' },
+  bti: { nome: 'BTI noturno', detalhe: 'Tecnologia da Informação · IMD', cor: '#0b47c4' },
+};
+const cursoAdmin = (c) => CURSOS_ADMIN[String(c || '').toLowerCase().replace(/_noturno$/, '')];
 // primeiros passos: quantos navegadores fizeram cada missão
 const ICONE_MISSAO = {
   prerequisitos: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.3 7.2 15.7 11M8.3 16.8l7.4-3.8"/>',
@@ -181,6 +188,8 @@ const NOMES_ID = {
   baixarmural: 'Baixar imagem do mural', limparmural: 'Limpar mural', compartilhardesempenho: 'Publicar no LinkedIn',
   baixardesempenho: 'Baixar a imagem do desempenho', limparconcluidas: 'Limpar marcações', limparhistorico: 'Limpar histórico',
   contarmatr: 'Contar matriculadas', arquivohistorico: 'Importar histórico', instalar: 'Instalar o app',
+  instalarapp: 'Instalar o app', revermissoes: 'Rever os primeiros passos', buscacomp: 'Busca das horas complementares',
+  novasugestao: 'Enviar outra sugestão', broto: 'Primeiros passos (broto ou lâmpada)',
 };
 let nomesDisciplinas = null;
 async function carregarNomes() {
@@ -194,8 +203,10 @@ async function carregarNomes() {
   return nomesDisciplinas;
 }
 const MINUSCULAS = new Set(['e', 'de', 'da', 'do', 'das', 'dos', 'a', 'o', 'em', 'para', 'na', 'no', 'com']);
-const bonito = (t) => String(t || '').toLowerCase().split(' ')
-  .map((p, i) => (/^(i|ii|iii|iv|v|vi)$/.test(p) ? p.toUpperCase() : i && MINUSCULAS.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1))).join(' ');
+// nomes todos em maiúsculas (TADS) ficam legíveis; os que já vêm em maiúsculas e
+// minúsculas (BTI) ficam como estão, para não estragar siglas
+const bonito = (t) => (/[a-zà-ú]/.test(String(t || '')) ? String(t) : String(t || '').toLowerCase().split(' ')
+  .map((p, i) => (/^(i|ii|iii|iv|v|vi)$/.test(p) ? p.toUpperCase() : i && MINUSCULAS.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1))).join(' '));
 const textoSlug = (t) => t.replace(/_/g, ' ');
 function nomeDoAlvo(alvo) {
   const [tipo, ...resto] = alvo.split(':');
@@ -207,7 +218,9 @@ function nomeDoAlvo(alvo) {
   if (tipo === 'link') return `link /${textoSlug(valor)}`;
   if (tipo === 'link_externo') return `link externo (${valor.replace(/_/g, '.')})`;
   if (tipo === 'botao') { const t = textoSlug(valor); return `Botão “${t.charAt(0).toUpperCase()}${t.slice(1)}”`; }
-  if (tipo === 'abrir') return valor === 'secao_optativas' ? 'abrir a lista de optativas' : `abrir "${textoSlug(valor)}"`;
+  if (tipo === 'abrir') return { secao_optativas: 'abrir a lista de optativas', secao_complementares: 'abrir as horas complementares' }[valor] || `abrir "${textoSlug(valor)}"`;
+  if (tipo === 'curso') return `Escolheu o curso ${cursoAdmin(valor)?.nome || textoSlug(valor)}`;
+  if (alvo === 'pedido_de_curso') return 'Pedir outro curso';
   if (alvo === 'opcao_da_lacuna') return 'Escolheu uma opção no seletor';
   if (alvo.startsWith('#')) return NOMES_ID[alvo.slice(1)] || alvo;
   return textoSlug(alvo);
@@ -352,7 +365,7 @@ const PARTES = {
   lacuna: ['Frase de cima', 'a frase "Quero ver..." e as palavras que dá para trocar'],
   historico: ['Importar histórico', 'a caixa de importar o PDF do SIGAA'],
   trilha: ['Cartões das disciplinas', 'os cartões por período: 1 toque = vou cursar, 2 toques = concluída; inclui as optativas'],
-  extra: ['Botões e legenda', 'legenda, setas dos períodos concluídos, "Ver mais" das optativas e botões de limpar'],
+  extra: ['Botões e legenda', 'legenda, setas dos períodos concluídos e botões de limpar'],
   mural: ['Mural da matrícula', 'o quadro de horários; tocar numa aula abre o painel da disciplina, e o ícone baixa a imagem'],
   desempenho: ['Desempenho', 'o hexágono das notas, as notas por área e o botão do LinkedIn'],
   resposta: ['Resultado', 'o que a aba mostra depois de escolher na frase'],
@@ -360,9 +373,9 @@ const PARTES = {
   escolhida: ['Disciplina escolhida', 'o cartão preenchido da disciplina da frase; tocar abre o painel dela'],
   detalhe: ['Painel da disciplina', 'o painel com ementa, créditos, faltas, pré-requisitos e o que libera'],
   rodape: ['Rodapé', 'links de termos e privacidade'],
-  inicio: ['Tela de boas-vindas', 'a tela que aparece ao abrir o site pela primeira vez'],
+  inicio: ['Tela de boas-vindas', 'a tela que aparece ao abrir o site pela primeira vez, com a escolha do curso'],
   balao: ['Balão de dica', 'o balão que aparece ao passar o mouse ou tocar em algo'],
-  missoes: ['Primeiros passos', 'o broto no canto da tela e o cartão da missão'],
+  missoes: ['Primeiros passos', 'o broto (no BTI, a lâmpada) no canto da tela e o cartão da missão'],
 };
 const NOME_RESULTADO = {
   grade: 'Mapa da grade', buscar: 'Lista de disciplinas', prerequisitos: 'Cadeia da disciplina',
@@ -439,6 +452,8 @@ const ICONE_ACAO = {
   'acao:baixar_mural': '<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>',
   'acao:linkedin': '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M12 13a2 2 0 0 1 4 0v3"/>',
   'acao:baixar_desempenho': '<path d="M4 19h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/>',
+  'acao:curso_tads': '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  'acao:curso_bti_noturno': '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
 };
 // uma linha por item: (ícone), nome por extenso, número à direita e, embaixo,
 // uma barra fina do tamanho dele em relação ao maior. Texto nunca fica por cima de cor.
@@ -551,6 +566,10 @@ async function carregarUso() {
       .sort((a, b) => b.total - a.total)
       .map((e) => ({ rotulo: nomeAcao(e.evento), total: e.total, icone: ICONE_ACAO[e.evento] || '<circle cx="12" cy="12" r="3"/>' }));
     const totalMissao = (id) => d.eventos.find((e) => e.evento === (id === 'todas' ? 'acao:missoes_todas' : `acao:missao_${id}`))?.total || 0;
+    const cursos = (d.cursos || []).map((c) => ({
+      rotulo: cursoAdmin(c.curso)?.nome || c.curso, cor: cursoAdmin(c.curso)?.cor, total: c.d30,
+      dica: `${cursoAdmin(c.curso)?.detalhe || c.curso}. Últimos 7 dias: ${num(c.d7)} · desde o começo: ${num(c.sempre)}. Total nos últimos 30 dias`,
+    })).sort((a, b) => b.total - a.total);
     const missoes = MISSOES_ADMIN.map(([id, rotulo]) => ({ rotulo, total: totalMissao(id), icone: ICONE_MISSAO[id], destaque: id === 'todas' }));
 
     caixa.innerHTML = `
@@ -572,6 +591,8 @@ async function carregarUso() {
             ${PERIODOS_MAPA.map(([v, r]) => `<button type="button" aria-pressed="${v === 'd30'}" data-periodo="${v}">${r}</button>`).join('')}
           </div>
           <div id="mapaSemana">${mapaSemana(d.mapa)}</div></div>
+        <div class="adm-cartao-graf"><h3>Visitas por curso <small>últimos 30 dias</small></h3>
+          ${cursos.some((c) => c.total) ? barras(cursos, 'var(--menta)', ' visitas') : '<p class="adm-uso-vazio">Ainda não há visitas por curso. A contagem por curso começa na versão 2.52.5.</p>'}</div>
         <div class="adm-cartao-graf"><h3>Abas mais abertas <small>as 4 do menu</small></h3>${barraParticipacao(abas)}
           ${antes + depois ? `<h3 class="adm-sub">Pré-requisitos <small>qual lado veem</small></h3>
           <div class="adm-pilha"><i style="flex:${antes};background:var(--menta)" data-dica="Precisa antes: ${num(antes)} (${pct(antes, antes + depois)}%)"></i><i style="flex:${depois};background:#2563eb" data-dica="Libera depois: ${num(depois)} (${pct(depois, antes + depois)}%)"></i></div>
@@ -583,7 +604,7 @@ async function carregarUso() {
         </div>
       </div>
       ${navegacaoHtml(d.navegacao || [], Math.min(920, Math.max(300, caixa.clientWidth - 40)))}
-      <p class="adm-uso-nota">Contagem anônima: só dia, hora, aba, ação ou item clicado e tipo de aparelho. Uma visita por sessão do navegador. Sem IP, cookie, identificador, posição do mouse ou texto digitado.</p>`;
+      <p class="adm-uso-nota">Contagem anônima: só dia, hora, curso, aba, ação ou item clicado e tipo de aparelho. Uma visita por sessão do navegador. Sem IP, cookie, identificador, posição do mouse ou texto digitado.</p>`;
     ligarFiltroPagina(caixa);
     $('#periodoMapa').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
       $('#periodoMapa').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -632,6 +653,7 @@ function cartao(s) {
     <article class="adm-cartao" data-id="${s.id}" data-status="${s.status}">
       <header>
         <span class="adm-tipo adm-tipo-${s.tipo.toLowerCase()}">${TIPOS[s.tipo] || s.tipo}</span>
+        ${cursoAdmin(s.curso) ? `<span class="adm-curso" style="--cor:${cursoAdmin(s.curso).cor}" title="${esc(cursoAdmin(s.curso).detalhe)}">${esc(cursoAdmin(s.curso).nome)}</span>` : ''}
         <span class="adm-data">#${s.id} · ${data}</span>
       </header>
       <p class="adm-mensagem">${esc(s.mensagem)}</p>

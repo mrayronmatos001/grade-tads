@@ -158,6 +158,8 @@ app.post('/api/sugestoes', async (req, res) => {
   const mensagem = texto(corpo.mensagem, 2000);
   const nome = texto(corpo.nome, 80) || null;
   const email = texto(corpo.email, 120) || null;
+  // de qual curso a pessoa mandou (só a sigla da lista conhecida)
+  const curso = ['TADS', 'BTI'].includes(corpo.curso) ? corpo.curso : null;
 
   if (!tipo) return res.status(400).json({ erro: 'Escolha o tipo da mensagem.' });
   if (mensagem.length < 10) return res.status(400).json({ erro: 'Escreva pelo menos 10 caracteres na mensagem.' });
@@ -170,10 +172,15 @@ app.post('/api/sugestoes', async (req, res) => {
   }
 
   try {
-    await executar({
-      texto: 'INSERT INTO sugestao (tipo, mensagem, nome, email) VALUES ($1, $2, $3, $4)',
-      valores: [tipo, mensagem, nome, email],
-    });
+    const inserir = { texto: 'INSERT INTO sugestao (tipo, mensagem, nome, email, curso) VALUES ($1, $2, $3, $4, $5)',
+      valores: [tipo, mensagem, nome, email, curso] };
+    try {
+      await executar(inserir);
+    } catch (e) {
+      if (e.code !== '42703') throw e;   // coluna "curso" ainda não existe: cria e tenta de novo
+      await executar({ texto: 'ALTER TABLE sugestao ADD COLUMN IF NOT EXISTS curso VARCHAR(12)' });
+      await executar(inserir);
+    }
     res.status(201).json({ ok: true });
   } catch (e) {
     res.status(500).json({ erro: 'Não foi possível enviar agora. Tente de novo em alguns minutos.' });
