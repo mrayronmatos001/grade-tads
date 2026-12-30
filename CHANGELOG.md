@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.51.1 — 29/12/2026
+
+- **Ícones nas áreas das optativas**: cada área da lista de optativas tem o mesmo ícone e a mesma cor do gráfico de desempenho. No celular, a contagem fica alinhada ao nome.
+
 ## 2.51.0 — 29/12/2026
 
 - **Optativas separadas por área**: na grade completa, as optativas agora ficam em seções recolhíveis por área (Programação, Engenharia de Software, Dados e IA, Infraestrutura e Sistemas, Matemática e Estatística e Formação geral), cada uma com a contagem. As áreas são as mesmas do gráfico de desempenho, definidas por curso em `public/planejamento.js`. Antes a lista era dividida só entre "do curso" e "de outros departamentos".

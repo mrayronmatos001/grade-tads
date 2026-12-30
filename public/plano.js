@@ -17,6 +17,9 @@
     'Formação geral': { cor: '#5b6b82', icone: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>' },
   };
   const icone = (area) => `<svg class="icone-area" viewBox="0 0 24 24" aria-hidden="true">${VISUAL[area].icone}</svg>`;
+  // a lista de optativas (app.js) usa as mesmas cores e ícones
+  window.VISUAL_AREAS = VISUAL;
+  window.iconeArea = (area) => (VISUAL[area] ? icone(area) : '');
   function areaDe(codigo) {
     for (const [area, codigos] of Object.entries(P.AREAS)) if (codigos.includes(codigo)) return area;
     return 'Formação geral';

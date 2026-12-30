@@ -2083,8 +2083,9 @@ function htmlOptativas(estrutura) {
       </summary>
       <div class="opt-corpo">
         ${grupos.map(([area, itens]) => `
-          <details class="comp-grupo opt-area">
+          <details class="comp-grupo opt-area" style="--cor:${window.VISUAL_AREAS?.[area]?.cor || 'var(--baoba)'}">
             <summary>
+              <span class="des-icone">${window.iconeArea?.(area) || ''}</span>
               <span class="comp-titulo">${esc(area)}</span>
               <span class="comp-conta">${plural(itens.length, 'optativa', 'optativas')}</span>
               <svg class="comp-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
