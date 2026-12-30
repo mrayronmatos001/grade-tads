@@ -2080,7 +2080,18 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .adm-barra-dia i { display: block; width: 100%; height: var(--h); min-height: 2px; border-radius: 3px 3px 0 0; background: var(--baoba); opacity: 0.85; }
 .adm-barra-dia:hover i { opacity: 1; background: var(--baoba-texto, var(--baoba)); }
 .adm-dias-eixo { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--tinta-suave); margin-top: 4px; }
-.adm-mapa { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 3px; }
+.adm-mapa {
+  display: grid; gap: 3px;
+  /* 4 faixas de 6 horas, com um vão entre elas */
+  grid-template-columns: 34px repeat(6, minmax(0, 1fr)) 8px repeat(6, minmax(0, 1fr)) 8px repeat(6, minmax(0, 1fr)) 8px repeat(6, minmax(0, 1fr));
+}
+.adm-mapa-faixa {
+  grid-column: span 6; display: flex; align-items: baseline; gap: 6px; padding-bottom: 4px; margin-bottom: 2px;
+  border-bottom: 2px solid var(--linha); font-size: 0.74rem; color: var(--tinta-suave); white-space: nowrap; overflow: hidden;
+}
+.adm-mapa-faixa b { color: var(--tinta); font-weight: 600; }
+.adm-mapa-faixa small { font-size: 0.68rem; }
+.adm-mapa-faixa em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--tinta); }
 .adm-mapa-hora { font-size: 0.66rem; color: var(--tinta-suave); text-align: left; }
 .adm-mapa-dia { font-size: 0.74rem; color: var(--tinta-suave); align-self: center; }
 .adm-mapa-cel { height: 18px; border-radius: 3px; background: color-mix(in srgb, var(--linha) 60%, transparent); position: relative; overflow: hidden; }
@@ -2282,8 +2293,7 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
 .adm-mapa-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 12px; font-size: 0.78rem; color: var(--tinta-suave); }
 .adm-escala { display: inline-flex; align-items: center; gap: 3px; }
 .adm-escala i { width: 14px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--baoba) calc(var(--a) * 100%), var(--linha)); }
-.adm-faixas { display: inline-flex; gap: 14px; }
-.adm-faixas b, .adm-pico b { color: var(--tinta); }
+.adm-pico b { color: var(--tinta); }
 .adm-pico { margin-left: auto; }
 
 /* participação por aba */
@@ -2331,7 +2341,10 @@ body.com-inicio .pagina * { animation-play-state: paused !important; }
   .adm-kpi-rosca { grid-column: 1 / -1; }
   .adm-pico { margin-left: 0; }
   .adm-dia small { font-size: 0.6rem; }
-  .adm-mapa { grid-template-columns: 26px repeat(24, minmax(0, 1fr)); gap: 2px; }
+  .adm-mapa { grid-template-columns: 26px repeat(6, minmax(0, 1fr)) 5px repeat(6, minmax(0, 1fr)) 5px repeat(6, minmax(0, 1fr)) 5px repeat(6, minmax(0, 1fr)); gap: 2px; }
+  .adm-mapa-faixa { flex-direction: column; align-items: flex-start; gap: 0; font-size: 0.66rem; }
+  .adm-mapa-faixa small { display: none; }
+  .adm-mapa-faixa em { margin-left: 0; }
   .adm-mapa-cel { height: 14px; }
 }
 

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.52.4 — 30/12/2026
+
+- **"Quando usam" dividido em madrugada, manhã, tarde e noite**: o mapa do painel do administrador agora separa as quatro faixas do dia (0h–6h, 6h–12h, 12h–18h e 18h–24h) com um vão entre elas e um título em cima de cada uma, com a porcentagem de visitas da faixa. As porcentagens saíram do rodapé, que ficou só com a legenda e o pico. No celular, o título mostra o nome e a porcentagem em duas linhas.
+
 ## 2.52.3 — 30/12/2026
 
 - **Painel do administrador: período no "Quando usam"**: o mapa de dia da semana × hora ganhou os botões **7 dias**, **30 dias** (o padrão, como antes) e **Sempre** (desde o começo da contagem). O servidor (`uso.js`) agora manda as três somas de cada célula numa consulta só, e a troca de período é feita na página, sem nova chamada.

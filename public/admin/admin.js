@@ -285,19 +285,22 @@ function mapaSemana(mapaDados, periodo = 'd30') {
   grade.forEach((l, i) => l.forEach((v, h) => { if (v > grade[pico[0]][pico[1]]) pico = [i, h]; }));
   // faixas do dia: soma das 7 linhas
   const faixas = [['Madrugada', 0, 6], ['Manhã', 6, 12], ['Tarde', 12, 18], ['Noite', 18, 24]].map(([nome, a, b]) => ({
-    nome, total: grade.reduce((s, l) => s + l.slice(a, b).reduce((x, y) => x + y, 0), 0),
+    nome, a, b, total: grade.reduce((s, l) => s + l.slice(a, b).reduce((x, y) => x + y, 0), 0),
   }));
   const totFaixas = faixas.reduce((s, f) => s + f.total, 0);
+  // entre uma faixa e outra (6h, 12h e 18h) entra um vão, em todas as linhas
+  const vao = (h) => (h > 0 && h % 6 === 0 ? '<span class="adm-mapa-vao" aria-hidden="true"></span>' : '');
   return `
     <div class="adm-mapa" role="table" aria-label="Visitas por dia da semana e hora, ${rotuloPeriodo}">
-      <span></span>${Array.from({ length: 24 }, (_, h) => `<span class="adm-mapa-hora">${h % 3 === 0 ? `${h}h` : ''}</span>`).join('')}
+      <span></span>${faixas.map((f, k) => `${k ? '<span class="adm-mapa-vao" aria-hidden="true"></span>' : ''}<span class="adm-mapa-faixa">
+        <b>${f.nome}</b> <small>${f.a}h–${f.b}h</small><em>${pct(f.total, totFaixas)}%</em></span>`).join('')}
+      <span></span>${Array.from({ length: 24 }, (_, h) => `${vao(h)}<span class="adm-mapa-hora">${h % 3 === 0 ? `${h}h` : ''}</span>`).join('')}
       ${grade.map((linha, i) => `<span class="adm-mapa-dia">${DIAS_SEMANA[i]}</span>${linha.map((v, h) =>
-        `<span class="adm-mapa-cel${i === pico[0] && h === pico[1] ? ' pico' : ''}" style="--a:${v ? 0.15 + 0.85 * (v / max) : 0}"
+        `${vao(h)}<span class="adm-mapa-cel${i === pico[0] && h === pico[1] ? ' pico' : ''}" style="--a:${v ? 0.15 + 0.85 * (v / max) : 0}"
           data-dica="${DIAS_SEMANA[i]}, ${h}h: ${plural(v, 'visita', 'visitas')}"></span>`).join('')}`).join('')}
     </div>
     <div class="adm-mapa-rodape">
       <span class="adm-escala">menos <i style="--a:.15"></i><i style="--a:.4"></i><i style="--a:.7"></i><i style="--a:1"></i> mais</span>
-      <span class="adm-faixas">${faixas.map((f) => `<span><b>${pct(f.total, totFaixas)}%</b> ${f.nome.toLowerCase()}</span>`).join('')}</span>
       <span class="adm-pico">pico: <b>${DIAS_SEMANA[pico[0]]}, ${pico[1]}h</b></span>
     </div>`;
 }
