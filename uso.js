@@ -65,6 +65,19 @@ const ATRIBUIR = `
   DELETE FROM uso_contagem u USING uso_atribuir a
     WHERE u.curso = '' AND u.dia = a.dia AND u.hora = a.hora AND u.evento = a.evento AND u.aparelho = a.aparelho;`;
 
+// recomeço da contagem pedido pelo administrador em 30/12/2026: apaga todas as contagens
+// UMA vez (a marca em uso_marco impede de apagar de novo em outro deploy ou instância)
+const ZERAR = `
+  DO $$ BEGIN
+    PERFORM pg_advisory_xact_lock(727004);
+    CREATE TABLE IF NOT EXISTS uso_marco (chave VARCHAR(40) PRIMARY KEY, quando TIMESTAMPTZ NOT NULL DEFAULT now());
+    ALTER TABLE uso_marco ENABLE ROW LEVEL SECURITY;
+    IF NOT EXISTS (SELECT 1 FROM uso_marco WHERE chave = 'zerado_2026_12_30') THEN
+      DELETE FROM uso_contagem;
+      INSERT INTO uso_marco (chave) VALUES ('zerado_2026_12_30');
+    END IF;
+  END $$;`;
+
 let esquema = null;
 function garantirEsquema() {
   esquema ||= (async () => {
@@ -74,6 +87,14 @@ function garantirEsquema() {
     if (!col.curso || !col.ignorar) {
       await executar({ texto: `BEGIN; ${MIGRAR} COMMIT;` });
       console.log('[uso] tabela de contagem atualizada (curso, rede ignorada, Buscar removida)');
+    }
+    const [zerado] = await executar({ texto: `
+      SELECT to_regclass('uso_marco') IS NOT NULL AS tabela` });
+    const jaZerado = zerado.tabela
+      && (await executar({ texto: "SELECT 1 FROM uso_marco WHERE chave = 'zerado_2026_12_30'" })).length > 0;
+    if (!jaZerado) {
+      await executar({ texto: ZERAR });
+      console.log('[uso] contagem zerada (recomeço de 30/12/2026)');
     }
     // ainda há o que dá para atribuir a um curso? (roda de novo sem mudar nada se não houver)
     const [falta] = await executar({ texto: `

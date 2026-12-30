@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.52.9 — 30/12/2026
+
+- **Contagem de acessos zerada**: a pedido do administrador, todas as contagens da tabela `uso_contagem` (visitas, abas, ações, cliques, caminhos e saídas, desde 31/10/2026) são apagadas, para recomeçar de forma limpa, já com o curso em cada contagem. O servidor (`uso.js`) faz isso uma única vez: a marca `zerado_2026_12_30` na nova tabela `uso_marco` impede de apagar de novo em outro deploy ou instância. As sugestões, os pedidos de curso, o registro da conferência com o SIGAA e a rede ignorada ficam.
+
 ## 2.52.8 — 30/12/2026
 
 - **Contagens antigas no curso certo**: o que foi contado antes de o curso ser guardado passa a ter curso quando dá para saber. Tudo até o BTI entrar no site (29/12/2026, 20h de Fortaleza) é do TADS. Depois disso, os cliques em disciplinas dizem o curso pelo código (`TAD…` = TADS, `IMD…` = BTI). O servidor (`uso.js`) faz isso sozinho, uma vez, somando às contagens que já têm curso. Só as visitas e abas de 29/12 (20h) a 30/12 continuam sem curso.
